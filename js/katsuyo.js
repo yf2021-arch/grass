@@ -1080,8 +1080,48 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     </section>`;
   }
 
+  function transitivityMap() {
+    const pairs = [
+      ['通す・通る', '私が糸を穴に通す', '糸が穴を通る', 'とおす・とおる', '「糸を」は対象。「穴を」は通り道。'],
+      ['決める・決まる', '担当者が処理区分を決める', '条件で処理区分が決まる', 'きめる・きまる', '決められる（可能）は「決めることができる」。'],
+      ['かける・かかる', '行にロックをかける', '行にロックがかかる', 'かける・かかる', '今の状態なら「ロックがかかっている」。'],
+      ['出す・出る', '画面にエラーを出す', '画面にエラーが出る', 'だす・でる', '「部屋を出る」の「を」は出発点。'],
+      ['つける・つく', '項目にチェックを付ける', '項目にチェックが付く', 'つける・つく', '操作のあとは「チェックが付いている」。'],
+      ['取る・取れる', '私がボタンを取る', 'ボタンが取れる', 'とる・とれる', '「ボタンが取れた」は外れたこと。「値が取れた」は取得できたこと（可能）。'],
+      ['入れる・入る', '担当者が値を入れる', '初期値が入る', 'いれる・はいる', '手動か自動かだけでは決まらない。「システムが値を入れる」も他動詞。'],
+      ['合わせる・合う', '二つの表の桁数を合わせる', '二つの表の桁数が合う', 'あわせる・あう', '桁数（けたすう）が同じになる。'],
+    ];
+    const practice = [
+      ['この道を毎日（通す・通る）。', '通る', '自動詞。「道を」は経路。'],
+      ['ここでログを（出す・出る）。', '出す', '他動詞。「ログを」は出力する対象。'],
+      ['テストが全部（通した・通った）。', '通った', '自動詞。テストの結果を報告する。'],
+      ['このキーで値が（取れる・取る）はずです。', '取れる', '取得できるという意味。ここでは「取る」の可能形。'],
+    ];
+    return `<section class="kt-panel kt-jita">
+      <h2>自動詞・他動詞</h2>
+      <p class="kt-note">同じ場面でも、誰が何をするか、何がどう動くかで言い方が変わります。</p>
+      <div class="jt-lane"><b>他動詞（たどうし）</b>何に働きかける？
+        <div><span>私が</span> → <span>糸を</span> → <strong>通す</strong></div>
+      </div>
+      <div class="jt-lane jt-self"><b>自動詞（じどうし）</b>何がどうなる？
+        <div><span>糸が</span> → <span>穴を</span> → <strong>通る</strong></div>
+      </div>
+      <p class="kt-note">「を」だけで決めない。対象のほか、経路（道を通る）や出発点（部屋を出る）にも使います。語尾だけでも判別できません。</p>
+      <details><summary>例文で比べる · 8組</summary>
+      ${pairs.map(([title, trans, intr, reading, note]) => `<details><summary>${title}</summary>
+        <small>${reading}</small>
+        <div class="jt-lane"><b>他</b>${trans}</div>
+        <div class="jt-lane jt-self"><b>自</b>${intr}</div>
+        <p class="kt-note">${note}</p></details>`).join('')}</details>
+      <details><summary>声に出してから答えを見る · 4問</summary>
+        ${practice.map(([q, a, why]) => `<details><summary>${q}</summary><p><strong>${a}</strong>　${why}</p></details>`).join('')}
+      </details>
+    </section>`;
+  }
+
   function rulesView() {
-    return `${bahodoFormula()}
+    return `${transitivityMap()}
+      ${bahodoFormula()}
       <section class="kt-panel">
         <h2>て形・た形：語の最後の字で決まる</h2>
         <p class="kt-chant">うつる → って ・ むぶぬ → んで ・ く → いて ・ ぐ → いで ・ す → して</p>
