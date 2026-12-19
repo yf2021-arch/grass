@@ -829,3 +829,17 @@ button.row-link { width: 100%; border: 0; text-align: left; font: inherit; color
 .kt-jita summary { cursor: pointer; font-size: 15px; font-weight: 600; padding: 12px 0; line-height: 1.55; }
 .kt-jita small { color: var(--muted); }
 .kt-jita details .jt-lane, .kt-jita details p { margin: 6px 0; }
+
+.kt-jita .jt-recall { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; border-bottom:1px solid var(--border); padding-bottom:14px; }
+.jt-recall h3 { margin:0; font-size:16px; }
+.jt-patterns { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; gap:6px; }
+.jt-patterns span { padding:5px; border-radius:7px; background:var(--good-tint); color:var(--good); }
+.jt-patterns span:nth-of-type(odd):not(:first-child) { background:var(--accent-tint); color:var(--accent); }
+.jt-patterns span:empty { background:none; }
+.jt-controls { display:flex; align-items:center; justify-content:space-between; gap:4px; font-size:14px; }
+.jt-controls button { min-height:44px; padding:6px 9px; background:var(--chip); border:0; border-radius:10px; cursor:pointer; }
+.jt-controls [data-pair="reveal"] { background:var(--accent); color:var(--surface); flex:1; }
+.jt-card { background:var(--tile); padding:12px; border-radius:12px; overflow-wrap:anywhere; }
+.jt-card p { margin:4px 0; line-height:1.65; }
+.jt-card b, .jt-card strong { color:var(--accent); }
+.jt-card small { color:var(--muted); }
