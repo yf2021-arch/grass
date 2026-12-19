@@ -1,6 +1,7 @@
 // Grass — 画面と操作
 // 画面：#/today 今日・#/review 復習・#/done 完了・#/inbox 受信箱・#/speak 話す・#/drill 話す練習・#/search 検索・#/card/ID 詳細・#/family/名前 語の家族・#/settings 設定
 
+import { createRepro } from './repro.js';
 import * as store from './store.js';
 import * as srs from './srs.js';
 import { syncNow, testConnection, cleanUrl, cleanToken } from './sync.js';
@@ -212,6 +213,7 @@ function nav(current) {
 
 const cardAudio = createCardAudio({ store });
 const speak = createSpeak({ app, esc, go, nav, store, todayStr: srs.todayStr, addDays: srs.addDays, ICON, cardAudio });
+const repro = createRepro({ app, speak, esc });
 const raw = createRaw({ app, esc, nav, store, go, startChunks: ids => speak.startWith(ids), chunkSay: id => speak.chunkSay(id), getSettings: () => S.settings });
 const bjt = createBjt({ app, esc, go, nav, store, todayStr: srs.todayStr, ICON, audio: { has: speak.hasClip, play: speak.playClip, stop: speak.stopClip }, extraBackup: [raw], canStudyAudio: () => !walk.active() });
 const katsuyo = createKatsuyo({ app, esc, nav, store, todayStr: srs.todayStr, ICON, cards: () => S.cards, say: speak.say, canSay: speak.canSay, cardAudio });
@@ -229,7 +231,8 @@ function render() {
   const r = route();
   if (r.name !== 'bjt') bjt.leaveLearning();
   if (r.name !== 'drill') speak.releaseMic();          // 練習の外ではマイクを閉じる（「戻る」で抜けたときも）
-  const screens = { today: renderToday, review: renderReview, done: renderDone, inbox: renderInbox, speak: speak.renderSpeak, drill: speak.renderDrill, bjt: bjt.renderBjt, katsuyo: katsuyo.render, walk: walk.render, raw: raw.render, search: renderSearch, card: renderDetail, family: renderFamily, settings: renderSettings };
+  if (r.name !== 'repro') repro.leave();
+  const screens = { repro: repro.render, today: renderToday, review: renderReview, done: renderDone, inbox: renderInbox, speak: speak.renderSpeak, drill: speak.renderDrill, bjt: bjt.renderBjt, katsuyo: katsuyo.render, walk: walk.render, raw: raw.render, search: renderSearch, card: renderDetail, family: renderFamily, settings: renderSettings };
   (screens[r.name] || renderToday)(r.arg);
   refreshSyncBits();
 }
@@ -329,6 +332,10 @@ function renderToday() {
           <a class="row-link" href="#/walk">
             <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk.active() ? '（再生中）' : ''}</span></span>
             <span class="n">${walk.todayMin() ? `今日 ${walk.todayMin()}分` : ''} ${ICON.chevron}</span>
+          </a>
+          <a class="row-link" href="#/repro">
+            <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
+            <span class="n">${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/katsuyo">
             <span class="t"><b>活用ドリル</b><span>て・た・ない形・形容詞・受け身・使役・可能形・〜んです・〜ば〜ほど を10問ずつ。図で覚えるルールつき</span></span>
@@ -1351,7 +1358,7 @@ document.addEventListener('visibilitychange', () => {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (document.getElementById('grass-version')) requestVersion();
-      if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'walk'].includes(route().name) || walk.active()) return;   // 復習・練習の途中では再読み込みしない
+      if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk.active()) return;   // 復習・練習の途中では再読み込みしない
       reloaded = true;
       location.reload();
     });
