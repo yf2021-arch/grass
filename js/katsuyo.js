@@ -774,8 +774,9 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     let body;
     if (s && !s.done) body = questionView(s);
     else if (s && s.done) body = endView(s);
+    else if (K.tab === 'oral') body = '<section class="kt-panel kt-oral"></section>';
     else body = K.tab === 'rules' ? rulesView() : homeView();
-    const tabs = !s || s.done ? `<div class="seg" role="tablist">${[['play', 'ドリル'], ['rules', 'ルール図']]
+    const tabs = !s || s.done ? `<div class="seg" role="tablist">${[['play', 'ドリル'], ['rules', 'ルール図'], ['oral', '会話']]
       .map(([k, l]) => `<button class="seg-btn" role="tab" aria-selected="${K.tab === k}" data-act="kt-tab" data-v="${k}">${l}</button>`).join('')}</div>` : '';
     app.innerHTML = `
       <div class="screen">
@@ -789,6 +790,7 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
         </div>
         ${nav('katsuyo')}
       </div>`;
+    if (K.tab === 'oral') oralPractice(app.querySelector('.kt-oral'));
     if (K.tab === 'rules' && app.querySelector?.('.jt-recall')) pairRecall();
   }
 
@@ -1081,7 +1083,119 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     </section>`;
   }
 
-  // Each entry is a example pair, not a rule for generating new verbs.
+  // Standalone oral practice. No microphone, SRS updates or network writes.
+  function oralPractice(root) {
+    const topics = [
+      ['处理区分', [
+        ['根据输入决定处理区分。','入力内容に応じて処理区分を決めます。'],
+        ['选好这两项，处理区分就确定了。','この二つを選ぶと、処理区分が決まります。'],
+        ['处理区分还没定。','処理区分はまだ決まっていません。'],
+        ['仅凭这两项就能判断处理区分吧？','この二つだけで処理区分を判定できますよね。'],
+        ['同事问依据。告诉他要看两项的组合。','この二つの項目の組み合わせで決まります。','処理区分って、何で決まるんですか。']]],
+      ['数据库锁', [
+        ['更新之前给目标行加锁。','更新する前に対象の行にロックをかけます。'],
+        ['执行这条 SQL 时就会上锁。','このSQLを実行するとロックがかかります。'],
+        ['这一行已经锁住了。','この行にはもうロックがかかっています。'],
+        ['这里能给指定行加锁吗？','ここで指定した行にロックをかけられますか。'],
+        ['同事问为什么不能更新。说明其他处理还锁着这一行。','別の処理がこの行にロックをかけているからです。','どうしてこの行だけ更新できないんですか。']]],
+      ['报错提示', [
+        ['必填项为空时显示错误提示。','必須項目が空欄ならエラーメッセージを出します。'],
+        ['点击登记后报错了。','登録ボタンを押したら、エラーが出ました。'],
+        ['画面上还显示着同一个错误。','画面にはまだ同じエラーが出ています。'],
+        ['能在输入框下面显示提示吗？','入力欄の下にメッセージを出せますか。'],
+        ['同事问复现条件。说明留空登记时才报错。','空欄のまま登録したときだけエラーが出ます。','どういうときにエラーが出ますか。']]],
+      ['页面取值', [
+        ['先从页面取两个值。','まず、画面から二つの値を取ってきます。'],
+        ['换了查询键后就取到值了。','キーを変えたら値が取れました。'],
+        ['到这里仍然没取到值。','この時点ではまだ値が取れていません。'],
+        ['用这个键应该能查到设置值。','このキーで設定値が取れるはずです。'],
+        ['同事问值的来源。说明用页面参数作键查数据库。','画面から取ってきたパラメータをキーにして、データベースから取得しています。','この値って、どこから取ってるんですか。']]],
+      ['页面勾选', [
+        ['给所有目标行打勾。','対象の行すべてにチェックを付けます。'],
+        ['点击全选后所有行都勾上了。','全選択を押したら、すべての行にチェックが付きました。'],
+        ['返回后勾选状态没有保留。','戻ってみると、チェックが付いていません。'],
+        ['能不能只勾选有错误的行？','エラーのある行だけにチェックを付けられますか。'],
+        ['同事问之前是否勾选。说明勾过，返回后却消失了。','はい、チェックを付けたんですが、戻ったら外れていました。','前の画面でチェックを付けましたか。']]]
+    ];
+    const views = ['操作','现象','状态','能力','应答'];
+    const modes = ['瞬間発話','視点切替','場面転換','会話応答'];
+    const key = 'grass.oral.v1';
+    let history = [], saved = true;
+    try { const h = JSON.parse(localStorage.getItem(key)); if (Array.isArray(h)) history = h.slice(-200); }
+    catch { saved = false; }
+    const all = topics.flatMap(([,items],i) => items.map((_,j) => i*5+j));
+    const shuffle = arr => {
+      for(let i=arr.length-1;i>0;i--) {
+        const j=Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]]=[arr[j],arr[i]];
+      }
+      return arr;
+    };
+    let mode=0, topic=0, view=0, queue=[], index=0, results=[], start=0, ms=null;
+    const button=(id,label,main=false)=>`<button type="button" class="${main?'oral-main':''}" data-or="${id}">${label}</button>`;
+    const audio=(id,label)=>say && canSay()!==false ? button(id,label) : '';
+    const weak=()=>[...new Map(history.map(h=>[h.id,h.ok]))].filter(([id,ok])=>!ok && all.includes(id)).map(([id])=>id);
+    function menu() {
+      const choices = mode===1 ? topics.map(t=>t[0]) : mode===2 ? views.slice(0,4) : [];
+      const desc=['混合场景，看到中文就开口。','同一场景，依次说操作、现象、状态和能力。','同一视角，换五个工作场景。','先听同事提问，再用日语回答。'][mode];
+      root.innerHTML=`<h2>会話トレーニング</h2>
+        <div class="oral-grid">${modes.map((m,i)=>`<button type="button" data-or="m${i}" aria-pressed="${mode===i}">${m}</button>`).join('')}</div>
+        <p>${desc}</p>
+        ${choices.length?`<select aria-label="练习范围">${choices.map((v,i)=>`<option value="${i}" ${i===(mode===1?topic:view)?'selected':''}>${v}</option>`).join('')}</select>`:''}
+        ${button('go','开始练习 · '+[5,4,5,5][mode]+' 题',true)}
+        ${weak().length?button('retry','再练卡住的表达 · '+weak().length):''}
+        <p class="kt-note">开口时点「开始说」，说完再看例句。时间为题目显示到手动点击的间隔，含阅读时间。听问答不计时。不录音，不自动评分。</p>
+        <small>${saved?'自评只保留在本机，最近 '+history.length+' 次（上限 200）。':'本机存储不可用，本轮仍可练习。'}</small>`;
+    }
+    function ask() {
+      ms=null;
+      const id=queue[index], i=Math.floor(id/5), j=id%5;
+      const [cue,,question]=topics[i][1][j];
+      root.innerHTML=`<div class="oral-top">${topics[i][0]} · ${views[j]}　${index+1}/${queue.length}${button('exit','结束')}</div>
+        ${question?audio('listen','听同事提问')+`<details ${audio('listen','')?'':'open'}><summary>查看问题</summary><p lang="ja">${question}</p></details>`:''}
+        <h2>${cue}</h2><div class="oral-answer" aria-live="polite">
+        ${question?'':button('mark','开始说',true)}${button('show','查看例句',!!question)}</div>`;
+      start=performance.now();
+    }
+    function finish() {
+      const times=results.map(r=>r.ms).filter(v=>v!==null).sort((a,b)=>a-b);
+      const n=times.length;
+      root.innerHTML=`<h2>本轮说出来了 ${results.filter(r=>r.ok).length} / ${results.length}</h2>
+        ${n?`<p>手动开口用时中位数 ${((times[Math.floor(n/2)]+times[Math.floor((n-1)/2)])/2000).toFixed(1)} 秒（${n} 题）</p>`:''}
+        ${results.map(r=>`<p>${r.ok?'✓':'再练'} · ${topics[Math.floor(r.id/5)][0]} / ${views[r.id%5]}${r.ms===null?'':' · '+(r.ms/1000).toFixed(1)+' 秒'}</p>`).join('')}
+        ${weak().length?button('retry','再练卡住的表达',true):''}${button('exit','返回选题')}`;
+    }
+    root.addEventListener('change',e=>{if(mode===1) topic=Number(e.target.value); else view=Number(e.target.value);});
+    root.addEventListener('click',e=>{
+      const action=e.target.closest('[data-or]')?.dataset.or;
+      if(!action)return;
+      if(/^m[0-3]$/.test(action)){mode=Number(action[1]);menu();return;}
+      if(action==='exit'){menu();return;}
+      if(action==='go'||action==='retry'){
+        queue=action==='retry'?weak():mode===0?shuffle(all.filter(id=>id%5!==4)).slice(0,5):
+          mode===1?all.filter(id=>Math.floor(id/5)===topic && id%5!==4):
+          shuffle(all.filter(id=>id%5===(mode===2?view:4)));
+        index=0;results=[];if(queue.length)ask();else menu();return;
+      }
+      const id=queue[index], [,answer,question]=topics[Math.floor(id/5)][1][id%5];
+      const box=root.querySelector('.oral-answer');
+      if(action==='listen'||action==='hear'){say(action==='listen'?question:answer);return;}
+      if(action==='mark'){
+        ms=Math.round(performance.now()-start);
+        box.innerHTML=`<small>手动计时 ${(ms/1000).toFixed(1)} 秒</small>`+button('show','说完了，看例句',true);
+      } else if(action==='show'){
+        box.innerHTML=`<p lang="ja">${answer}</p>${audio('hear','听例句')}<small>意思说清楚即可，不必逐字相同。</small><div class="oral-grid">${button('again','卡住了')}${button('ok','说出来了',true)}</div>`;
+      } else if(action==='ok'||action==='again'){
+        const result={id,ms,ok:action==='ok'};
+        results.push(result);history=[...history,result].slice(-200);
+        try{localStorage.setItem(key,JSON.stringify(history));}catch{saved=false;}
+        if(++index===queue.length)finish();else ask();
+      }
+    });
+    menu();
+  }
+
+  // Each entry is an example pair, not a rule for generating new verbs.
   function pairRecall() {
     const groups = [
       ['まる ↔ める', '同じ部分を残して、ま・めを入れ替えてみる。', [
