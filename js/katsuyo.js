@@ -1181,7 +1181,7 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     const audio=(id,label)=>say && canSay()!==false ? button(id,label) : '';
     const weak=()=>[...new Map(history.map(h=>[h.id,h.ok]))].filter(([id,ok])=>!ok && (english?byId.has(id):all.includes(id))).map(([id])=>id);
     function menu() {
-      const switcher=`<div class="oral-grid">
+      const switcher=`<a class="rp-launch" href="#/repro"><b>REPRO 01　·　会話ミッション</b><span>The empty subpage　→</span></a><div class="oral-grid">
         <button type="button" data-or="en" aria-pressed="${english}">English → 日本語</button>
         <button type="button" data-or="zh" aria-pressed="${!english}">中文 → 日本語</button></div>`;
       if(english){
