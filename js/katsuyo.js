@@ -1119,10 +1119,55 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     ];
     const views = ['操作','现象','状态','能力','应答'];
     const modes = ['瞬間発話','視点切替','場面転換','会話応答'];
-    const key = 'grass.oral.v1';
+    // Stable IDs keep English review records independent of prompt order.
+    const work = [
+      ['dev01','Development','run','Run the batch job manually.','Start it yourself instead of waiting for the schedule.','バッチを手動で実行してください。','run a job → ジョブを実行する'],
+      ['dev02','Development','run','The job is still running.','Describe its current state.','ジョブはまだ動いています。','be running → 動いている'],
+      ['dev03','Development','get','Where do we get this value from?','Ask about the source of a field.','この値はどこから取ってきているんですか。','get from → ～から取ってくる'],
+      ['dev04','Development','get','I get a duplicate key error here.','An error appears at this point.','ここでキーの重複エラーが出ます。','get an error → エラーが出る'],
+      ['dev05','Development','pass','Pass the selected IDs to the parent page.','Send them back to the original screen.','選択したIDを親画面に渡してください。','pass data → データを渡す'],
+      ['dev06','Development','pass','The request passes through this filter first.','Describe the route the request takes.','リクエストはまずこのフィルターを通ります。','pass through → ～を通る'],
+      ['dev07','Development','change','I changed the column name in the query.','Tell them what you edited.','SQLの列名を変更しました。','change something → ～を変更する'],
+      ['dev08','Development','change','The value changes when I go back.','Describe what happens on returning.','前の画面に戻ると値が変わります。','something changes → ～が変わる'],
+      ['dev09','Development','check','Could you check the server logs?','Ask a colleague to look at the logs.','サーバーのログを確認してもらえますか。','check the logs → ログを確認する'],
+      ['dev10','Development','check','Check the box next to each selected row.','Add a tick, not a review.','選んだ行にそれぞれチェックを付けてください。','check a box → チェックを付ける'],
+      ['qa01','Testing','run','I ran the regression tests again.','Report a rerun without claiming success.','回帰テストをもう一度実行しました。','run again → 再実行する'],
+      ['qa02','Testing','run','We ran into a problem with empty fields.','We encountered an issue.','空欄の扱いで問題が発生しました。','run into a problem → 問題が発生する'],
+      ['qa03','Testing','get','I can’t get the bug to happen again.','Say you cannot reproduce it.','不具合を再現できません。','get it to happen again → 再現する'],
+      ['qa04','Testing','get','We got three errors for one record.','Report the count per record.','1レコードに対してエラーが3件出ました。','get three errors → エラーが3件出る'],
+      ['qa05','Testing','pass','All the tests passed after the fix.','Report the result, not the action.','修正後、すべてのテストが通りました。','tests pass → テストが通る'],
+      ['qa06','Testing','pass','Even a blank value passes validation.','It gets through when it should fail.','空欄でも入力チェックを通ってしまいます。','unexpected result → ～てしまう'],
+      ['qa07','Testing','change','Change only the revision number and try again.','Keep the other fields as they are.','版番号だけ変えて、もう一度試してください。','change only X → Xだけ変える'],
+      ['qa08','Testing','change','The error count hasn’t changed.','Compare the current count with the last run.','エラー件数は変わっていません。','hasn’t changed → 変わっていない'],
+      ['qa09','Testing','check','Check whether the last empty column is preserved.','Verify that the final field is still there.','末尾の空欄が保持されているか確認してください。','check whether → ～か確認する'],
+      ['qa10','Testing','check','The totals check out.','The two figures match.','合計金額は一致しています。','check out → 一致する'],
+      ['ds01','Design','run','Let me run this proposal by the project manager first.','Ask for feedback before proceeding.','まず、この案についてプロジェクトマネージャーに相談させてください。','run it by someone → 人に相談する'],
+      ['ds02','Design','run','Could you run us through the update flow?','Explain the steps in order.','更新処理の流れを順番に説明していただけますか。','run through → 順に説明する'],
+      ['ds03','Design','get','Can we get the processing type from these two fields alone?','Are these inputs enough to determine it?','この二つの項目だけで処理区分を判定できますか。','get from inputs → 入力から判定する'],
+      ['ds04','Design','get','We need to get approval before changing the spec.','Obtain permission first.','仕様を変更する前に承認を得る必要があります。','get approval → 承認を得る'],
+      ['ds05','Design','pass','Should we pass the entire object or just the ID?','Ask which data the caller should send.','オブジェクト全体を渡しますか。それともIDだけでいいですか。','pass an argument → 引数を渡す'],
+      ['ds06','Design','pass','I’ll pass that feedback on to the team.','Relay the comments to the others.','そのご意見はチームに伝えておきます。','pass on → 伝えておく'],
+      ['ds07','Design','change','Would this change affect existing screens?','Ask about the scope of impact.','今回の変更で既存の画面に影響は出ますか。','a change → 変更'],
+      ['ds08','Design','change','Can we do this without changing the database schema?','Keep the database structure as it is.','DBの構造を変えずに対応できますか。','without changing → 変えずに'],
+      ['ds09','Design','check','Let me check with the person in charge.','Ask the owner to confirm.','担当者に確認してみます。','check with → 人に確認する'],
+      ['ds10','Design','check','Just to check, do we roll everything back if one record fails?','Confirm your understanding of the transaction boundary.','念のため確認ですが、1件でもエラーがあれば全件ロールバックするという理解で合っていますか。','just to check → 念のため確認ですが']
+    ];
+    const byId = new Map(work.map(row=>[row[0],row]));
+    const filters = ['Mixed', ...new Set(work.map(r=>r[1])), ...new Set(work.map(r=>r[2]))];
+    let english=true, filter='Development', hinted=false;
+    const pref='grass.oral.language';
+    try { english=localStorage.getItem(pref)!=='zh'; } catch {}
+    const pool=()=>work.filter(r=>filter==='Mixed'||r[1]===filter||r[2]===filter);
+    const label=id=>byId.has(id)?byId.get(id)[3]:topics[Math.floor(id/5)][0]+' / '+views[id%5];
+    const task=id=>byId.has(id)?[byId.get(id)[3],byId.get(id)[5]]:topics[Math.floor(id/5)][1][id%5];
+    const key=()=>english?'grass.oral.work.v1':'grass.oral.v1';
     let history = [], saved = true;
-    try { const h = JSON.parse(localStorage.getItem(key)); if (Array.isArray(h)) history = h.slice(-200); }
-    catch { saved = false; }
+    function readRatings(){
+      history=[];
+      try { const h=JSON.parse(localStorage.getItem(key())); if(Array.isArray(h))history=h.filter(r=>r && typeof r.ok==='boolean').slice(-200); }
+      catch { saved=false; }
+    }
+    readRatings();
     const all = topics.flatMap(([,items],i) => items.map((_,j) => i*5+j));
     const shuffle = arr => {
       for(let i=arr.length-1;i>0;i--) {
@@ -1134,11 +1179,30 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     let mode=0, topic=0, view=0, queue=[], index=0, results=[], start=0, ms=null;
     const button=(id,label,main=false)=>`<button type="button" class="${main?'oral-main':''}" data-or="${id}">${label}</button>`;
     const audio=(id,label)=>say && canSay()!==false ? button(id,label) : '';
-    const weak=()=>[...new Map(history.map(h=>[h.id,h.ok]))].filter(([id,ok])=>!ok && all.includes(id)).map(([id])=>id);
+    const weak=()=>[...new Map(history.map(h=>[h.id,h.ok]))].filter(([id,ok])=>!ok && (english?byId.has(id):all.includes(id))).map(([id])=>id);
     function menu() {
+      const switcher=`<div class="oral-grid">
+        <button type="button" data-or="en" aria-pressed="${english}">English → 日本語</button>
+        <button type="button" data-or="zh" aria-pressed="${!english}">中文 → 日本語</button></div>`;
+      if(english){
+        const available=pool();
+        const verb=filter===filter.toLowerCase();
+        const seen=new Set(history.map(h=>h.id));
+        const choice=v=>`<button type="button" data-or="filter-${v}" aria-pressed="${filter===v}">${v}</button>`;
+        root.innerHTML=`${switcher}<h2>Speak at work</h2>
+          <div class="oral-grid">${filters.slice(0,4).map(choice).join('')}</div>
+          <div><small>One verb, different meanings</small>
+          <div class="oral-verbs">${filters.slice(4).map(choice).join('')}</div></div>
+          <p class="kt-note">${available.filter(r=>seen.has(r[0])).length} / ${available.length} practiced · ${filter}</p>
+          ${button('go','Start · '+(verb?available.length:5)+' prompts',true)}
+          ${weak().length?button('retry','Review missed prompts · '+weak().length):''}
+          <small>Say it in Japanese. Tap as you start speaking. Timing includes reading. No recording. ${saved?'Last 200 self-ratings stored on this device.':'Storage unavailable.'}</small>`;
+        return;
+      }
+
       const choices = mode===1 ? topics.map(t=>t[0]) : mode===2 ? views.slice(0,4) : [];
       const desc=['混合场景，看到中文就开口。','同一场景，依次说操作、现象、状态和能力。','同一视角，换五个工作场景。','先听同事提问，再用日语回答。'][mode];
-      root.innerHTML=`<h2>会話トレーニング</h2>
+      root.innerHTML=`${switcher}<h2>会話トレーニング</h2>
         <div class="oral-grid">${modes.map((m,i)=>`<button type="button" data-or="m${i}" aria-pressed="${mode===i}">${m}</button>`).join('')}</div>
         <p>${desc}</p>
         ${choices.length?`<select aria-label="练习范围">${choices.map((v,i)=>`<option value="${i}" ${i===(mode===1?topic:view)?'selected':''}>${v}</option>`).join('')}</select>`:''}
@@ -1150,7 +1214,18 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     function ask() {
       ms=null;
       const id=queue[index], i=Math.floor(id/5), j=id%5;
-      const [cue,,question]=topics[i][1][j];
+      hinted=false;
+      if(english){
+        const [,area,,prompt,hint]=byId.get(id);
+        root.innerHTML=`<div class="oral-top">${area} · ${index+1}/${queue.length}${button('exit','End')}</div>
+          <h2 lang="en">${prompt}</h2>
+          <details class="oral-hint"><summary>English hint</summary><p>${hint}</p></details>
+          <div class="oral-answer" aria-live="polite">${button('mark','I’m speaking',true)}${button('show','Show Japanese')}</div>`;
+        root.querySelector('summary').addEventListener('click',()=>{if(ms===null)hinted=true;});
+        start=performance.now();
+        return;
+      }
+      const [cue,,question]=task(id);
       root.innerHTML=`<div class="oral-top">${topics[i][0]} · ${views[j]}　${index+1}/${queue.length}${button('exit','结束')}</div>
         ${question?audio('listen','听同事提问')+`<details ${audio('listen','')?'':'open'}><summary>查看问题</summary><p lang="ja">${question}</p></details>`:''}
         <h2>${cue}</h2><div class="oral-answer" aria-live="polite">
@@ -1158,6 +1233,16 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
       start=performance.now();
     }
     function finish() {
+      if(english){
+        const clean=results.filter(r=>!r.hinted);
+        const t=clean.map(r=>r.ms).filter(x=>x!==null).sort((a,b)=>a-b);
+        const count=t.length;
+        root.innerHTML=`<h2>${clean.filter(r=>r.ok).length} / ${results.length} without a hint</h2>
+          <small>${results.length-clean.length} hinted · ${count?((t[Math.floor(count/2)]+t[Math.floor((count-1)/2)])/2000).toFixed(1)+'s median to tap ('+count+' unassisted prompts)':'No unassisted timings'}</small>
+          ${results.map(r=>`<div><small>${r.ok?'Recalled':'Retry'}${r.hinted?' · Hint':''}${r.ms===null?'':' · '+(r.ms/1000).toFixed(1)+'s'}</small><p>${label(r.id)}</p><p lang="ja">${task(r.id)[1]}</p></div>`).join('')}
+          ${weak().length?button('retry','Review missed prompts',true):''}${button('exit','Back to topics')}`;
+        return;
+      }
       const times=results.map(r=>r.ms).filter(v=>v!==null).sort((a,b)=>a-b);
       const n=times.length;
       root.innerHTML=`<h2>本轮说出来了 ${results.filter(r=>r.ok).length} / ${results.length}</h2>
@@ -1169,26 +1254,39 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     root.addEventListener('click',e=>{
       const action=e.target.closest('[data-or]')?.dataset.or;
       if(!action)return;
+      if(action==='en'||action==='zh'){
+        english=action==='en';
+        try{localStorage.setItem(pref,action);}catch{saved=false;}
+        readRatings();menu();return;
+      }
+      if(action.startsWith('filter-')){filter=action.slice(7);menu();return;}
       if(/^m[0-3]$/.test(action)){mode=Number(action[1]);menu();return;}
       if(action==='exit'){menu();return;}
       if(action==='go'||action==='retry'){
-        queue=action==='retry'?weak():mode===0?shuffle(all.filter(id=>id%5!==4)).slice(0,5):
+        if(english && action==='go'){
+          const ids=shuffle(pool().map(r=>r[0]));
+          const recent=history.map(h=>h.id);
+          queue=ids.sort((a,b)=>recent.lastIndexOf(a)-recent.lastIndexOf(b))
+            .slice(0,filter===filter.toLowerCase()?ids.length:5);
+        } else queue=action==='retry'?weak():mode===0?shuffle(all.filter(id=>id%5!==4)).slice(0,5):
           mode===1?all.filter(id=>Math.floor(id/5)===topic && id%5!==4):
           shuffle(all.filter(id=>id%5===(mode===2?view:4)));
         index=0;results=[];if(queue.length)ask();else menu();return;
       }
-      const id=queue[index], [,answer,question]=topics[Math.floor(id/5)][1][id%5];
+      const id=queue[index], [,answer,question]=task(id);
       const box=root.querySelector('.oral-answer');
       if(action==='listen'||action==='hear'){say(action==='listen'?question:answer);return;}
       if(action==='mark'){
         ms=Math.round(performance.now()-start);
-        box.innerHTML=`<small>手动计时 ${(ms/1000).toFixed(1)} 秒</small>`+button('show','说完了，看例句',true);
+        box.innerHTML=english?`<small>Time to tap · ${(ms/1000).toFixed(1)}s</small>`+button('show','Show Japanese',true):`<small>手动计时 ${(ms/1000).toFixed(1)} 秒</small>`+button('show','说完了，看例句',true);
       } else if(action==='show'){
-        box.innerHTML=`<p lang="ja">${answer}</p>${audio('hear','听例句')}<small>意思说清楚即可，不必逐字相同。</small><div class="oral-grid">${button('again','卡住了')}${button('ok','说出来了',true)}</div>`;
+        box.innerHTML=english?`<p lang="ja">${answer}</p><strong>${byId.get(id)[6]}</strong>
+          ${audio('hear','Listen in Japanese')}<small>A natural equivalent counts. Rate your own answer.</small>
+          <div class="oral-grid">${button('again','Try again')}${button('ok','I said it',true)}</div>`:`<p lang="ja">${answer}</p>${audio('hear','听例句')}<small>意思说清楚即可，不必逐字相同。</small><div class="oral-grid">${button('again','卡住了')}${button('ok','说出来了',true)}</div>`;
       } else if(action==='ok'||action==='again'){
-        const result={id,ms,ok:action==='ok'};
+        const result={id,ms,ok:action==='ok',hinted};
         results.push(result);history=[...history,result].slice(-200);
-        try{localStorage.setItem(key,JSON.stringify(history));}catch{saved=false;}
+        try{localStorage.setItem(key(),JSON.stringify(history));}catch{saved=false;}
         if(++index===queue.length)finish();else ask();
       }
     });
