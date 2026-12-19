@@ -966,6 +966,11 @@ function renderFamily(name) {
 
 /* ============================== 設定 ============================== */
 
+// Display the active offline shell version, even without a network connection.
+function requestVersion() {
+  navigator.serviceWorker?.controller?.postMessage('grass:get-version');
+}
+
 function renderSettings() {
   const st = S.sync;
   const intervals = S.intervals.join(' → ');
@@ -1056,10 +1061,11 @@ function renderSettings() {
             <button class="outline quiet" data-act="${S.settings.demo ? 'demo-off' : 'demo-on'}">${S.settings.demo ? 'デモを終了' : 'デモデータで試す'}</button>
           </div>
         </section>
-        <p class="small" style="text-align:center">Grass v1.22.3</p>
+        <p class="small" id="grass-version" style="text-align:center">Grass</p>
       </main>
       ${nav('settings')}
     </div>`;
+  requestVersion();
 }
 
 function cardAudioStatus() {
@@ -1336,9 +1342,15 @@ document.addEventListener('visibilitychange', () => {
   render();
   if (configured() && !S.settings.demo) runSync();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (e.source !== navigator.serviceWorker.controller || e.data?.type !== 'grass:version') return;
+      const label = document.getElementById('grass-version');
+      if (label) label.textContent = 'Grass ' + e.data.version;
+    });
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (document.getElementById('grass-version')) requestVersion();
       if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'walk'].includes(route().name) || walk.active()) return;   // 復習・練習の途中では再読み込みしない
       reloaded = true;
       location.reload();
