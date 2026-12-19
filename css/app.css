@@ -855,3 +855,9 @@ button.row-link { width: 100%; border: 0; text-align: left; font: inherit; color
 .kt-oral .oral-answer { display:grid; gap:12px; }
 .kt-oral .oral-answer p { padding:14px; font-size:18px; background:var(--accent-tint); border-radius:12px; }
 .kt-oral summary { cursor:pointer; padding:10px 0; }
+.kt-oral .oral-verbs { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.kt-oral .oral-verbs button { flex:1 0 auto; padding:6px 9px; }
+.kt-oral [lang="en"] { line-height:1.4; font-size:21px; overflow-wrap:anywhere; }
+.kt-oral .oral-hint { border-block:1px solid var(--border); color:var(--muted); }
+.kt-oral .oral-hint p { padding-bottom:10px; }
+.kt-oral .oral-answer strong { color:var(--accent); font-size:15px; }
