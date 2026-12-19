@@ -789,6 +789,7 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
         </div>
         ${nav('katsuyo')}
       </div>`;
+    if (K.tab === 'rules' && app.querySelector?.('.jt-recall')) pairRecall();
   }
 
   const acc = f => { const h = K.hist[f] || []; return h.length ? Math.round((h.reduce((a, b) => a + b, 0) / h.length) * 100) : null; };
@@ -1080,6 +1081,73 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     </section>`;
   }
 
+  // Each entry is a example pair, not a rule for generating new verbs.
+  function pairRecall() {
+    const groups = [
+      ['まる ↔ める', '同じ部分を残して、ま・めを入れ替えてみる。', [
+        ['決まる','きまる','決める','きめる','処理区分'],
+        ['始まる','はじまる','始める','はじめる','会議'],
+        ['止まる','とまる','止める','とめる','処理'],
+        ['集まる','あつまる','集める','あつめる','資料']]],
+      ['がる ↔ げる', 'が・げの違いを声に出す。', [
+        ['上がる','あがる','上げる','あげる','優先度'],
+        ['下がる','さがる','下げる','さげる','負荷'],
+        ['広がる','ひろがる','広げる','ひろげる','範囲']]],
+      ['く ↔ ける', 'この組では「ける」が他動詞。', [
+        ['付く','つく','付ける','つける','印'],
+        ['開く','あく','開ける','あける','窓'],
+        ['続く','つづく','続ける','つづける','作業']]],
+      ['他動詞が「す」', '対の自動詞は一通りではありません。読みも一緒に確認。', [
+        ['通る','とおる','通す','とおす','申請'],
+        ['出る','でる','出す','だす','エラー'],
+        ['直る','なおる','直す','なおす','不具合'],
+        ['消える','きえる','消す','けす','画面の文字']]],
+      ['「える」の向きに注意', '「開ける」は他動詞。「切れる」は糸が切れる場面では自動詞。', [
+        ['切れる','きれる','切る','きる','糸'],
+        ['取れる','とれる','取る','とる','ボタン'],
+        ['外れる','はずれる','外す','はずす','ロック']]],
+      ['組み合わせで覚える', '助詞と動詞を一緒に声に出す。', [
+        ['入る','はいる','入れる','いれる','値'],
+        ['かかる','かかる','かける','かける','ロック'],
+        ['合う','あう','合わせる','あわせる','桁数']]],
+    ];
+    const rows = groups.flatMap(([label, hint, list]) => list.map(pair => ({ label, hint, pair })));
+    const panel = app.querySelector('.jt-recall');
+    let index = 0, reverse = false;
+    const card = panel.querySelector('.jt-card');
+    const flip = panel.querySelector('[data-pair="flip"]');
+    const reveal = panel.querySelector('[data-pair="reveal"]');
+    function draw() {
+      const { label, hint, pair: [i, ir, t, tr, noun] } = rows[index];
+      const q = reverse ? t : i, a = reverse ? i : t;
+      const qr = reverse ? tr : ir, ar = reverse ? ir : tr;
+      flip.textContent = reverse ? '他 → 自　⇄' : '自 → 他　⇄';
+      flip.setAttribute('aria-label', (reverse ? '他動詞から自動詞' : '自動詞から他動詞') + '。押すと逆向き');
+      panel.querySelector('output').textContent = (index + 1) + ' / ' + rows.length;
+      card.innerHTML = `<p><b>${reverse ? '他' : '自'}</b> ${noun}${reverse ? 'を' : 'が'}<strong>${q}</strong> <small>${qr}</small></p>
+        <p><b>${reverse ? '自' : '他'}</b> ${noun}${reverse ? 'が' : 'を'}<span class="jt-blank">＿＿</span><span class="jt-answer" hidden><strong>${a}</strong> <small>${ar}</small></span></p>
+        <div class="jt-answer" hidden><b>${label}</b><p class="kt-note">${hint}</p></div>`;
+      reveal.textContent = '答えを見る';
+      reveal.setAttribute('aria-expanded', 'false');
+    }
+    panel.addEventListener('click', e => {
+      const action = e.target.closest('[data-pair]')?.dataset.pair;
+      if (!action) return;
+      if (action === 'reveal') {
+        const show = reveal.getAttribute('aria-expanded') !== 'true';
+        card.querySelectorAll('.jt-answer').forEach(el => { el.hidden = !show; });
+        card.querySelector('.jt-blank').hidden = show;
+        reveal.textContent = show ? '答えを隠す' : '答えを見る';
+        reveal.setAttribute('aria-expanded', String(show));
+        return;
+      }
+      if (action === 'flip') reverse = !reverse;
+      else index = (index + (action === 'next' ? 1 : -1) + rows.length) % rows.length;
+      draw();
+    });
+    draw();
+  }
+
   function transitivityMap() {
     const pairs = [
       ['通す・通る', '私が糸を穴に通す', '糸が穴を通る', 'とおす・とおる', '「糸を」は対象。「穴を」は通り道。'],
@@ -1099,6 +1167,21 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
     ];
     return `<section class="kt-panel kt-jita">
       <h2>自動詞・他動詞</h2>
+      <div class="jt-recall">
+        <h3>語尾からペアを予想する</h3>
+        <p class="kt-note">自 → 他の順で、まず３組。逆向きにも読んでみよう。語尾はヒントで、活用のような決まった変換はありません。</p>
+        <div class="jt-patterns">
+          <span>自動詞</span><span></span><span>他動詞</span>
+          <span>決<b>まる</b></span>↔<span>決<b>める</b></span>
+          <span>上<b>がる</b></span>↔<span>上<b>げる</b></span>
+          <span>付<b>く</b></span>↔<span>付<b>ける</b></span>
+        </div>
+        <p class="kt-note">「す」から戻すときは、通す → 通る、出す → 出る、消す → 消える。相手の形は一つに絞れません。泳ぐのように対のない動詞もあります。</p>
+        <div class="jt-controls"><button type="button" data-pair="flip"></button><output></output></div>
+        <div class="jt-card" id="jt-prompt" aria-live="polite" aria-atomic="true"></div>
+        <div class="jt-controls"><button type="button" data-pair="prev">前へ</button><button type="button" data-pair="reveal" aria-controls="jt-prompt">答えを見る</button><button type="button" data-pair="next">次へ</button></div>
+        <p class="kt-note">⇄ で出題方向を切り替え。先に声に出してから答えを確認。</p>
+      </div>
       <p class="kt-note">同じ場面でも、誰が何をするか、何がどう動くかで言い方が変わります。</p>
       <div class="jt-lane"><b>他動詞（たどうし）</b>何に働きかける？
         <div><span>私が</span> → <span>糸を</span> → <strong>通す</strong></div>
