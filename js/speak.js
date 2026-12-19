@@ -1257,6 +1257,14 @@ export function createSpeak({ app, esc, go, nav, store, todayStr, addDays, ICON,
 
   return {
     load,
+    async reproText(blob, signal) {
+      const files = SP.voice.whFiles[WH_MODELS.moonshine.id];
+      if (!(await whisper.cacheStatus('moonshine', files)).ready) return null;
+      if (signal.aborted) return '';
+      const pcm = await decodeForWhisper(blob, 0, Infinity);
+      const out = await whisper.transcribe('moonshine', pcm, { signal });
+      return out.text;
+    },
     reloadMine,
     renderSpeak,
     renderDrill,
