@@ -843,3 +843,15 @@ button.row-link { width: 100%; border: 0; text-align: left; font: inherit; color
 .jt-card p { margin:4px 0; line-height:1.65; }
 .jt-card b, .jt-card strong { color:var(--accent); }
 .jt-card small { color:var(--muted); }
+
+.kt-oral { gap:16px; line-height:1.6; }
+.kt-oral p, .kt-oral h2 { margin:0; }
+.kt-oral .oral-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.kt-oral button, .kt-oral select { color:var(--text); background:var(--tile); border:1px solid var(--border); min-height:46px; font:inherit; font-size:15px; padding:8px; border-radius:12px; cursor:pointer; }
+.kt-oral button[aria-pressed="true"] { background:var(--accent-tint); color:var(--accent); border-color:var(--accent); font-weight:700; }
+.kt-oral .oral-main { background:var(--ink); color:var(--on-ink); font-weight:700; }
+.kt-oral .oral-top { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:14px; }
+.kt-oral small { color:var(--muted); }
+.kt-oral .oral-answer { display:grid; gap:12px; }
+.kt-oral .oral-answer p { padding:14px; font-size:18px; background:var(--accent-tint); border-radius:12px; }
+.kt-oral summary { cursor:pointer; padding:10px 0; }
