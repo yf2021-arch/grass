@@ -1,0 +1,185 @@
+// Exercise the real lesson module against simulated DOM, IndexedDB and pack clips.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const today = source('../js/app.js').split('function renderToday() {')[1].split('function startSession(')[0]
+assert.match(today, /class="primary atlas-launch" href="\.\/essence\.html#map"/)
+assert.match(today, /\$\{startBlock\}\s+\$\{atlasLaunch\}\s+<\/section>/)
+assert.doesNotMatch(today, /data-act="start-writing"/)
+assert.equal(today.match(/essence\.html#map/g)?.length, 1)
+assert.doesNotMatch(source('../essence.html'), /id=autoSpeak|type=["']?file/)
+const preview = source('../essence.html').split('<dialog id="dock"')[1].split('</dialog>')[0]
+assert.equal(preview.match(/id="fullWord"/g)?.length,1)
+assert(preview.trimEnd().endsWith('<a id="fullWord"></a>'))
+const rows = ['下回る','上回る','目安'].map((表現,i) => ({
+  ID:'JP-'+i, 表現, 関連タグ:'概念:境界・基準,家族:基準線', 自分の例文:['予算を下回りました。','予算を上回りました。',''][i]
+}))
+rows.push(
+  {ID:'JP-0252', 表現:'～限りでは', 自分の例文:'ログを見た限りでは、問題ありません。'},
+  {ID:'custom', 表現:'～うちに'},
+  {ID:'a', 表現:'触れる'}, {ID:'b', 表現:'触れる'}
+)
+const meta = {cardAudio:{files:{'JP-0252:ex':{name:'evidence'},'JP-0:ex':{name:'below'}, 'JP-1:ex':{name:'above'},
+  'ES-atlas:実績が目標を下回りました。':{name:'core'}}}}
+const els={}, events={}, played=[]
+function node(){
+  return {
+    children:[], style:{setProperty(){}}, setAttribute(){}, scrollIntoView(){}, focus(){},
+    getBoundingClientRect(){return {}}, append(...children){this.children.push(...children)},
+    replaceChildren(){this.children=[]}, showModal(){this.open=true},
+    close(){this.open=false; this.onclose?.()}
+  }
+}
+function read(result){
+  const request={result}
+  queueMicrotask(()=>request.onsuccess())
+  return request
+}
+const objectStore = () => ({get:key=>read(meta[key]),getAll:()=>read(rows)})
+const flush = () => new Promise(resolve=>setImmediate(resolve))
+globalThis.window=globalThis
+Object.assign(globalThis, {
+  location:{hash:'#map'},history:{state:null,replaceState(state){this.state=state}},scrollTo(){},cancelAnimationFrame(){},
+  matchMedia:()=>({matches:true}),addEventListener:(key,fn)=>{const prev=events[key];events[key]=e=>{prev?.(e);fn(e)}},
+  document:{addEventListener(){},getElementById:key=>els[key]??=node(),createElement:node},
+  indexedDB:{open:()=>read({transaction:()=>({objectStore})})},
+  caches:{open:async()=>({match:async key=>({blob:async()=>key})})},
+  Audio:class {constructor(url){this.url=url} play(){played.push(this)} pause(){this.paused=true}}
+})
+URL.createObjectURL=value=>value
+URL.revokeObjectURL=()=>{}
+await import('../js/essence.js')
+await flush()
+assert(els.sky.open)
+const star=label=>els.board.children.flatMap(group=>group.children[0].children).find(b=>b.title.includes(label))
+star('下回る').onclick()
+assert(!els.sky.open && els.backOne.disabled)
+assert.equal(els.homeStar.title,'境界・基準')
+openSky('all')
+star('引っかかる').onclick()
+goHome()
+assert.equal(els.local.children.length,3)
+assert.equal(played.length,0)
+assert(!els.compare.open && !els.deck.open)
+answer()
+assert(els.compare.open && els.deck.open)
+const compareTerms=()=>els.related.children.map(row=>row.children[0])
+assert.deepEqual(compareTerms().map(term=>term.textContent),['下回る','上回る'])
+await flush()
+assert.equal(played[0].url,'local-audio/core')
+compareTerms()[0].onclick()
+await flush()
+assert(played[0].paused)
+assert.equal(played[1].url,'local-audio/below')
+els.relatives.children[1].children[0].onclick()
+await flush()
+assert(played[1].paused)
+assert.equal(played[2].url,'local-audio/above')
+assert.equal(els.fullWord.textContent,'JP-1')
+assert.equal(els.fullWord.href,'./index.html?from=atlas#/card/JP-1')
+els.dock.scrollTop=240
+els.fullWord.onclick()
+assert.deepEqual(history.state.word.ids,['JP-0','JP-1'])
+assert(history.state.current.open && history.state.current.deck && history.state.current.compare)
+// A fresh load after Back should restore the same card without replaying it.
+els.dock.close()
+await import('../js/essence.js?restore')
+await flush()
+assert(els.dock.open && els.deck.open && els.compare.open)
+assert.equal(els.dock.scrollTop,240)
+assert.equal(els.fullWord.textContent,'JP-1')
+assert.equal(els.wordTitle.textContent,'上回る')
+wordBack()
+await flush()
+assert(played[2].paused)
+assert.equal(played.length,3)
+assert.equal(els.wordTitle.textContent,'下回る')
+assert.equal(els.fullWord.textContent,'JP-0')
+assert(els.fullWord.href.endsWith('/JP-0'))
+els.dock.close()
+els.local.children[2].onclick()
+assert(els.exampleBlock.hidden)
+assert.equal(els.fullWord.textContent,'JP-2')
+els.dock.close()
+meta.walkSettings={card:false,speak:true}
+events.pageshow({persisted:true})
+await flush()
+mode(1)
+answer()
+els.local.children[1].onclick()
+await flush()
+assert.equal(played.length,3)
+els.listenExample.onclick()
+await flush()
+assert.equal(played[3].url,'local-audio/above')
+els.dock.close()
+assert(played[3].paused)
+meta.walkSettings.card=true
+events.pageshow({persisted:true})
+await flush()
+els.local.children[0].onclick()
+els.relatives.children[1].children[0].onclick()
+await flush()
+assert.equal(played.length,5)
+assert.equal(played.at(-1).url,'local-audio/above')
+events.pagehide()
+assert(played.at(-1).paused)
+els.dock.close()
+answer()
+assert(!els.compare.open && !els.deck.open)
+openSky('all')
+star('あくまで').onclick()
+answer()
+assert(els.compare.open && els.deck.open)
+assert(!compareTerms()[0].onclick) // no saved card for あくまで
+assert.equal(compareTerms()[1].textContent,'〜限りでは')
+assert(!JSON.stringify(els.related.children).includes('JP-'))
+compareTerms()[1].onclick()
+await flush()
+assert.equal(els.wordTitle.textContent,'～限りでは')
+assert.equal(played.at(-1).url,'local-audio/evidence')
+assert.equal(els.fullWord.textContent,'JP-0252')
+assert(els.fullWord.href.endsWith('/JP-0252'))
+wordBack()
+assert(els.compare.open && els.deck.open)
+mode(2)
+assert(!els.compare.open && !els.deck.open)
+answer()
+assert(els.compare.open && els.deck.open)
+quiz()
+answer()
+assert(els.compare.hidden && els.deck.hidden)
+quiz()
+assert(els.compare.open && els.deck.open && !els.answer.hidden)
+openSky('all')
+star('〜うちは').onclick()
+answer()
+compareTerms()[1].onclick()
+assert.equal(els.wordTitle.textContent,'～うちに')
+els.dock.close()
+openSky('all')
+star('引っかかる').onclick()
+answer()
+assert(!compareTerms()[0].onclick) // ambiguous duplicate titles
+goBack()
+assert(els.deck.open && els.compare.open)
+mode(1)
+assert(!els.deck.open && !els.compare.open)
+els.deck.open=true
+answer()
+mode(2)
+assert(els.deck.open && !els.compare.open) // manual expansion survives
+const stars=()=>els.board.children.flatMap(group=>group.children[0].children)
+for(let i=0;i<35;i++){
+  openSky('all')
+  stars()[i].onclick()
+  mode(1)
+  answer()
+  assert(els.compare.open && els.deck.open && !els.compare.hidden && !els.deck.hidden)
+  assert(compareTerms().length>=2)
+  for(const row of els.related.children)assert(row.children.every(item=>item.textContent))
+  answer()
+  assert(!els.compare.open && !els.deck.open)
+}
+console.log('All 35 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
+console.log('Today, map entry, related and family examples, manual mode, rapid switching and cleanup passed')

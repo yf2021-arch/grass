@@ -342,13 +342,16 @@ def main():
     # The same JavaScript rules as the PWA produce base and personal drill forms.
     exporter = Path(__file__).resolve().parent / 'export_pack_drill.mjs'
     try:
-        drill = json.loads(subprocess.run(['node', str(exporter)], input=json.dumps(cards, ensure_ascii=False),
+        practice = json.loads(subprocess.run(['node', str(exporter)], input=json.dumps(cards, ensure_ascii=False),
             capture_output=True, text=True, encoding='utf-8', check=True).stdout)
     except FileNotFoundError:
-        sys.exit('活用の音声を作るには Node.js が必要です。Node.js をインストールして、もう一度実行してください。')
+        sys.exit('活用と星図の音声を作るには Node.js が必要です。Node.js をインストールして、もう一度実行してください。')
     except subprocess.CalledProcessError:
-        sys.exit('活用の音声リストを作れませんでした。キット一式を更新してください。')
-    jobs += [(j['id'], j['key'], j['text'], j['yomi'], '') for j in drill]
+        sys.exit('活用と星図の音声リストを作れませんでした。キット一式を更新してください。')
+    drill = [j for j in practice if j['id'].startswith('KT-')]
+    lessons = [j for j in practice if j['id'] == 'ES-atlas']
+    jobs += [(j['id'], j['key'], j['text'], j['yomi'], '') for j in practice]
+    print(f'星図：場面・核となる意味・応用の例文 {len(lessons)}個を確認します。')
     print(f'活用ドリル：{len(drill)}個の答えを確認します（基本語＋自分のカード）。')
     checker = Checker(lambda t: request(args.engine, '/audio_query', params={'text': t, 'speaker': args.speaker}),
                       out / 'furi-check.json')
@@ -429,6 +432,7 @@ def main():
         'cards': len(cards),
         'chunks': len(chunks),
         'drill': len(drill),
+        'lessons': len(lessons),
         'files': files,
     }
     write_pack(pack, header, clips)

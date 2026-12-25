@@ -269,6 +269,16 @@ function renderToday() {
   const reviews = S.log.length;
   const usedWeek = S.log.filter(e => e.used).length;
 
+  const atlasLaunch = `
+    <a class="primary atlas-launch" href="./essence.html#map">
+      <svg aria-hidden="true" width="32" height="24" viewBox="0 0 48 36" fill="currentColor">
+        <path d="M5 26 15 7 25 21 38 12 44 28" stroke="currentColor" stroke-width="1.5" opacity=".55" fill="none"/>
+        <circle cx="5" cy="26" r="2.5"/><circle cx="15" cy="7" r="3"/>
+        <path d="M25 13 27 19 33 21 27 23 25 29 23 23 17 21 23 19Z"/>
+        <circle cx="38" cy="12" r="3"/><circle cx="44" cy="28" r="2"/>
+      </svg>
+      概念で覚える
+    </a>`;
   let main;
   if (!S.cards.length && !S.settings.demo) {
     main = `
@@ -280,11 +290,12 @@ function renderToday() {
         </div>
         <a class="primary" href="#/settings">シートとつなぐ</a>
         <button class="text-btn" data-act="demo-on">デモデータで試す</button>
+        ${atlasLaunch}
       </section>`;
   } else {
+    // 書いて復習の入口のみ一時的に外し、同じ位置から星図を開く。
     const startBlock = total
-      ? `<button class="primary" data-act="start">${ICON.focus}集中して始める</button>
-         <button class="hint-btn" data-act="start-writing">書いて復習</button>`
+      ? `<button class="primary" data-act="start">${ICON.focus}集中して始める</button>`
       : `<p class="scene" style="text-align:center">今日の分は終わりました。</p>
          ${inboxCount ? '<button class="primary ink" data-act="start-extra">受信箱から3枚学ぶ</button>' : ''}`;
     main = `
@@ -298,6 +309,7 @@ function renderToday() {
           <div class="tile"><span>新しく学ぶ</span><b>${p.fresh.length}</b></div>
         </div>
         ${startBlock}
+        ${atlasLaunch}
       </section>`;
   }
 
@@ -328,10 +340,6 @@ function renderToday() {
           <a class="row-link" href="#/raw">
             <span class="t"><b>生の日本語</b><span>本物の素材の短い場面：字幕なしで聞く → 要点 → 確かめる</span></span>
             <span class="n">${raw.count() ? `${raw.doneCount()}/${raw.count()}` : ''} ${ICON.chevron}</span>
-          </a>
-          <a class="row-link" href="./essence.html">
-            <span class="t"><b>概念で覚える</b><span>35の意味を動きで見る・英語から日本語を思い出す</span></span>
-            <span class="n">${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/walk">
             <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk.active() ? '（再生中）' : ''}</span></span>
@@ -1087,8 +1095,8 @@ function cardAudioStatus() {
   const msg = S.ui.caMsg ? `<p class="msg ${S.ui.caMsg.ok ? 'ok' : 'err'}">${esc(S.ui.caMsg.text)}</p>` : '';
   if (!h) return `<div class="kv"><span>音声</span><b>未読み込み</b></div>${msg}`;
   const allIds = [...new Set(Object.keys(h.files || {}).map(k => k.slice(0, k.lastIndexOf(':'))))];
-  const ids = allIds.filter(id => !/^SP-/.test(id));          // 話すチャンク（SP-xxxx）はカードではないので別に数える
-  const spoken = allIds.length - ids.length;
+  const ids = allIds.filter(id => !/^(SP-|KT-|ES-atlas$)/.test(id));
+  const spoken = allIds.filter(id => id.startsWith('SP-')).length;
   const matched = ids.map(id => byId(id)).filter(Boolean);
   const missing = ids.length - matched.length;
   const when = h.loadedAt ? timeLabel(h.loadedAt) : '';
@@ -1102,6 +1110,8 @@ function cardAudioStatus() {
     <div class="kv"><span>音声</span><b>${ids.length}枚・${cardAudio.count()}個</b></div>
     <div class="kv"><span>このスマホのカードと一致</span><b>${matched.length} / ${ids.length}枚</b></div>
     ${spoken ? `<div class="kv"><span>話すの自分の文</span><b>${spoken}個</b></div>` : ''}
+    ${h.drill ? `<div class="kv"><span>活用ドリル</span><b>${esc(String(h.drill))}個</b></div>` : ''}
+    ${h.lessons ? `<div class="kv"><span>星図の例文</span><b>${esc(String(h.lessons))}個</b></div>` : ''}
     ${missing ? `<p class="msg err">${missing}枚は、このスマホのカードに見つかりません（ID が違うか、まだ同期していないカードです）。同期してから開き直してください。</p>` : ''}
     <div class="kv"><span>声</span><b>${esc(h.speaker?.name || '—')}${h.speaker?.style ? ` / ${esc(h.speaker.style)}` : ''}</b></div>
     <div class="kv"><span>読み込み</span><b>${esc(when)}</b></div>

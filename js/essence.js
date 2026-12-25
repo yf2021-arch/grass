@@ -1,25 +1,38 @@
+import { cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js'
+import { createLessonVoice } from './essence-audio.js'
+import { createCardAudio } from './cardaudio.js'
+import * as store from './store.js'
 
-const $=id=>document.getElementById(id),data=[
-['Scope','限定','Keep the claim inside the boundary.','あくまで','JP-0113','The red line encloses what the speaker commits to. Anything stronger stays outside.','Compare 〜限りでは (JP-0252). ログを見た限りでは limits the evidence. あくまで仮説です limits the status of the claim. Here we practice the restrictive sense. あくまで貫く expresses persistence.'],
-['Condition','状態の持続','While this holds, so does that.','〜うちは','JP-0255','The light marks the span of a continuing state. Outside it, the statement makes no promise.','Compare 〜限り (JP-0252). うちは highlights the time a state lasts. 限り can emphasize a requirement. うちに places an action within a window.'],
-['Dependence','条件への対応','Change the input. Adjust the choice.','〜に応じて決める','JP-0333','The blue thread links a changing input to a choice. Follow it from left to right.','Compare 〜うちは. A condition can keep something true over time, or guide what you choose. に応じて highlights how you adapt the choice.']]
-const cards=[
-['Release','April 12 is a candidate. Nobody has promised it.','4月12日は【あくまで】候補日です。','The boundary separates a proposal from a commitment.'],
-['Opinion','One colleague speaks for herself.','これは【あくまで】私個人の意見です。','The opinion belongs to one person. The team may disagree.'],
-['Cost','The customer sees an estimate. The final bill may change.','この金額は【あくまで】概算です。','The number stays the same. Its status is limited.'],
-['Lamp','As long as the lamp is on, I can read here.','ランプがついている【うちは】、ここで本が読めます。','The light defines the period when reading is possible.'],
-['Tea','While the tea is hot, steam rises.','お茶が熱い【うちは】、湯気が立ちます。','The steam lasts through the hot period. Compare 熱いうちに飲む, to drink it while it’s hot.'],
-['Access','While my pass is valid, I can enter the building.','入館証が有効な【うちは】、このビルに入れます。','The pass creates a window of access.'],
-['Rain','Choose a canopy size to suit the rain.','雨の強さ【に応じて】、傘の大きさを【決めます】。','More rain leads to a larger canopy in this example.'],
-['Room','Pick a room to fit the group.','参加人数【に応じて】、会場の広さを【決めます】。','The number of people guides the choice of room.'],
-['Batch','Select a processing method based on record count.','データ件数【に応じて】、処理方法を【決めます】。','These processing choices illustrate a dependency. They are not performance recommendations.']]
-const tests=[
-['You’re sharing a possible cause in a bug review. Make clear it is only a hypothesis.','これは【あくまで】仮説です。'],
-['You give a sample implementation. Avoid implying that everyone must follow it.','これは【あくまで】実装例の一つです。'],
-['As long as human judgment is needed, you’ll do the final check yourself.','人の判断が必要な【うちは】、最後の確認は自分でします。'],
-['Tell the team to hold off on retrying while the cause remains unknown.','原因が分からない【うちは】、再実行は控えましょう。'],
-['Decide the order of fixes according to the impact of each bug.','不具合の影響度【に応じて】、対応の順番を【決めます】。'],
-['Choose the length of a lesson to suit the learner’s concentration.','学習者の集中力【に応じて】、授業の長さを【決めます】。']]
+const cardAudio = createCardAudio({store})
+let audioReady = cardAudio.load().catch(() => {})
+// Read the same option as 散歩モード → 単語. Do not change the walking queue here.
+let autoSpeak = false
+async function loadPlaybackPreference(){
+ autoSpeak=false
+ try{
+  const walk=await store.get('meta','walkSettings')
+  autoSpeak=walk?.card!==false
+ }catch{ /* Manual playback is always available. */ }
+}
+loadPlaybackPreference()
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){
+  loadPlaybackPreference()
+  audioReady=cardAudio.load().catch(()=>{})
+ }
+})
+async function lessonURL(text) {
+ await audioReady
+ return cardAudio.url(LESSON_ID, text)
+}
+
+
+const $=id=>document.getElementById(id)
+const sceneCues=[
+ {head:'Keep the claim inside the boundary.',caption:'The red line encloses what the speaker commits to. Anything stronger stays outside.'},
+ {head:'While this holds, so does that.',caption:'The light marks the span of a continuing state. Outside it, the statement makes no promise.'},
+ {head:'Change the input. Adjust the choice.',caption:'The blue thread links a changing input to a choice. Follow it from left to right.'}
+]
 const ink='#304b44',red='#b45131',gold='#dfaa50',blue='#41768b',pale='#d8e2db',paper='#fffdf7'
 const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',R=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',P=(d,c,w=3,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-linecap="round"/>',T=(x,y,t,c=ink,n=23)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+n+'" font-family="Georgia,serif">'+t+'</text>',N=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join(''),G=(s,a)=>'<g opacity="'+a+'">'+s+'</g>'
 const base="<defs>\n<linearGradient id=\"glaze\"><stop stop-color=\"#777e76\"/><stop offset=\".14\" stop-color=\"#a7ada0\"/><stop offset=\".39\" stop-color=\"#d5d7cb\"/><stop offset=\".68\" stop-color=\"#b7beb2\"/><stop offset=\"1\" stop-color=\"#68776f\"/></linearGradient>\n<linearGradient id=\"tea\" x2=\".2\" y2=\"1\"><stop stop-color=\"#834729\"/><stop offset=\"1\" stop-color=\"#d89741\"/></linearGradient>\n<linearGradient id=\"mist\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f8f6ef\"/><stop offset=\".55\" stop-color=\"#f8f6ef\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#f8f6ef\"/></linearGradient>\n<radialGradient id=\"shadow\"><stop stop-color=\"#28332d\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#28332d\" stop-opacity=\"0\"/></radialGradient>\n<clipPath id=\"window\"><circle cx=\"360\" cy=\"171\" r=\"155\"/></clipPath>\n<clipPath id=\"clay\"><path d=\"M245 236 Q250 325 304 339 Q360 352 416 339 Q470 325 475 236Z\"/></clipPath>\n<filter id=\"soft\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs><defs><radialGradient id=\"lit\"><stop stop-color=\"#ffda8f\"/><stop offset=\"1\" stop-color=\"#ffd593\" stop-opacity=\"0\"/></radialGradient></defs>",lamp="<g id=\"lamp\">\n<circle cx=\"360\" cy=\"194\" r=\"183\" fill=\"#344347\"/>\n<g id=\"glow\"><circle cx=\"353\" cy=\"213\" r=\"174\" fill=\"url(#lit)\"/></g>\n<g fill=\"#223333\"><path d=\"M283 231L278 117H268L293 86H347L372 117H362L357 231Z\"/><rect x=\"272\" y=\"228\" width=\"97\" height=\"10\" rx=\"4\"/></g>\n<path d=\"M303 85C289 44 351 44 337 85\" fill=\"none\" stroke=\"#223333\" stroke-width=\"5\"/>\n<path id=\"glass\" fill=\"#ffd388\" d=\"M287 124H353L348 220H292Z\"/>\n<path id=\"flame\" fill=\"#fffad4\" d=\"M320 212Q299 209 322 162Q344 209 320 212\"/>\n<path d=\"M287 147H353M290 199H350M320 122V221\" stroke=\"#283636\" stroke-width=\"3\" opacity=\".6\"/>\n<g transform=\"translate(0 10)\"><path d=\"M278 294L310 240Q355 227 398 251Q430 229 477 241L510 295Q450 289 398 312Q344 288 278 294\" fill=\"#242f33\"/>\n<path id=\"page\" d=\"M278 286L310 235Q355 222 398 246Q430 224 477 236L510 287Q450 280 398 304Q344 280 278 286\" fill=\"#f4e6c4\"/>\n<path d=\"M398 246V304\" stroke=\"#6e6755\"/>\n<g id=\"ink\" stroke=\"#887857\" fill=\"none\" stroke-width=\"3\"><path d=\"M315 246Q353 239 385 256M310 258Q350 251 385 268M303 270Q350 263 380 279M411 255Q446 240 473 246M411 267Q443 254 481 258M411 279Q440 267 462 269\"/></g></g></g>\n",tea="<g id=\"mountains\" clip-path=\"url(#window)\">\n<rect width=\"720\" height=\"360\" fill=\"#eaeae1\"/>\n<circle cx=\"444\" cy=\"98\" r=\"23\" fill=\"#e2caaf\"/>\n<path fill=\"#c9d0c8\" d=\"M160 196L229 132 262 141 316 91 340 98 361 82 455 160 514 128 562 170V330H160Z\"/>\n<path fill=\"#a7b6ad\" d=\"M177 118Q217 115 289 173L332 160 383 175 460 138 545 185V330H177Z\"/>\n<path fill=\"#788e85\" d=\"M190 235Q238 160 340 202Q412 212 533 159V350H190Z\"/>\n<rect width=\"720\" height=\"340\" fill=\"url(#mist)\"/></g>\n<ellipse cx=\"370\" cy=\"351\" rx=\"248\" ry=\"23\" fill=\"url(#shadow)\"/>\n<g id=\"cup\"><ellipse cx=\"360\" cy=\"349\" rx=\"66\" ry=\"7\" fill=\"#43504a\" opacity=\".4\"/>\n<rect x=\"308\" y=\"330\" width=\"104\" height=\"21\" rx=\"8\" fill=\"#66746a\"/>\n<g clip-path=\"url(#clay)\"><rect x=\"240\" y=\"225\" width=\"240\" height=\"128\" fill=\"url(#glaze)\"/>\n<g id=\"grain\" fill=\"#383a2b\" opacity=\".25\"></g>\n<path d=\"M235 248Q335 285 481 250 M240 252Q335 289 481 254 M240 301Q340 335 474 300\" fill=\"none\" stroke=\"#fff\" opacity=\".19\"/>\n<path visibility=\"hidden\" d=\"M238 248Q351 285 482 248\" stroke=\"#a24a27\" fill=\"none\"/>\n</g>\n<ellipse cx=\"360\" cy=\"236\" rx=\"115\" ry=\"19\" fill=\"#e4e4d5\" stroke=\"#839084\"/>\n<ellipse cx=\"360\" cy=\"236\" rx=\"108\" ry=\"15\" fill=\"#778176\"/>\n<g id=\"drink\"><ellipse cx=\"360\" cy=\"239\" rx=\"105\" ry=\"12\" fill=\"url(#tea)\"/><path d=\"M278 239Q297 244 337 245\" fill=\"none\" stroke=\"#fff4cd\" stroke-width=\"2\"/></g></g>\n"
@@ -58,289 +71,65 @@ function diagram(key,u){
  const node=(x,y,label)=>C(x,y,46,pale)+T(x,y+9,label,ink,28)
  const fade=(s)=>G(s,Math.max(0,Math.min(1,u*3-1)))
  switch(key){
- case '境界・基準':return rail+mark+dot(x,198,26,x<360?ink:red)
+ case '境界・基準':{
+  // A change over time and a comparison against a target are independent.
+  const value=70+Math.round(10*u),top=305-2*value
+  return trail(108,305,607,305,'#b9c7bf',3)+trail(108,105,607,105,red,4)+T(360,84,'Target  100',red,29)
+   +R(186,165,114,140,pale,4)+T(243,209,'70',ink,32)+T(243,346,'Yesterday',ink,26)
+   +R(420,top,114,305-top,blue,4)+T(477,top+44,String(value),paper,32)+T(477,346,'Today',ink,26)
+   +P('M556 107V'+top+'m-7 0h14m-14 '+(105-top)+'h14',red,3)+T(593,(top+105)/2+9,String(100-value),red,26)
+ }
  case '可能性・予測':return trail(150,198,300,198)+group(3,(i,d)=>trail(300,198,545,198+d*102,i===0?blue:pale)+dot(545,198+d*102,16,i===0?blue:pale))+dot(x,198-Math.max(0,x-300)*.41)
  case '焦点':return group(5,(i,d)=>G(dot(360+95*d,198,26,i===2?red:ink),d?1-.91*u:1))
- case '対比・並存':return trail(156,160,564,160)+trail(156,248,564,248)+dot(x,160,23,blue)+dot(720-x,248,23,red)
- case '移転・継承':return node(156,248,'A')+node(564,248,'B')+R(x-12,155-88*Math.sin(Math.PI*u),24,68,red)
+ case '対比・並存':return T(360,99,'Concern',red,29)+P('M360 125l-25 45h50Z',red,4)+T(360,164,'!',red,26)+rail+dot(x,198,15,blue)+T(360,268,'Work continues',ink,27)
+ case '移転・継承':return node(156,248,'A')+node(564,248,'B')+R(x-51,151-88*Math.sin(Math.PI*u),102,46,blue)+T(x,182-88*Math.sin(Math.PI*u),'Task',paper)
  case '集約':return group(6,(i,d)=>R(352+d*(19+58*a),116+a*45*Math.sin(i*5),16,164,ink))+G(R(293,189,134,19,red),u**4)
  case '分離・区別':return group(3,(i,d)=>R(310+d*(100+56*u),125,100,146,[ink,blue,gold][i],4))
  case '選別':return N(24,i=>G(dot(220+i%6*56,113+Math.floor(i/6)*56,15,i%5?ink:red),i%5?1-u:1))
- case '位置・配置':return R(187,110,230,74,ink)+R(252+170*u,198,230,74,gold)+trail(417,84,417,303,red,2)
+ case '位置・配置':return R(152,110,230,74,ink)+T(267,158,'14:00',paper,31)+R(152+176*u,198,230,74,blue)+T(267+176*u,246,u<.5?'14:00':'14:30',paper,31)+trail(152,84,152,303,red,2)
  case '結果・影響':return R(183,120,275,150,ink)+N(5,i=>dot(225+i*48+(i===4?145*u:0),196+(i===4?100*u*u:0),19,gold))
  case '言い直し':return node(220,190,'A')+trail(172,226,172+96*Math.min(1,u*2),226-73*Math.min(1,u*2),red)+fade(T(360,202,'→',ink,40)+node(500,190,'B'))
  case '感覚・印象':return N(3,i=>{let r=12+125*u-i*26;return r>0?G('<circle cx="360" cy="198" r="'+r+'" fill="none" stroke="'+blue+'" stroke-width="6"/>',1-.85*u+i*.1):''})
- case '数量・程度':return R(145,172,430,52,pale)+R(145,172,40+390*u,52,blue)
- case '時間・順序':return rail+mark+group(3,(i,d)=>node(360+d*165,195,String(i+1)))+dot(x,273,12,red)
- case 'つながり':return dot(190,190,31)+dot(530,190,31)+P('M220 190Q360 '+(420-230*u)+' 500 190',blue,5)
+ case '数量・程度':return R(145,172,430,52,pale)+R(145,172,12+23*u,52,blue)+T(159,269,'Small')+T(553,269,'Large')
+ case '時間・順序':return trail(212,212,508,212)+node(212,212,'7')+node(508,212,'14')+T(360,311,'Day of the month')+R(449-296*u,90,118,56,blue)+T(508-296*u,127,'Release',paper,26)
+ case 'つながり':return node(168,198,'A')+node(552,198,'B')+trail(224,198,224+262*u,198,blue)+fade(P('M467 183l21 15 -21 15',blue,4)+T(360,151,'Cause?',ink,32))
  case '一致・照合':return N(4,i=>tile(225+90*i,130)+G(tile(225+90*i+(i===2?24*u:0),265-135*u,i===2?red:blue),.75))
- case '移動・経路':return P('M160 275Q360 -62 560 275',pale,8)+dot(x,275-674*u*a,23)
- case '接触・力':return dot(175+Math.min(u,.5)*290,198,40)+dot(400+Math.max(0,u-.5)*290,198,40,blue)
- case '状態変化':return R(255,93,210,210,u<.5?blue:ink,105*u)
+ case '移動・経路':return P('M160 275Q360 -62 560 275',pale,8)+N(5,i=>dot(160+100*i,275-674*i/4*(1-i/4),10,pale))+dot(720-x,275-674*u*a,23)+T(160,335,'First log')+T(560,335,'Latest log')
+ case '接触・力':{
+  // The lead fits through the cable hole. The plug stops against the underside.
+  const lift=Math.min(1,u/.62),pull=Math.max(0,(u-.62)/.38)
+  const tip=304-111*lift,slack=1-pull,left=195-80*lift-56*pull
+  const wire='M'+left+' 69 C'+(left+73)+' '+(69+83*slack)+' 320 '+(69-44*slack)+' 338 131 V'+tip
+  return R(188,190,26,156,'#bf9e7d',4)+R(521,190,26,156,'#bf9e7d',4)
+   +R(151,151,173,42,'#d3ac82',4)+R(352,151,242,42,'#d3ac82',4)
+   +P('M155 157H320M356 157H590','#efd1ac',7)
+   +R(403,55,138,85,ink,6)+R(410,62,124,71,'#d8e3e0',3)+R(384,140,175,11,'#82928d',4)
+   +P('M430 86h27m-27 14h70m-70 14h46','#90aead',5)
+   +P(wire,ink,12)+P('M'+(left+25)+' 42h-42l12 -10m-12 10l12 10',blue,4)
+   +R(309,tip,58,44,ink,6)+R(318,tip+44,40,30,'#9caaa9',2)
+   +R(324,tip+54,8,6,ink,1)+R(344,tip+54,8,6,ink,1)+R(316,tip+28,44,6,blue,2)
+   +G(P('M288 204l-13 7m18 7l-9 12m106 -26l13 7m-18 7l9 12',red,4),pull)
+ }
+ case '状態変化':return R(196,82,328,209,ink)+R(208,94,304,185,paper)+R(350,289,20,31,ink)+R(284,316,152,9,ink)+G(T(360,197,'Screen A',blue,34),a)+G(T(360,197,'Screen B',ink,34),u)
  case '構造・役割':return group(3,(i,d)=>R(301+d*62*a,172+d*(56+41*a),118,52,[ink,blue,gold][i]))
  case '条件・前提':return mark+rail+dot(Math.min(x,326)+Math.max(0,u-.65)*600,198,20,blue)+G(R(350,160,20,76,'#f8f6ef',0),u>.6?1:0)
  case '意図・判断':return group(2,(i,d)=>G(node(508,198+d*178,i?'B':'A'),i?a+.12:1))+trail(173,198,173+280*u,198-75*u,blue)
  case '理解・推論':return node(180,198,'1')+node(540,198,'3')+G(node(360,198,'?'),a)+G(node(360,198,'2'),u)
  case '伝達・対話':return node(136,198,'A')+node(584,198,'B')+R(175+304*u,134-52*Math.sin(u*Math.PI),66,43,blue)+trail(178+304*u,137-52*Math.sin(u*Math.PI),208+304*u,159-52*Math.sin(u*Math.PI),paper,2)+trail(238+304*u,137-52*Math.sin(u*Math.PI),208+304*u,159-52*Math.sin(u*Math.PI),paper,2)
- case '操作・実行':return R(232,142,256,112,u>.5?ink:pale,56)+dot(290+140*u,198,46,paper)
- case '評価・態度':return group(4,(i,d)=>trail(184,128+i*47,536,128+i*47,i===2?red:ink,i===2?20-17*u:4))
- case '抑制・防止':return mark+dot(150+180*(1-a*a),198,27,blue)
- case '取得・喪失':return R(232,130,256,136,pale)+dot(x,198,22,ink)
- case '表現の使い分け':return node(223,193,'A')+node(497,193,'B')+dot(223+274*u,276,11,red)
+ case '操作・実行':return R(232,142,256,112,u>.5?ink:pale,56)+dot(290+140*u,198,46,paper)+T(360,307,u>.5?'Running':'Ready',ink,28)
+ case '評価・態度':return N(4,i=>{
+  const y=128+i*47
+  return trail(184,y,536+(i===2?45*a:0),y,i===2?red:ink,i===2?6:4)
+ })+trail(536,100,536,306,pale,2)
+ case '抑制・防止':return mark+dot(486,198,27,pale)+T(486,274,'First')+T(239,274,'Duplicate')+dot(150+180*(1-a*a),198,27,blue)
+ case '取得・喪失':return dot(206+194*u,198,20,red)+N(5,i=>R(300+i*40,126+(i%3)*20,43,158,pale,6))+P('M112 198Q145 152 178 198Q145 244 112 198Z',ink,4)+dot(143+8*u,198,10)
+ case '表現の使い分け':return T(193,103,'One point',ink,28)+R(124,144,138,132,pale)+dot(193,210,16,blue)+T(477,103,'Two inquiries',ink,28)+N(2,i=>G(R(348+144*i,157,116,100,blue)+P('M'+(360+144*i)+' 170l46 37 46 -37',paper,4),Math.min(1,.22+Math.max(0,2*u-i))))
  case '出力・表示':return R(202,86,316,218,ink)+N(5,i=>R(240,128+i*32,Math.max(0,Math.min(1,u*5-i))*(230-18*i),10,paper))
- case '反復':return group(5,(i,d)=>dot(360+d*100,198,16,x>=360+d*100?blue:pale))+dot(x,142-46*Math.abs(Math.sin(4*Math.PI*u)),15,red)
+ case '反復':return group(5,(i,d)=>dot(360+d*100,198,16,x>=360+d*100?blue:pale))+dot(x,142-46*Math.abs(Math.sin(4*Math.PI*u)),15,red)+N(5,i=>G(P('M'+(146+i*100)+' 254l10 10 20 -22',blue,5),u>=i/4?1:0))
  case '通過・承認':return R(345,70,30,84,ink)+R(345,242,30,84,ink)+dot(x,198,27,blue)+fade(T(493,123,'✓',ink,40))
  default:throw Error('Unknown concept')
  }
 }
-
-const map=[
- [
-  "限定",
-  "Scope",
-  "Draw a line around what you can claim.",
-  "This is only my personal view.",
-  "これは【あくまで】私個人の意見です。"
- ],
- [
-  "状態の持続",
-  "Continuity",
-  "Keep reading while the lamp is lit.",
-  "As long as the light is on, I can read.",
-  "明かりがついている【うちは】、本が読めます。"
- ],
- [
-  "条件への対応",
-  "Adaptation",
-  "Change the input and watch the choice follow.",
-  "Choose the method based on the record count.",
-  "件数【に応じて】処理方法を決めます。"
- ],
- [
-  "境界・基準",
-  "Threshold",
-  "Watch a value cross a fixed mark.",
-  "The value fell below the target.",
-  "実績が目標を【下回りました】。"
- ],
- [
-  "可能性・予測",
-  "Possibility",
-  "Trace one path that could happen.",
-  "That can happen in production too.",
-  "本番でも【あり得ます】。"
- ],
- [
-  "焦点",
-  "Focus",
-  "Light up the one detail that matters.",
-  "The SQL itself is fine.",
-  "SQL【自体】には問題ありません。"
- ],
- [
-  "対比・並存",
-  "Contrast",
-  "Hold two facts in view at once.",
-  "Despite some concerns, work is progressing.",
-  "懸念は【ありつつ】も、作業は進んでいます。"
- ],
- [
-  "移転・継承",
-  "Handover",
-  "Follow the same object into new hands.",
-  "I’ll take over the investigation.",
-  "調査は私が【引き継ぎます】。"
- ],
- [
-  "集約",
-  "Gathering",
-  "Bring separate parts together.",
-  "Bundle the loose cables.",
-  "ケーブルを一本に【束ねます】。"
- ],
- [
-  "分離・区別",
-  "Distinction",
-  "Give each part its own space.",
-  "Isolate the cause of the failure.",
-  "障害の原因を【切り分けます】。"
- ],
- [
-  "選別",
-  "Selection",
-  "Keep the items that pass the test.",
-  "Narrow the results by date.",
-  "日付で【絞り込み】をかけます。"
- ],
- [
-  "位置・配置",
-  "Position",
-  "Move a marker against a fixed background.",
-  "Move the meeting back half an hour.",
-  "会議を30分後ろに【ずらします】。"
- ],
- [
-  "結果・影響",
-  "Impact",
-  "Look for the change left behind.",
-  "Has anyone suffered actual harm?",
-  "利用者に【実害】は出ていますか。"
- ],
- [
-  "言い直し",
-  "Rephrasing",
-  "Replace the first phrasing with a closer one.",
-  "It’s slow. Actually, it’s frozen.",
-  "遅い【っていうか】、画面が固まっています。"
- ],
- [
-  "感覚・印象",
-  "Perception",
-  "Notice the texture or impression that remains.",
-  "This coffee has depth.",
-  "深い【味わい】のコーヒーです。"
- ],
- [
-  "数量・程度",
-  "Scale",
-  "Turn the dial and watch the amount change.",
-  "The difference is minor.",
-  "差は【軽微】です。"
- ],
- [
-  "時間・順序",
-  "Timing",
-  "Place the event before or after a turning point.",
-  "Bring the release forward by a week.",
-  "公開を一週間【前倒し】します。"
- ],
- [
-  "つながり",
-  "Connection",
-  "Trace a thread between two things.",
-  "Are these events causally linked?",
-  "この二つに【因果関係】はありますか。"
- ],
- [
-  "一致・照合",
-  "Matching",
-  "Overlay two records and spot the difference.",
-  "Reconcile the records against the ledger.",
-  "台帳とデータを【照合します】。"
- ],
- [
-  "移動・経路",
-  "Path",
-  "Follow an object along its route.",
-  "Trace the logs back to the source.",
-  "ログを【遡って】原因を探します。"
- ],
- [
-  "接触・力",
-  "Contact",
-  "Watch what happens when surfaces meet.",
-  "The cable caught on the desk.",
-  "ケーブルが机に【引っかかりました】。"
- ],
- [
-  "状態変化",
-  "Change",
-  "Compare the same thing before and after.",
-  "The screen changes automatically.",
-  "画面が自動で【切り替わります】。"
- ],
- [
-  "構造・役割",
-  "Structure",
-  "See how a part fits into the whole.",
-  "The system consists of three parts.",
-  "このシステムは三つの部分【からなります】。"
- ],
- [
-  "条件・前提",
-  "Preconditions",
-  "Identify what must hold first.",
-  "We assume that the data is correct.",
-  "データが正しいこと【を前提にします】。"
- ],
- [
-  "意図・判断",
-  "Intention",
-  "Pause at a choice and name the reason.",
-  "What is the aim of this change?",
-  "この変更の【狙い】は何ですか。"
- ],
- [
-  "理解・推論",
-  "Reasoning",
-  "Use a clue to fill in a missing step.",
-  "We finally found a clue.",
-  "ようやく【手がかり】が見つかりました。"
- ],
- [
-  "伝達・対話",
-  "Communication",
-  "Follow a message from speaker to listener.",
-  "Please let the team know that.",
-  "チームに【その旨】を伝えてください。"
- ],
- [
-  "操作・実行",
-  "Action",
-  "Picture the step that gets the job done.",
-  "Run the batch tonight.",
-  "今夜、【バッチを走らせます】。"
- ],
- [
-  "評価・態度",
-  "Evaluation",
-  "Notice the standard behind a judgment.",
-  "The artisan cares about every detail.",
-  "細部に職人の【こだわり】を感じます。"
- ],
- [
-  "抑制・防止",
-  "Restraint",
-  "Stop an action before it goes too far.",
-  "Prevent duplicate submissions.",
-  "二重送信を【防ぎます】。"
- ],
- [
-  "取得・喪失",
-  "Gain and loss",
-  "See what enters or leaves your hands.",
-  "I lost sight of the goal.",
-  "目的を【見失いました】。"
- ],
- [
-  "表現の使い分け",
-  "Usage",
-  "Swap the wording and notice the nuance.",
-  "We raised one point and received two inquiries.",
-  "指摘は一【点】、問い合わせは二【件】です。"
- ],
- [
-  "出力・表示",
-  "Output",
-  "Watch a hidden result become visible.",
-  "The search results appeared.",
-  "検索結果が【出ました】。"
- ],
- [
-  "反復",
-  "Repetition",
-  "Repeat the action each time the event occurs.",
-  "Please check each time.",
-  "【その都度】確認してください。"
- ],
- [
-  "通過・承認",
-  "Passage",
-  "Follow a request through a checkpoint.",
-  "The request passed review.",
-  "【申請が通りました】。"
- ]
-]
 
 // Curated by communicative intent. Indices refer to the built-in concept map.
 // Each node has a stable address, an example phrase and three study links.
@@ -367,12 +156,17 @@ const sky=$('sky')
 let trail=[],home=null,quizStart=null,view='near'
 const nameOf=n=>map[n][ja?0:1]
 const copy=(jp,en)=>ja?jp:en
-const state=()=>({c,j,m,u,idx,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
+// A manually expanded list can stay open across modes. An automatic reveal must not
+// carry the answer into the next recall prompt.
+let autoDeck=false
+$('deck').ontoggle=()=>{if(!$('deck').open)autoDeck=false}
+const state=()=>({c,j,m,u,idx,autoDeck,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
 function restore(s){
  c=s.c;j=s.j;m=s.m;idx=s.idx;mix=false;render();pauseScene()
  if(m!==2)draw(s.u)
- if(s.open)answer()
+ if(s.open)answer(false)
  $('deck').open=s.deck;$('compare').open=s.compare
+ autoDeck=!!s.autoDeck
 }
 function navLabels(){
  if(mix)return
@@ -385,7 +179,18 @@ function navLabels(){
  $('homeStar').title=atStop(wordHome?.id)?.['表現']||nameOf(home?.c??c)
  $('homeStar').setAttribute('aria-label',copy('拠点に戻る ','Return to base ')+$('homeStar').title)
 }
+// When entering from Today the first chosen star is the base, with no phantom back step.
+let choosingBase=false
 function visit(n){
+ if(choosingBase){
+  choosingBase=false
+  sky.close()
+  concept(n)
+  home=state()
+  navLabels()
+  window.scrollTo(0,0)
+  return
+ }
  if(sky.open)sky.close()
  if(n===c)return
  const last=state()
@@ -416,6 +221,7 @@ function pin(){
  paintSky()
 }
 function openSky(v){
+ voice.stop()
  view=v
  pauseScene()
  paintSky()
@@ -427,7 +233,7 @@ function skyMode(v){
 }
 function star(n,detail=false){
  const b=document.createElement('button')
- b.className='star'+(n===c?' here':'')+(n===home.c?' pinned':'')
+ b.className='star'+(!choosingBase&&n===c?' here':'')+(!choosingBase&&n===home.c?' pinned':'')
  const title=document.createElement('strong'),line=document.createElement('span')
  title.textContent=cues[n]+' · '+nameOf(n)
  const size=library.filter(r=>tagged(r,n)).length
@@ -440,7 +246,7 @@ function star(n,detail=false){
  }
  b.onclick=()=>visit(n)
  b.title=map[n][2]
- b.setAttribute('aria-label',[nameOf(n),phrases[n],n===c?'Current':'',n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
+ b.setAttribute('aria-label',[nameOf(n),phrases[n],!choosingBase&&n===c?'Current':'',!choosingBase&&n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
  return b
 }
 // Five points per group. The same positions identify each concept in both views.
@@ -494,7 +300,7 @@ function cluster(k){
  const [jp,en,ids]=sectors[k]
  const [color,points]=figures[k]
  const tile=document.createElement('section')
- tile.className='cluster'+(ids.includes(c)?' selected':'')
+ tile.className='cluster'+(!choosingBase&&ids.includes(c)?' selected':'')
  tile.style.setProperty('--tone',color)
  const field=document.createElement('div')
  field.className='starfield'
@@ -502,13 +308,13 @@ function cluster(k){
  points.split(' ').forEach((xy,i)=>{
   const [x,y]=xy.split(',').map(Number), id=ids[i]
   const b=document.createElement('button')
-  b.className='cue'+(id===c?' activeCue':'')+(id===home.c?' baseCue':'')
+  b.className='cue'+(!choosingBase&&id===c?' activeCue':'')+(!choosingBase&&id===home.c?' baseCue':'')
   b.style.left=(x/6*100)+'%'
   b.style.top=(y/4*100)+'%'
   b.style.setProperty('--roll',[-5,2,-2,4,-3][i]+'deg')
   b.title=nameOf(id)+' · '+phrases[id]
-  b.setAttribute('aria-label',cues[id]+' · '+b.title+(id===home.c?' · '+copy('拠点','Base'):''))
-  if(id===c)b.setAttribute('aria-current','true')
+  b.setAttribute('aria-label',cues[id]+' · '+b.title+(!choosingBase&&id===home.c?' · '+copy('拠点','Base'):''))
+  if(!choosingBase&&id===c)b.setAttribute('aria-current','true')
   b.lang='ja'
   const mark=document.createElement('span')
   mark.textContent=cues[id]
@@ -532,6 +338,7 @@ function paintSky(){
  $('allTab').setAttribute('aria-pressed',all)
  $('nearTab').setAttribute('aria-pressed',nearby)
  $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
+ $('returnBase').hidden=$('nearTab').hidden=choosingBase
  $('returnBase').textContent='⌂ '+(atStop(wordHome?.id)?.['表現']||nameOf(home.c))
  $('pin').hidden=!nearby
  $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set as base')
@@ -561,7 +368,6 @@ function paintSky(){
 }
 let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
-const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
 const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
 // Family exploration is read-only. Keep only card IDs and UI state in browser history.
 const dock=$('dock')
@@ -579,10 +385,12 @@ function atStop(id){return library.find(r=>r.ID===id)}
 function cardButton(card){
  const b=document.createElement('button')
  b.textContent=card['表現']
- b.onclick=()=>openWord(card.ID)
+ b.onclick=()=>openWord(card.ID,true)
  return b
 }
-function openWord(id){
+function openWord(id,fromCardLink=false){
+ voice.stop()
+ exampleVoice.stop()
  if(!atStop(id))return
  if(!dock.open){
   pauseScene()
@@ -597,8 +405,10 @@ function openWord(id){
  stops=stops.slice(-60)
  paintWord()
  if(!dock.open)dock.showModal()
+ if(fromCardLink && autoSpeak)listenExample()
 }
 function wordBack(index=stops.length-2){
+ exampleVoice.stop()
  if(stops.length<2){dock.close();return}
  const saved=positions[index]
  stops.length=index+1
@@ -628,12 +438,13 @@ function paintWord(){
   changeBudget(value)
   $('pair').open=expanded
  }
- $('wordId').textContent=card.ID
  $('wordTitle').textContent=card['表現']
  $('reading').textContent=card['読み']||''
  $('gloss').textContent=card['英語の意味']||card['英語の近似表現']||''
  $('definition').textContent=card['日本語の意味']||''
- $('example').textContent=card['自分の例文']||''
+ $('example').textContent=String(card['自分の例文']||'').trim()
+ $('exampleBlock').hidden=!$('example').textContent
+ $('listenExample').hidden=['en','英語'].includes(card['言語'])
  const box=$('relatives')
  box.replaceChildren()
  const names=familyNames(card)
@@ -649,7 +460,8 @@ function paintWord(){
  }
  if(!names.length)box.textContent=copy('家族タグなし','No family tag yet')
  $('fullWord').href='./index.html?from=atlas#/card/'+encodeURIComponent(card.ID)
- $('fullWord').textContent=copy('カードを開く ↗','Full card ↗')
+ $('fullWord').textContent=card.ID
+ $('fullWord').setAttribute('aria-label',copy(card.ID+' のカードを開く','Open full card '+card.ID))
  $('fullWord').onclick=saveFlight
  $('pair').hidden=!isPair(card)
  $('pair').open=false
@@ -708,11 +520,44 @@ function resumeWord(word){
  dock.scrollTop=word.scroll
 }
 
+// Match whole expressions, never a substring such as 点 in 手直しの点.
+const termKey=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/^[〜~]+/,'')
+function relatedCard(term,id,aliases=[]){
+ const known=id && atStop(id)
+ if(known)return known
+ for(const spelling of [term,...aliases]){
+  const key=termKey(spelling)
+  const matches=library.filter(row=>row.ID && termKey(row['表現'])===key)
+  if(matches.length===1)return matches[0]
+  if(matches.length>1){
+   const here=matches.filter(row=>tagged(row,c))
+   return here.length===1?here[0]:null
+  }
+ }
+ return null
+}
+function showComparisons(){
+ const box=$('related')
+ box.replaceChildren()
+ for(const [term,explanation,id,aliases] of comparisons[c]){
+  const card=relatedCard(term,id,aliases)
+  const row=document.createElement('div')
+  const label=card?cardButton(card):document.createElement('strong')
+  label.lang='ja'
+  label.textContent=term
+  if(card)label.setAttribute('aria-label',copy(term+' のカードを開く','Open card for '+term))
+  const note=document.createElement('span')
+  note.textContent=explanation
+  row.append(label,note)
+  box.append(row)
+ }
+}
 function links(){
+ showComparisons()
  const box=$('local')
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
- $('count').textContent=ja?'関連カード · '+list.length:'My cards · '+list.length
+ $('count').textContent=ja?'関連カード · '+list.length:'Related cards · '+list.length
  if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
  for(const r of list)box.append(cardButton(r))
  $('practicePair').hidden=c!==3||!library.some(isPair)
@@ -744,7 +589,8 @@ function labels(){
 function draw(x){u=Math.max(0,Math.min(1,x));$('pic').innerHTML=c<3?art(j,m===1,u):diagram(map[c][0],u)}
 function pauseScene(){cancelAnimationFrame(frame);frame=0;$('play').textContent='↻ Replay'}
 function play(){
- if(frame){pauseScene();return}
+ if(frame){pauseScene();voice.stop();return}
+ if(!$('answer').hidden && autoSpeak)listen()
  const start=performance.now()
  $('play').textContent='Pause'
  function tick(t){
@@ -756,40 +602,79 @@ function play(){
  frame=requestAnimationFrame(tick)
 }
 function concept(n){c=n;j=n*3;m=c<3?0:1;idx=c;mix=false;render()}
-function mode(n){m=n;idx=c<3&&n===2?map.length+c*2+(j%2):c;render()}
-function place(n){j=c*3+n;render()}
-function render(){
+function mode(n){
+ m=n
+ // With three scene choices, give each one a different transfer problem.
+ idx=m===2&&c<3&&j%3!==0 ? map.length+c*2+(j%3)-1 : c
+ render(true)
+}
+function place(n){j=c*3+n;render(true)}
+function render(sameConcept=false){
+ voice.stop()
  pauseScene()
  $('lesson').hidden=false
  $('finish').hidden=true
  $('navigation').hidden=$('modes').hidden=$('compare').hidden=$('deck').hidden=mix
- $('head').textContent=mix?'Say it in Japanese.':c<3?data[c][2]:map[c][2]
+ $('head').textContent=m===2?'Say it in Japanese.':m===0?sceneCues[c].head:study[c][1]
  $('places').hidden=m!==0
  $('answer').hidden=true
  $('reveal').textContent='Reveal Japanese'
  $('play').hidden=$('pic').hidden=m===2
- $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:''
+ $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?sceneCues[c].caption:map[c][2]
  $('caption').hidden=!$('caption').textContent
 
  $('rating').hidden=!mix
  $('advance').hidden=mix
- $('compare').hidden=mix||c>=3
- $('compare').open=$('deck').open=false
- $('related').textContent=c<3?data[c][6]:''
+ $('compare').open=false
+ if(!sameConcept || autoDeck)$('deck').open=false
+ autoDeck=false
  $('practicePair').hidden=true
  labels()
- if(m!==2){draw(c===0?1:0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()}
+ if(m!==2){
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('pic').setAttribute('aria-label',$('caption').textContent+' Use left and right to compare the two ends.')
+  draw(still && c!==1 ? 1 : 0)
+  if(!still)play()
+ }
 }
-function answer(){
+function currentLine(){
+ return m===0?cards[j][2]:m===1?map[c][4]:prompts[idx][2]
+}
+function listen(){
+ voice.speak(plainLine(currentLine()))
+}
+function answer(userAction=true){
  const box=$('answer')
  box.hidden=!box.hidden
  $('reveal').textContent=box.hidden?'Reveal Japanese':'Hide Japanese'
- const line=m===0?cards[j][2]:prompts[idx][2]
+ const line=currentLine()
  $('ref').textContent=map[c][0]+' · '+map[c][1]
- $('word').textContent=c<3?data[c][3]:''
+ $('word').textContent=study[c][0]
  $('sentence').innerHTML=line.replaceAll('【','<mark>').replaceAll('】','</mark>')
- $('meaning').textContent=m===0?cards[j][3]:m===1?prompts[idx][1]:map[c][2]
- if(!box.hidden)box.scrollIntoView({block:'nearest'})
+ $('meaning').textContent=m===0?cards[j][3]:m===1?map[c][3]:prompts[idx][3]
+ $('nuance').hidden=m!==1
+ $('nuance').textContent=m===1?study[c][2]:''
+ if(box.hidden){
+  voice.stop()
+  $('compare').open=false
+  $('deck').open=false
+  autoDeck=false
+  return
+ }
+ if(userAction && !mix){
+  autoDeck=!$('deck').open
+  $('deck').open=$('compare').open=true
+ }
+ if(userAction && autoSpeak){
+  // Restart a finished image with the voice, without imposing motion on still mode.
+  if(m!==2 && !frame && !matchMedia('(prefers-reduced-motion: reduce)').matches)play()
+  else listen()
+ }
+ // Keep the Japanese example above the comparisons, even for a long vocabulary list.
+ if(userAction){
+  const detail=mix?box:$('studyDetail')
+  detail.scrollIntoView({block:'nearest'})
+ }
 }
 function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
 function quiz(){
@@ -806,6 +691,7 @@ function quiz(){
 }
 function ask(){idx=queue[scores.length];c=prompts[idx][0];m=2;render()}
 function rate(n){
+ voice.stop()
  scores.push(n)
  if(scores.length<6){ask();return}
  $('lesson').hidden=true
@@ -825,6 +711,27 @@ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))draw(v0+2*(e.clientX
 svg.onpointerup=e=>{if(Math.abs(e.clientX-x0)<5)draw(v0<.5?1:0)}
 svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();pauseScene();draw(e.key==='ArrowLeft'?0:e.key==='ArrowRight'?1:u<.5?1:0)}}
 
+const voice=createLessonVoice(lessonURL, $('listen'), $('voiceStatus'))
+$('listen').onclick=()=>voice.busy()?voice.stop():listen()
+// Read the selected card's own example, even when several words share one concept.
+// Capture the ID before the asynchronous pack lookup so rapid hops cannot redirect it.
+const exampleVoice=createLessonVoice(async ()=>{
+ const id=stops.at(-1)
+ await audioReady
+ return cardAudio.url(id,'ex')
+},$('listenExample'),$('exampleStatus'))
+function listenExample(){
+ if(!dock.open || $('exampleBlock').hidden || $('listenExample').hidden)return
+ exampleVoice.speak($('example').textContent)
+}
+$('listenExample').onclick=()=>exampleVoice.busy()?exampleVoice.stop():listenExample()
+dock.onclose=()=>{if(!dock.open)exampleVoice.stop()}
+function stopAudio(){voice.stop();exampleVoice.stop()}
+window.addEventListener('pagehide',stopAudio)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()})
+// Existing inline controls use these entry points.
+Object.assign(window,{toggleLang,quiz,goBack,openSky,goHome,skyMode,pin,mode,play,answer,advance,rate,startPair,wordBack,changeBudget})
+
 const initial=map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
 concept(initial<0?1:initial)
 home=state()
@@ -837,9 +744,17 @@ if([1,2].includes(history.state?.atlas)){
  home=history.state.home
  trail=history.state.trail
  restore(history.state.current)
+}else if(location.hash==='#map'){
+ choosingBase=true
+ sky.onclose=()=>{
+  if(!choosingBase)return
+  choosingBase=false
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
+ }
+ openSky('all')
 }
 // No card content leaves the device. The built-in exercises work without a sync.
-import('./store.js').then(store=>store.getAll('cards')).then(rows=>{
+store.getAll('cards').then(rows=>{
  library=rows
  if(!mix){labels();if(sky.open)paintSky();resumeWord(savedWord)}
 }).catch(()=>{ $('local').textContent='Local cards unavailable.' })

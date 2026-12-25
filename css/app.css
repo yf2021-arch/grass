@@ -137,6 +137,8 @@ a { color: var(--accent); }
   letter-spacing: 0.04em; text-decoration: none; width: 100%;
 }
 .primary:active { background: var(--accent-strong); }
+.primary.atlas-launch { color: var(--accent-strong); background: var(--accent-tint); }
+.primary.atlas-launch:active { color: var(--on-ink); background: var(--ink); }
 .primary.ink { background: var(--ink); color: var(--on-ink); }
 .caption { margin: -8px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
 .row-link {

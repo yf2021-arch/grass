@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { createLessonVoice } from '../js/essence-audio.js'
+import { cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
+
+const jobs = lessonJobs()
+const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
+const pack = JSON.parse(execFileSync(process.execPath, [exporter], { input: '[]' }))
+assert.deepEqual(pack.filter(job => job.id === LESSON_ID), jobs)
+assert(pack.some(job => job.id.startsWith('KT-')))
+const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2])]
+assert.equal(lines.length, 85)
+assert.equal(jobs.length, new Set(lines.map(plainLine)).size)
+for (const line of lines) {
+  assert(jobs.some(job => job.key === plainLine(line) && job.key === job.text && !/[【】]/.test(job.text)))
+}
+const button = {}, status = {}, played = [], released = []
+let resume
+globalThis.window = {}
+globalThis.Audio = class {
+  constructor(url) { this.url = url }
+  play() { played.push(this) }
+  pause() { this.paused = true }
+}
+URL.revokeObjectURL = url => released.push(url)
+const voice = createLessonVoice(text => text === 'slow' ? new Promise(r => { resume=r }) : text, button, status)
+const late = voice.speak('slow')
+await voice.speak('new')
+resume('old')
+await late
+assert.deepEqual(played.map(a=>a.url), ['new'])
+assert.deepEqual(released, ['old'])
+voice.stop()
+assert(played[0].paused)
+assert.deepEqual(released, ['old','new'])
+await voice.speak('done')
+played.at(-1).onended()
+assert(!voice.busy())
+assert.equal(released.at(-1), 'done')
+const spoken = []
+let voices = [{lang:'ja-JP',localService:false}]
+window.speechSynthesis = {getVoices:()=>voices, speak:u=>spoken.push(u),cancel(){}}
+globalThis.SpeechSynthesisUtterance = class {constructor(text){this.text=text}}
+const fallback = createLessonVoice(()=>null,button,status)
+await fallback.speak('例文')
+assert(!status.hidden)
+assert.equal(spoken.length,0)
+voices.push({lang:'ja-JP',localService:true})
+await fallback.speak('例文')
+assert.equal(spoken[0].text,'例文')
+assert(spoken[0].voice.localService)
+spoken[0].onend()
+assert(!fallback.busy())
+console.log(lines.length,'examples,',jobs.length,'unique recordings, playback and cancellation OK')
