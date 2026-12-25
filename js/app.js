@@ -269,6 +269,16 @@ function renderToday() {
   const reviews = S.log.length;
   const usedWeek = S.log.filter(e => e.used).length;
 
+  const atlasLaunch = `
+    <a class="primary atlas-launch" href="./essence.html#map">
+      <svg aria-hidden="true" width="32" height="24" viewBox="0 0 48 36" fill="currentColor">
+        <path d="M5 26 15 7 25 21 38 12 44 28" stroke="currentColor" stroke-width="1.5" opacity=".55" fill="none"/>
+        <circle cx="5" cy="26" r="2.5"/><circle cx="15" cy="7" r="3"/>
+        <path d="M25 13 27 19 33 21 27 23 25 29 23 23 17 21 23 19Z"/>
+        <circle cx="38" cy="12" r="3"/><circle cx="44" cy="28" r="2"/>
+      </svg>
+      概念で覚える
+    </a>`;
   let main;
   if (!S.cards.length && !S.settings.demo) {
     main = `
@@ -280,11 +290,12 @@ function renderToday() {
         </div>
         <a class="primary" href="#/settings">シートとつなぐ</a>
         <button class="text-btn" data-act="demo-on">デモデータで試す</button>
+        ${atlasLaunch}
       </section>`;
   } else {
+    // 書いて復習の入口のみ一時的に外し、同じ位置から星図を開く。
     const startBlock = total
-      ? `<button class="primary" data-act="start">${ICON.focus}集中して始める</button>
-         <button class="hint-btn" data-act="start-writing">書いて復習</button>`
+      ? `<button class="primary" data-act="start">${ICON.focus}集中して始める</button>`
       : `<p class="scene" style="text-align:center">今日の分は終わりました。</p>
          ${inboxCount ? '<button class="primary ink" data-act="start-extra">受信箱から3枚学ぶ</button>' : ''}`;
     main = `
@@ -298,6 +309,7 @@ function renderToday() {
           <div class="tile"><span>新しく学ぶ</span><b>${p.fresh.length}</b></div>
         </div>
         ${startBlock}
+        ${atlasLaunch}
       </section>`;
   }
 
@@ -316,16 +328,6 @@ function renderToday() {
         <p class="sync-line" data-sync-line></p>
         ${S.sync && S.sync.ok === false && configured() && !S.settings.demo ? `<p class="banner err">${esc(S.sync.error)}。評価はスマホに保存されています。</p>` : ''}
         <main class="home">
-          <a class="row-link atlas-launch" href="./essence.html#map">
-            <svg aria-hidden="true" width="48" height="36" viewBox="0 0 48 36" fill="currentColor">
-              <path d="M5 26 15 7 25 21 38 12 44 28" stroke="currentColor" stroke-width="1.5" opacity=".55" fill="none"/>
-              <circle cx="5" cy="26" r="2.5"/><circle cx="15" cy="7" r="3"/>
-              <path d="M25 13 27 19 33 21 27 23 25 29 23 23 17 21 23 19Z"/>
-              <circle cx="38" cy="12" r="3"/><circle cx="44" cy="28" r="2"/>
-            </svg>
-            <span class="t"><b>概念で覚える</b><span>星図から選ぶ · 35の概念</span></span>
-            ${ICON.chevron}
-          </a>
           ${main}
           <a class="row-link" href="#/inbox">
             <span class="t"><b>受信箱</b><span>毎日${S.settings.newPerDay}枚を優先度順・古い順で追加</span></span>
