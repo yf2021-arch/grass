@@ -4,7 +4,23 @@ import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
 
 const cardAudio = createCardAudio({store})
-const audioReady = cardAudio.load().catch(() => {})
+let audioReady = cardAudio.load().catch(() => {})
+// Read the same option as 散歩モード → 単語. Do not change the walking queue here.
+let autoSpeak = false
+async function loadPlaybackPreference(){
+ autoSpeak=false
+ try{
+  const walk=await store.get('meta','walkSettings')
+  autoSpeak=walk?.card!==false
+ }catch{ /* Manual playback is always available. */ }
+}
+loadPlaybackPreference()
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){
+  loadPlaybackPreference()
+  audioReady=cardAudio.load().catch(()=>{})
+ }
+})
 async function lessonURL(text) {
  await audioReady
  return cardAudio.url(LESSON_ID, text)
@@ -156,7 +172,18 @@ function navLabels(){
  $('homeStar').title=atStop(wordHome?.id)?.['表現']||nameOf(home?.c??c)
  $('homeStar').setAttribute('aria-label',copy('拠点に戻る ','Return to base ')+$('homeStar').title)
 }
+// When entering from Today the first chosen star is the base, with no phantom back step.
+let choosingBase=false
 function visit(n){
+ if(choosingBase){
+  choosingBase=false
+  sky.close()
+  concept(n)
+  home=state()
+  navLabels()
+  window.scrollTo(0,0)
+  return
+ }
  if(sky.open)sky.close()
  if(n===c)return
  const last=state()
@@ -199,7 +226,7 @@ function skyMode(v){
 }
 function star(n,detail=false){
  const b=document.createElement('button')
- b.className='star'+(n===c?' here':'')+(n===home.c?' pinned':'')
+ b.className='star'+(!choosingBase&&n===c?' here':'')+(!choosingBase&&n===home.c?' pinned':'')
  const title=document.createElement('strong'),line=document.createElement('span')
  title.textContent=cues[n]+' · '+nameOf(n)
  const size=library.filter(r=>tagged(r,n)).length
@@ -212,7 +239,7 @@ function star(n,detail=false){
  }
  b.onclick=()=>visit(n)
  b.title=map[n][2]
- b.setAttribute('aria-label',[nameOf(n),phrases[n],n===c?'Current':'',n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
+ b.setAttribute('aria-label',[nameOf(n),phrases[n],!choosingBase&&n===c?'Current':'',!choosingBase&&n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
  return b
 }
 // Five points per group. The same positions identify each concept in both views.
@@ -266,7 +293,7 @@ function cluster(k){
  const [jp,en,ids]=sectors[k]
  const [color,points]=figures[k]
  const tile=document.createElement('section')
- tile.className='cluster'+(ids.includes(c)?' selected':'')
+ tile.className='cluster'+(!choosingBase&&ids.includes(c)?' selected':'')
  tile.style.setProperty('--tone',color)
  const field=document.createElement('div')
  field.className='starfield'
@@ -274,13 +301,13 @@ function cluster(k){
  points.split(' ').forEach((xy,i)=>{
   const [x,y]=xy.split(',').map(Number), id=ids[i]
   const b=document.createElement('button')
-  b.className='cue'+(id===c?' activeCue':'')+(id===home.c?' baseCue':'')
+  b.className='cue'+(!choosingBase&&id===c?' activeCue':'')+(!choosingBase&&id===home.c?' baseCue':'')
   b.style.left=(x/6*100)+'%'
   b.style.top=(y/4*100)+'%'
   b.style.setProperty('--roll',[-5,2,-2,4,-3][i]+'deg')
   b.title=nameOf(id)+' · '+phrases[id]
-  b.setAttribute('aria-label',cues[id]+' · '+b.title+(id===home.c?' · '+copy('拠点','Base'):''))
-  if(id===c)b.setAttribute('aria-current','true')
+  b.setAttribute('aria-label',cues[id]+' · '+b.title+(!choosingBase&&id===home.c?' · '+copy('拠点','Base'):''))
+  if(!choosingBase&&id===c)b.setAttribute('aria-current','true')
   b.lang='ja'
   const mark=document.createElement('span')
   mark.textContent=cues[id]
@@ -304,6 +331,7 @@ function paintSky(){
  $('allTab').setAttribute('aria-pressed',all)
  $('nearTab').setAttribute('aria-pressed',nearby)
  $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
+ $('returnBase').hidden=$('nearTab').hidden=choosingBase
  $('returnBase').textContent='⌂ '+(atStop(wordHome?.id)?.['表現']||nameOf(home.c))
  $('pin').hidden=!nearby
  $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set as base')
@@ -350,11 +378,12 @@ function atStop(id){return library.find(r=>r.ID===id)}
 function cardButton(card){
  const b=document.createElement('button')
  b.textContent=card['表現']
- b.onclick=()=>openWord(card.ID)
+ b.onclick=()=>openWord(card.ID,true)
  return b
 }
-function openWord(id){
+function openWord(id,fromCardLink=false){
  voice.stop()
+ exampleVoice.stop()
  if(!atStop(id))return
  if(!dock.open){
   pauseScene()
@@ -369,8 +398,10 @@ function openWord(id){
  stops=stops.slice(-60)
  paintWord()
  if(!dock.open)dock.showModal()
+ if(fromCardLink && autoSpeak)listenExample()
 }
 function wordBack(index=stops.length-2){
+ exampleVoice.stop()
  if(stops.length<2){dock.close();return}
  const saved=positions[index]
  stops.length=index+1
@@ -405,7 +436,9 @@ function paintWord(){
  $('reading').textContent=card['読み']||''
  $('gloss').textContent=card['英語の意味']||card['英語の近似表現']||''
  $('definition').textContent=card['日本語の意味']||''
- $('example').textContent=card['自分の例文']||''
+ $('example').textContent=String(card['自分の例文']||'').trim()
+ $('exampleBlock').hidden=!$('example').textContent
+ $('listenExample').hidden=['en','英語'].includes(card['言語'])
  const box=$('relatives')
  box.replaceChildren()
  const names=familyNames(card)
@@ -517,7 +550,7 @@ function draw(x){u=Math.max(0,Math.min(1,x));$('pic').innerHTML=c<3?art(j,m===1,
 function pauseScene(){cancelAnimationFrame(frame);frame=0;$('play').textContent='↻ Replay'}
 function play(){
  if(frame){pauseScene();voice.stop();return}
- if(!$('answer').hidden && $('autoSpeak').checked)listen()
+ if(!$('answer').hidden && autoSpeak)listen()
  const start=performance.now()
  $('play').textContent='Pause'
  function tick(t){
@@ -583,7 +616,7 @@ function answer(userAction=true){
  $('nuance').hidden=m!==1
  $('nuance').textContent=m===1?study[c][2]:''
  if(box.hidden){voice.stop();return}
- if(userAction && $('autoSpeak').checked){
+ if(userAction && autoSpeak){
   // Restart a finished image with the voice, without imposing motion on still mode.
   if(m!==2 && !frame && !matchMedia('(prefers-reduced-motion: reduce)').matches)play()
   else listen()
@@ -627,14 +660,22 @@ svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.p
 
 const voice=createLessonVoice(lessonURL, $('listen'), $('voiceStatus'))
 $('listen').onclick=()=>voice.busy()?voice.stop():listen()
-try{$('autoSpeak').checked=localStorage.getItem('grassLessonVoice')!=='off'}catch{}
-$('autoSpeak').onchange=()=>{
- const enabled=$('autoSpeak').checked
- if(!enabled)voice.stop()
- try{localStorage.setItem('grassLessonVoice',enabled?'on':'off')}catch{}
+// Read the selected card's own example, even when several words share one concept.
+// Capture the ID before the asynchronous pack lookup so rapid hops cannot redirect it.
+const exampleVoice=createLessonVoice(async ()=>{
+ const id=stops.at(-1)
+ await audioReady
+ return cardAudio.url(id,'ex')
+},$('listenExample'),$('exampleStatus'))
+function listenExample(){
+ if(!dock.open || $('exampleBlock').hidden || $('listenExample').hidden)return
+ exampleVoice.speak($('example').textContent)
 }
-window.addEventListener('pagehide',voice.stop)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)voice.stop()})
+$('listenExample').onclick=()=>exampleVoice.busy()?exampleVoice.stop():listenExample()
+dock.onclose=()=>{if(!dock.open)exampleVoice.stop()}
+function stopAudio(){voice.stop();exampleVoice.stop()}
+window.addEventListener('pagehide',stopAudio)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()})
 // Existing inline controls use these entry points.
 Object.assign(window,{toggleLang,quiz,goBack,openSky,goHome,skyMode,pin,mode,play,answer,advance,rate,startPair,wordBack,changeBudget})
 
@@ -650,6 +691,14 @@ if([1,2].includes(history.state?.atlas)){
  home=history.state.home
  trail=history.state.trail
  restore(history.state.current)
+}else if(location.hash==='#map'){
+ choosingBase=true
+ sky.onclose=()=>{
+  if(!choosingBase)return
+  choosingBase=false
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
+ }
+ openSky('all')
 }
 // No card content leaves the device. The built-in exercises work without a sync.
 store.getAll('cards').then(rows=>{
