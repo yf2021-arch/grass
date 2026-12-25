@@ -1,4 +1,4 @@
-import { cards, map, study, prompts, LESSON_ID, plainLine } from './essence-lessons.js'
+import { cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -27,10 +27,12 @@ async function lessonURL(text) {
 }
 
 
-const $=id=>document.getElementById(id),data=[
-['Scope','限定','Keep the claim inside the boundary.','あくまで','JP-0113','The red line encloses what the speaker commits to. Anything stronger stays outside.','Compare 〜限りでは (JP-0252). ログを見た限りでは limits the evidence. あくまで仮説です limits the status of the claim. Here we practice the restrictive sense. あくまで貫く expresses persistence.'],
-['Condition','状態の持続','While this holds, so does that.','〜うちは','JP-0255','The light marks the span of a continuing state. Outside it, the statement makes no promise.','Compare 〜限り (JP-0252). うちは highlights the time a state lasts. 限り can emphasize a requirement. うちに places an action within a window.'],
-['Dependence','条件への対応','Change the input. Adjust the choice.','〜に応じて決める','JP-0333','The blue thread links a changing input to a choice. Follow it from left to right.','Compare 〜うちは. A condition can keep something true over time, or guide what you choose. に応じて highlights how you adapt the choice.']]
+const $=id=>document.getElementById(id)
+const sceneCues=[
+ {head:'Keep the claim inside the boundary.',caption:'The red line encloses what the speaker commits to. Anything stronger stays outside.'},
+ {head:'While this holds, so does that.',caption:'The light marks the span of a continuing state. Outside it, the statement makes no promise.'},
+ {head:'Change the input. Adjust the choice.',caption:'The blue thread links a changing input to a choice. Follow it from left to right.'}
+]
 const ink='#304b44',red='#b45131',gold='#dfaa50',blue='#41768b',pale='#d8e2db',paper='#fffdf7'
 const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',R=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',P=(d,c,w=3,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-linecap="round"/>',T=(x,y,t,c=ink,n=23)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+n+'" font-family="Georgia,serif">'+t+'</text>',N=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join(''),G=(s,a)=>'<g opacity="'+a+'">'+s+'</g>'
 const base="<defs>\n<linearGradient id=\"glaze\"><stop stop-color=\"#777e76\"/><stop offset=\".14\" stop-color=\"#a7ada0\"/><stop offset=\".39\" stop-color=\"#d5d7cb\"/><stop offset=\".68\" stop-color=\"#b7beb2\"/><stop offset=\"1\" stop-color=\"#68776f\"/></linearGradient>\n<linearGradient id=\"tea\" x2=\".2\" y2=\"1\"><stop stop-color=\"#834729\"/><stop offset=\"1\" stop-color=\"#d89741\"/></linearGradient>\n<linearGradient id=\"mist\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f8f6ef\"/><stop offset=\".55\" stop-color=\"#f8f6ef\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#f8f6ef\"/></linearGradient>\n<radialGradient id=\"shadow\"><stop stop-color=\"#28332d\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#28332d\" stop-opacity=\"0\"/></radialGradient>\n<clipPath id=\"window\"><circle cx=\"360\" cy=\"171\" r=\"155\"/></clipPath>\n<clipPath id=\"clay\"><path d=\"M245 236 Q250 325 304 339 Q360 352 416 339 Q470 325 475 236Z\"/></clipPath>\n<filter id=\"soft\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs><defs><radialGradient id=\"lit\"><stop stop-color=\"#ffda8f\"/><stop offset=\"1\" stop-color=\"#ffd593\" stop-opacity=\"0\"/></radialGradient></defs>",lamp="<g id=\"lamp\">\n<circle cx=\"360\" cy=\"194\" r=\"183\" fill=\"#344347\"/>\n<g id=\"glow\"><circle cx=\"353\" cy=\"213\" r=\"174\" fill=\"url(#lit)\"/></g>\n<g fill=\"#223333\"><path d=\"M283 231L278 117H268L293 86H347L372 117H362L357 231Z\"/><rect x=\"272\" y=\"228\" width=\"97\" height=\"10\" rx=\"4\"/></g>\n<path d=\"M303 85C289 44 351 44 337 85\" fill=\"none\" stroke=\"#223333\" stroke-width=\"5\"/>\n<path id=\"glass\" fill=\"#ffd388\" d=\"M287 124H353L348 220H292Z\"/>\n<path id=\"flame\" fill=\"#fffad4\" d=\"M320 212Q299 209 322 162Q344 209 320 212\"/>\n<path d=\"M287 147H353M290 199H350M320 122V221\" stroke=\"#283636\" stroke-width=\"3\" opacity=\".6\"/>\n<g transform=\"translate(0 10)\"><path d=\"M278 294L310 240Q355 227 398 251Q430 229 477 241L510 295Q450 289 398 312Q344 288 278 294\" fill=\"#242f33\"/>\n<path id=\"page\" d=\"M278 286L310 235Q355 222 398 246Q430 224 477 236L510 287Q450 280 398 304Q344 280 278 286\" fill=\"#f4e6c4\"/>\n<path d=\"M398 246V304\" stroke=\"#6e6755\"/>\n<g id=\"ink\" stroke=\"#887857\" fill=\"none\" stroke-width=\"3\"><path d=\"M315 246Q353 239 385 256M310 258Q350 251 385 268M303 270Q350 263 380 279M411 255Q446 240 473 246M411 267Q443 254 481 258M411 279Q440 267 462 269\"/></g></g></g>\n",tea="<g id=\"mountains\" clip-path=\"url(#window)\">\n<rect width=\"720\" height=\"360\" fill=\"#eaeae1\"/>\n<circle cx=\"444\" cy=\"98\" r=\"23\" fill=\"#e2caaf\"/>\n<path fill=\"#c9d0c8\" d=\"M160 196L229 132 262 141 316 91 340 98 361 82 455 160 514 128 562 170V330H160Z\"/>\n<path fill=\"#a7b6ad\" d=\"M177 118Q217 115 289 173L332 160 383 175 460 138 545 185V330H177Z\"/>\n<path fill=\"#788e85\" d=\"M190 235Q238 160 340 202Q412 212 533 159V350H190Z\"/>\n<rect width=\"720\" height=\"340\" fill=\"url(#mist)\"/></g>\n<ellipse cx=\"370\" cy=\"351\" rx=\"248\" ry=\"23\" fill=\"url(#shadow)\"/>\n<g id=\"cup\"><ellipse cx=\"360\" cy=\"349\" rx=\"66\" ry=\"7\" fill=\"#43504a\" opacity=\".4\"/>\n<rect x=\"308\" y=\"330\" width=\"104\" height=\"21\" rx=\"8\" fill=\"#66746a\"/>\n<g clip-path=\"url(#clay)\"><rect x=\"240\" y=\"225\" width=\"240\" height=\"128\" fill=\"url(#glaze)\"/>\n<g id=\"grain\" fill=\"#383a2b\" opacity=\".25\"></g>\n<path d=\"M235 248Q335 285 481 250 M240 252Q335 289 481 254 M240 301Q340 335 474 300\" fill=\"none\" stroke=\"#fff\" opacity=\".19\"/>\n<path visibility=\"hidden\" d=\"M238 248Q351 285 482 248\" stroke=\"#a24a27\" fill=\"none\"/>\n</g>\n<ellipse cx=\"360\" cy=\"236\" rx=\"115\" ry=\"19\" fill=\"#e4e4d5\" stroke=\"#839084\"/>\n<ellipse cx=\"360\" cy=\"236\" rx=\"108\" ry=\"15\" fill=\"#778176\"/>\n<g id=\"drink\"><ellipse cx=\"360\" cy=\"239\" rx=\"105\" ry=\"12\" fill=\"url(#tea)\"/><path d=\"M278 239Q297 244 337 245\" fill=\"none\" stroke=\"#fff4cd\" stroke-width=\"2\"/></g></g>\n"
@@ -154,12 +156,17 @@ const sky=$('sky')
 let trail=[],home=null,quizStart=null,view='near'
 const nameOf=n=>map[n][ja?0:1]
 const copy=(jp,en)=>ja?jp:en
-const state=()=>({c,j,m,u,idx,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
+// A manually expanded list can stay open across modes. An automatic reveal must not
+// carry the answer into the next recall prompt.
+let autoDeck=false
+$('deck').ontoggle=()=>{if(!$('deck').open)autoDeck=false}
+const state=()=>({c,j,m,u,idx,autoDeck,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
 function restore(s){
  c=s.c;j=s.j;m=s.m;idx=s.idx;mix=false;render();pauseScene()
  if(m!==2)draw(s.u)
  if(s.open)answer(false)
  $('deck').open=s.deck;$('compare').open=s.compare
+ autoDeck=!!s.autoDeck
 }
 function navLabels(){
  if(mix)return
@@ -431,7 +438,6 @@ function paintWord(){
   changeBudget(value)
   $('pair').open=expanded
  }
- $('wordId').textContent=card.ID
  $('wordTitle').textContent=card['表現']
  $('reading').textContent=card['読み']||''
  $('gloss').textContent=card['英語の意味']||card['英語の近似表現']||''
@@ -513,7 +519,40 @@ function resumeWord(word){
  dock.scrollTop=word.scroll
 }
 
+// Match whole expressions, never a substring such as 点 in 手直しの点.
+const termKey=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/^[〜~]+/,'')
+function relatedCard(term,id,aliases=[]){
+ const known=id && atStop(id)
+ if(known)return known
+ for(const spelling of [term,...aliases]){
+  const key=termKey(spelling)
+  const matches=library.filter(row=>row.ID && termKey(row['表現'])===key)
+  if(matches.length===1)return matches[0]
+  if(matches.length>1){
+   const here=matches.filter(row=>tagged(row,c))
+   return here.length===1?here[0]:null
+  }
+ }
+ return null
+}
+function showComparisons(){
+ const box=$('related')
+ box.replaceChildren()
+ for(const [term,explanation,id,aliases] of comparisons[c]){
+  const card=relatedCard(term,id,aliases)
+  const row=document.createElement('div')
+  const label=card?cardButton(card):document.createElement('strong')
+  label.lang='ja'
+  label.textContent=term
+  if(card)label.setAttribute('aria-label',copy(term+' のカードを開く','Open card for '+term))
+  const note=document.createElement('span')
+  note.textContent=explanation
+  row.append(label,note)
+  box.append(row)
+ }
+}
 function links(){
+ showComparisons()
  const box=$('local')
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
@@ -575,20 +614,19 @@ function render(sameConcept=false){
  $('lesson').hidden=false
  $('finish').hidden=true
  $('navigation').hidden=$('modes').hidden=$('compare').hidden=$('deck').hidden=mix
- $('head').textContent=m===2?'Say it in Japanese.':m===0?data[c][2]:study[c][1]
+ $('head').textContent=m===2?'Say it in Japanese.':m===0?sceneCues[c].head:study[c][1]
  $('places').hidden=m!==0
  $('answer').hidden=true
  $('reveal').textContent='Reveal Japanese'
  $('play').hidden=$('pic').hidden=m===2
- $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:map[c][2]
+ $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?sceneCues[c].caption:map[c][2]
  $('caption').hidden=!$('caption').textContent
 
  $('rating').hidden=!mix
  $('advance').hidden=mix
- $('compare').hidden=mix||c>=3
  $('compare').open=false
- if(!sameConcept)$('deck').open=false
- $('related').textContent=c<3?data[c][6]:''
+ if(!sameConcept || autoDeck)$('deck').open=false
+ autoDeck=false
  $('practicePair').hidden=true
  labels()
  if(m!==2){
@@ -615,13 +653,27 @@ function answer(userAction=true){
  $('meaning').textContent=m===0?cards[j][3]:m===1?map[c][3]:prompts[idx][3]
  $('nuance').hidden=m!==1
  $('nuance').textContent=m===1?study[c][2]:''
- if(box.hidden){voice.stop();return}
+ if(box.hidden){
+  voice.stop()
+  $('compare').open=false
+  $('deck').open=false
+  autoDeck=false
+  return
+ }
+ if(userAction && !mix){
+  autoDeck=!$('deck').open
+  $('deck').open=$('compare').open=true
+ }
  if(userAction && autoSpeak){
   // Restart a finished image with the voice, without imposing motion on still mode.
   if(m!==2 && !frame && !matchMedia('(prefers-reduced-motion: reduce)').matches)play()
   else listen()
  }
- box.scrollIntoView({block:'nearest'})
+ // Keep the Japanese example above the comparisons, even for a long vocabulary list.
+ if(userAction){
+  const detail=mix?box:$('studyDetail')
+  detail.scrollIntoView({block:'nearest'})
+ }
 }
 function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
 function quiz(){
