@@ -19,10 +19,19 @@ body:has(#sky[open]){overflow:hidden}
 #sky button:focus-visible{outline:2px solid #a65331}
 #sky .vista{z-index:-1;width:100%;position:absolute;bottom:0;left:0;pointer-events:none}
 .atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:66px}
-.cluster{background:#fffaf2aa;padding:8px 3px 12px;border-radius:17px;min-height:112px;color:var(--tone)}
-.cluster svg,.emblem svg{display:block;width:100%;height:69px;margin:0 auto}
-.cluster strong{font-size:14px;font-weight:550}
-.cluster.selected,.cluster:hover{background:#fffdf7e8;border-color:var(--tone)}
+.cluster{background:#fffaf2aa;border-radius:16px;color:var(--tone);border:1px solid transparent;min-width:0}
+.cluster.selected{border-color:var(--tone);background:#fffdf7ed}
+.emblem svg{display:block;width:100%;height:60px;margin:0 auto}
+.starfield{height:clamp(88px,14vh,116px);position:relative}
+.starfield svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky .cue{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--tone);border:0}
+.cue span,.flyingCue{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font:600 23px/1 "Yu Kyokasho","Klee One","HGS行書体","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;background:#fcf8ef;transform:rotate(var(--roll,0deg))}
+.flyingCue{position:fixed;pointer-events:none;z-index:10}
+.cue.baseCue span{outline:1px dashed var(--tone);outline-offset:1px}
+.cue.activeCue span,.cue:hover span,.cue:focus-visible span{background:var(--tone);color:#fffdf6}
+#sky .sectorName{padding:4px 1px 7px;min-height:36px;font-size:13px;width:100%;font-weight:550;color:var(--tone)}
+@media(max-width:330px){#sky .cue{width:39px}.cue span{width:31px;height:31px;font-size:21px}}
+@media(max-width:300px){#sky .atlas{grid-template-columns:1fr}}
 .inside,.around{padding:0 0 82px;max-width:610px;margin:auto}
 .inside h3{color:var(--tone);font-weight:500;margin:4px auto 10px}
 .star{background:#fffdf6bf;color:#304542;border-radius:14px;line-height:1.45}
@@ -41,9 +50,6 @@ body:has(#sky[open]){overflow:hidden}
 @media(max-width:680px){
  #sky{padding:0 10px 10px}#sky .bar{margin:0 -10px}
  .atlas{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:26px}
- .cluster{min-height:88px;padding:3px 2px 7px}
- .cluster svg{height:clamp(47px,8vh,68px)}
- .cluster strong{font-size:13px}
  .routes{grid-template-columns:1fr;gap:6px;background:none;padding-top:12px}
  .routes .star{text-align:left}
  .routes .star em{margin-top:3px}
