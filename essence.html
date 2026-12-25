@@ -69,7 +69,11 @@ body:has(#dock[open]){overflow:hidden}
 #example{padding:10px;background:#eeede4;font-family:serif}
 #relatives h3{font-size:14px;color:#527466}
 #relatives button,#local button,.pairBtn{background:#e4ede7;margin:3px}
-#dock .row{flex-wrap:wrap}#fullWord{background:#29473e;color:white;padding:10px 18px;border-radius:24px}
+#dock .row{flex-wrap:wrap}
+#fullWord{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;min-height:44px;margin:12px auto 0;padding:8px 18px;border-radius:24px;background:#e4ede7;color:#224b40;font:600 15px/1.4 ui-monospace,monospace}
+#fullWord::after{content:"↗";font:16px system-ui}
+#fullWord:hover,#fullWord:active{background:#29473e;color:white}
+#fullWord:focus-visible{outline:2px solid #a65331;outline-offset:3px}
 #pair{border-block:1px solid #dde1da}
 #pair summary{text-align:center;font-weight:600}
 .scale{text-align:center;margin:16px auto 0;max-width:320px}
@@ -136,7 +140,7 @@ body:has(#dock[open]){overflow:hidden}
   <button id="wordBase"></button>
   <button aria-label="Close preview" onclick="document.getElementById('dock').close()">✕</button>
  </div>
- 
+ <a id="fullWord"></a>
  <h2 id="wordTitle" lang="ja"></h2>
  <div id="reading" lang="ja"></div>
  <p id="gloss"></p><p id="definition" lang="ja"></p><div id="exampleBlock" hidden>
@@ -156,7 +160,7 @@ body:has(#dock[open]){overflow:hidden}
   </div>
  </details>
  <div id="relatives"></div>
- <div class="row"><button id="pinWord"></button><button id="jumpWord"></button><a id="fullWord"></a></div>
+ <div class="row"><button id="pinWord"></button><button id="jumpWord"></button></div>
 </dialog>
 </div>
 <section id=finish hidden></section></main>
