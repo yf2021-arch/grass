@@ -329,6 +329,10 @@ function renderToday() {
             <span class="t"><b>生の日本語</b><span>本物の素材の短い場面：字幕なしで聞く → 要点 → 確かめる</span></span>
             <span class="n">${raw.count() ? `${raw.doneCount()}/${raw.count()}` : ''} ${ICON.chevron}</span>
           </a>
+          <a class="row-link" href="./essence.html">
+            <span class="t"><b>概念で覚える</b><span>35の意味を動きで見る・英語から日本語を思い出す</span></span>
+            <span class="n">${ICON.chevron}</span>
+          </a>
           <a class="row-link" href="#/walk">
             <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk.active() ? '（再生中）' : ''}</span></span>
             <span class="n">${walk.todayMin() ? `今日 ${walk.todayMin()}分` : ''} ${ICON.chevron}</span>
@@ -932,6 +936,9 @@ function renderDetail(id) {
         <span class="furi-head"><span class="st s-${esc(st)}">${esc(st || '—')} · ${srs.nextLabel(card)}</span>${furiBtn(card)}</span>
       </header>
       <main class="scroll back">
+        ${val(card, '関連タグ').split(/[,、]/).map(t => t.trim()).filter(t => /^概念[:：].+/.test(t)).map(t =>
+          `<a class="row-link" href="./essence.html#concept=${encodeURIComponent(t.slice(3).trim())}"><span class="t"><b>${esc(t)}</b></span>${ICON.chevron}</a>`
+        ).join('')}
         ${backBody(card, S.ui.detailPanels[id])}
         <section class="sec"><h2>意味</h2><p class="scene">${fx(card, val(card, '日本語の意味'))}</p></section>
         ${val(card, '使用場面・語感') ? `<section class="sec"><h2>場面</h2><p class="scene">${fx(card, val(card, '使用場面・語感'))}</p></section>` : ''}
