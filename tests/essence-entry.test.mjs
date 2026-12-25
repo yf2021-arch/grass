@@ -246,7 +246,12 @@ console.log('Journey links, view changes, family, Back, base, transfer and playb
 
 const {additions, firstAddition, map, prompts, comparisons, plainLine}=await import('../js/essence-lessons.js')
 const {starArt}=await import('../js/essence-stars.js')
-assert(source('../sw.js').includes("'./js/essence-stars.js'"))
+const version=source('../essence.html').match(/essence[.]js[?]v=([0-9.]+)/)[1]
+for(const name of ['essence','essence-stars','essence-lessons']){
+ const path=name+'.js?v='+version
+ assert(source('../sw.js').includes(path))
+ if(name!=='essence')assert(source('../js/essence.js').includes(path))
+}
 assert.equal(map.length,65)
 assert.equal(comparisons.length,map.length)
 assert.equal(additions.length,25)
@@ -327,3 +332,16 @@ assert.equal(els.board.children.length,13)
 assert.equal(stars().length,65)
 assert.equal(els.board.children[0].children[1].textContent,'視点を切り替える ›')
 console.log('Five group links, 42 card matches, variation audio, 150 frames and wrap transfer passed')
+
+for(const [i,slug] of slugs.entries()){
+ location.hash='#'+slug
+ events.hashchange({})
+ assert(els.sky.open)
+ els.board.children[2].onclick()
+ assert.equal(els.route.children.map(b=>b.textContent).join(''),symbols[i])
+}
+location.hash='#wrap'
+events.hashchange({})
+assert(!els.sky.open&&els.backOne.disabled)
+assert.equal(els.near.textContent,'包 · 包み込む')
+console.log('Versioned offline assets and same-tab links passed')
