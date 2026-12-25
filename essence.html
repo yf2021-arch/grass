@@ -2,9 +2,71 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:800px;padding:22px;background:#f8f6ef;color:#293f39;font:16px/1.6 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:1px solid #dcdcd0}b{font:italic 27px Georgia}small{font:11px monospace;letter-spacing:1.4px;color:#66736e;text-transform:uppercase}button,summary{cursor:pointer;color:inherit}button{font:500 14px system-ui;background:transparent;border:1px solid transparent;border-radius:22px;padding:10px 16px}button:hover{border-color:#88968a}button[aria-pressed=true],.primary{background:#29473e;color:white}nav,.row{justify-content:center;margin:12px auto}main{text-align:center}h1{font:normal 27px/1.25 Georgia;margin:10px auto}h2{font:normal 24px Georgia;margin:8px}p{margin:8px auto;max-width:565px}#pic{width:100%;max-width:585px;display:block;margin:auto;touch-action:pan-y;cursor:ew-resize}#caption{font:italic 20px/1.4 Georgia;min-height:2.8em;max-width:490px}#places button{color:#50665f;background:none;border-radius:0;border:0;border-bottom:2px solid transparent}#places button[aria-pressed=true]{color:#9a472b;border-color:#b66b48}#answer{border-block:1px solid #d9dbd0;margin:18px auto;padding:14px}mark{color:#a44728;background:transparent;font-weight:bold}#sentence{font:21px/1.65 serif}.fine,details{font-size:14px;color:#52655d}details{padding:12px;text-align:left}#core{color:#965136}#modes{margin:10px auto;border-radius:22px;background:#eeeee5;width:max-content}#modes button[aria-pressed=true]{background:white;color:#274138;box-shadow:0 1px 4px #364b3920}button:focus-visible,svg:focus-visible{outline:2px solid #bf7958}#compare{margin-top:15px;border-top:1px solid #ddd} [hidden]{display:none!important}
 @media(max-width:520px){body{padding:12px}button{padding:10px 11px;font-size:13px}h1{font-size:23px}#caption{font-size:18px}header small{display:none}nav{gap:2px}#pic{min-height:202px}#places button{padding:8px}#sentence{font-size:18px}}
-#lang{border:1px solid #d6d8cd;padding:7px 12px}#concepts button{font-size:15px}#core{color:#5a6c62}#head{font-size:24px}#places button[aria-pressed=true]{color:#36574c;border-color:#91a89e} @media(max-width:460px){#concepts button{font-size:14px;padding:9px}#head{font-size:20px}}a{color:inherit;text-decoration:none}select{background:#e5ece6;border:0;color:#234039;border-radius:18px;padding:9px 18px;font-size:16px;max-width:95%}#local{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#local a{padding:7px 11px;background:#e9ece3;border-radius:12px;overflow-wrap:anywhere}#deck{border-top:1px solid #dcdcd0}#finish button{display:block;margin:auto}button{min-height:42px}#pic{max-height:40vh}#sentence{overflow-wrap:anywhere}</style>
+#lang{border:1px solid #d6d8cd;padding:7px 12px}#concepts button{font-size:15px}#core{color:#5a6c62}#head{font-size:24px}#places button[aria-pressed=true]{color:#36574c;border-color:#91a89e} @media(max-width:460px){#concepts button{font-size:14px;padding:9px}#head{font-size:20px}}a{color:inherit;text-decoration:none}select{background:#e5ece6;border:0;color:#234039;border-radius:18px;padding:9px 18px;font-size:16px;max-width:95%}#local{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#local a{padding:7px 11px;background:#e9ece3;border-radius:12px;overflow-wrap:anywhere}#deck{border-top:1px solid #dcdcd0}#finish button{display:block;margin:auto}button{min-height:42px}#pic{max-height:40vh}#sentence{overflow-wrap:anywhere}#navigation{flex-wrap:wrap;gap:3px}
+#navigation button{font-size:13px;min-height:43px;padding:7px 10px}
+#navigation #near{background:#e0ebe4;color:#214d42;font-weight:600}
+#overview{border-color:#becfc6}
+button:disabled{opacity:.48;cursor:default}
+#sky{box-sizing:border-box;width:min(94vw,880px);max-height:92dvh;padding:0 20px 18px;border:0;border-radius:21px;background:radial-gradient(ellipse at 40% 10%,#254741,#142c30 74%);color:#f3f2e7;text-align:center;overscroll-behavior:contain}
+#sky::backdrop{background:#16242088}
+body:has(#sky[open]){overflow:hidden}
+#sky .bar{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#sky .top{position:sticky;top:0;z-index:2;background:#1c3a38;padding:6px 12px;margin:0 -20px}
+#skyTitle{font:20px Georgia,serif}
+#sky button{color:inherit}
+#sky button:focus-visible{outline:2px solid #f3ce8b}
+#sky button[aria-pressed=true]{background:#e2eddd;color:#183a33}
+#sky nav{margin:8px auto}
+#sky .bar button{padding:6px 9px;font-size:13px}
+#sky #returnBase{color:#ffdb98}
+#lookup{width:min(420px,100%);padding:9px 14px;background:#ffffff0e;color:white;font-size:16px;border-radius:18px;border:1px solid #ffffff40}
+#lookup::placeholder{color:#c4d4cb;font-size:14px}
+#guide{color:#c8d8cf;font-size:14px}
+.sector{border-top:1px solid #ffffff1f;padding:6px 0}
+.sector h3{font-size:13px;color:#add5c9;text-align:left;margin:0 4px;font-weight:500;letter-spacing:1px}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+#sky .star{position:relative;padding:6px 3px;min-width:0;border-radius:14px;line-height:1.4;overflow-wrap:anywhere}
+.star strong,.star span,.star em{display:block;font-style:normal}
+.star strong{font-size:14px;font-weight:500}
+.star span{font-size:12px;color:#b3c9c3}
+.star em{font:italic 16px/1.45 Georgia;color:#e1ebdf;margin-top:8px}
+.star:before{content:"";display:block;height:6px;width:6px;background:#c6dfd7;border-radius:50%;box-shadow:0 0 9px #c7f7d888;margin:4px auto 7px}
+.star.here{background:#d1e5d818}
+.star.here:before{background:#ffdf9a;box-shadow:0 0 10px 3px #f6b45782}
+.star.pinned strong:before{content:"⌂ ";color:#ffdb98}
+.hub .star{width:48%;padding:14px!important}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:67px;background:center top/100% 68px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 68' preserveAspectRatio='none'%3E%3Cpath d='M100 67Q100 24 300 1V67M300 1Q500 24 500 67' fill='none' stroke='%2396b9b1'/%3E%3C/svg%3E")}
+.routes .star{background:#ffffff09;align-self:start}
+#board{margin-top:14px}
+@media(max-width:580px){
+ #sky{padding:0 12px 16px}#sky .top{margin:0 -12px}
+ .stars{grid-template-columns:repeat(3,1fr)}
+ #sky .star strong{font-size:13px}#sky .bar button{font-size:12px;padding:5px}
+ #skyTitle{font-size:16px}
+ .routes{display:flex;flex-direction:column;gap:10px;border-left:1px solid #68908a;background:none;padding:12px 0 0 18px;margin-left:12px}
+ .routes .star{width:100%;text-align:left;padding:10px 12px!important}
+ .routes .star:before{position:absolute;left:-22px;top:13px}
+ .routes .star em{margin-top:3px}
+ .hub{text-align:left}
+}
+#trailBox{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:#bfd6ce;font-size:12px}
+#trailBox button{font-size:12px;padding:6px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+#sky #pin{margin-top:10px}
+@media(max-width:380px){#navigation button{font-size:12px;padding:6px}#sky .star strong{font-size:12px}}
+</style>
 <header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 35</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
-<main><nav id=navigation><select aria-label="Concept · カード数" id=concepts></select></nav><div id=lesson>
+<main><nav id=navigation aria-label="Concept navigation">
+<button id=backOne onclick="goBack()"></button>
+<button id=overview onclick="openSky('all')"></button>
+<button id=near onclick="openSky('near')"></button>
+<button id=homeStar onclick="goHome()"></button>
+</nav>
+<dialog id=sky aria-labelledby=skyTitle>
+<div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
+<nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button></nav>
+<input type=search aria-label="Concept search" id=lookup autocomplete=off>
+<div id=trailBox></div><p id=guide></p><div id=board></div><button id=pin onclick="pin()"></button></dialog>
+<div id=lesson>
 <small id=core></small><h1 id=head></h1>
 <nav id=modes><button onclick="mode(0)">Scene</button><button onclick="mode(1)">Essence</button><button onclick="mode(2)">Transfer</button></nav>
 <div id=places class=row></div>
