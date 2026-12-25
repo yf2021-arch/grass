@@ -1,26 +1,20 @@
+import { cards, map, study, prompts, LESSON_ID, plainLine } from './essence-lessons.js'
+import { createLessonVoice } from './essence-audio.js'
+import { createCardAudio } from './cardaudio.js'
+import * as store from './store.js'
+
+const cardAudio = createCardAudio({store})
+const audioReady = cardAudio.load().catch(() => {})
+async function lessonURL(text) {
+ await audioReady
+ return cardAudio.url(LESSON_ID, text)
+}
+
 
 const $=id=>document.getElementById(id),data=[
 ['Scope','限定','Keep the claim inside the boundary.','あくまで','JP-0113','The red line encloses what the speaker commits to. Anything stronger stays outside.','Compare 〜限りでは (JP-0252). ログを見た限りでは limits the evidence. あくまで仮説です limits the status of the claim. Here we practice the restrictive sense. あくまで貫く expresses persistence.'],
 ['Condition','状態の持続','While this holds, so does that.','〜うちは','JP-0255','The light marks the span of a continuing state. Outside it, the statement makes no promise.','Compare 〜限り (JP-0252). うちは highlights the time a state lasts. 限り can emphasize a requirement. うちに places an action within a window.'],
 ['Dependence','条件への対応','Change the input. Adjust the choice.','〜に応じて決める','JP-0333','The blue thread links a changing input to a choice. Follow it from left to right.','Compare 〜うちは. A condition can keep something true over time, or guide what you choose. に応じて highlights how you adapt the choice.']]
-const cards=[
-['Release','April 12 is a candidate. Nobody has promised it.','4月12日は【あくまで】候補日です。','The boundary separates a proposal from a commitment.'],
-['Opinion','One colleague speaks for herself.','これは【あくまで】私個人の意見です。','The opinion belongs to one person. The team may disagree.'],
-['Cost','The customer sees an estimate. The final bill may change.','この金額は【あくまで】概算です。','The number stays the same. Its status is limited.'],
-['Lamp','As long as the lamp is on, I can read here.','ランプがついている【うちは】、ここで本が読めます。','The light defines the period when reading is possible.'],
-['Tea','While the tea is hot, steam rises.','お茶が熱い【うちは】、湯気が立ちます。','The steam lasts through the hot period. Compare 熱いうちに飲む, to drink it while it’s hot.'],
-['Access','While my pass is valid, I can enter the building.','入館証が有効な【うちは】、このビルに入れます。','The pass creates a window of access.'],
-['Rain','Choose a canopy size to suit the rain.','雨の強さ【に応じて】、傘の大きさを【決めます】。','More rain leads to a larger canopy in this example.'],
-['Room','Pick a room to fit the group.','参加人数【に応じて】、会場の広さを【決めます】。','The number of people guides the choice of room.'],
-['Batch','Select a processing method based on record count.','データ件数【に応じて】、処理方法を【決めます】。','These processing choices illustrate a dependency. They are not performance recommendations.']]
-const tests=[
- ["You’re sharing a possible cause in a bug review. Make clear it is only a hypothesis.", "これは【あくまで】仮説です。", "仮説 keeps the proposed cause tentative until someone verifies it."],
- ["You give a sample implementation. Avoid implying that everyone must follow it.", "これは【あくまで】実装例の一つです。", "一つ leaves room for other implementations. あくまで sets the limit on the example."],
- ["As long as human judgment is needed, you’ll do the final check yourself.", "人の判断が必要な【うちは】、最後の確認は自分でします。", "必要な marks a state. The speaker promises to check throughout the period of need."],
- ["Tell the team to hold off on retrying while the cause remains unknown.", "原因が分からない【うちは】、再実行は控えましょう。", "分からない describes the continuing uncertainty. 控えましょう recommends restraint while it lasts."],
- ["Decide the order of fixes according to the impact of each bug.", "不具合の影響度【に応じて】、対応の順番を【決めます】。", "影響度 is the input. The order of fixes is what changes."],
- ["Choose the length of a lesson to suit the learner’s concentration.", "学習者の集中力【に応じて】、授業の長さを【決めます】。", "The lesson length adapts to the learner. に応じて identifies what guides that choice."]
-]
 const ink='#304b44',red='#b45131',gold='#dfaa50',blue='#41768b',pale='#d8e2db',paper='#fffdf7'
 const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',R=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',P=(d,c,w=3,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-linecap="round"/>',T=(x,y,t,c=ink,n=23)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+n+'" font-family="Georgia,serif">'+t+'</text>',N=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join(''),G=(s,a)=>'<g opacity="'+a+'">'+s+'</g>'
 const base="<defs>\n<linearGradient id=\"glaze\"><stop stop-color=\"#777e76\"/><stop offset=\".14\" stop-color=\"#a7ada0\"/><stop offset=\".39\" stop-color=\"#d5d7cb\"/><stop offset=\".68\" stop-color=\"#b7beb2\"/><stop offset=\"1\" stop-color=\"#68776f\"/></linearGradient>\n<linearGradient id=\"tea\" x2=\".2\" y2=\"1\"><stop stop-color=\"#834729\"/><stop offset=\"1\" stop-color=\"#d89741\"/></linearGradient>\n<linearGradient id=\"mist\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f8f6ef\"/><stop offset=\".55\" stop-color=\"#f8f6ef\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#f8f6ef\"/></linearGradient>\n<radialGradient id=\"shadow\"><stop stop-color=\"#28332d\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#28332d\" stop-opacity=\"0\"/></radialGradient>\n<clipPath id=\"window\"><circle cx=\"360\" cy=\"171\" r=\"155\"/></clipPath>\n<clipPath id=\"clay\"><path d=\"M245 236 Q250 325 304 339 Q360 352 416 339 Q470 325 475 236Z\"/></clipPath>\n<filter id=\"soft\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs><defs><radialGradient id=\"lit\"><stop stop-color=\"#ffda8f\"/><stop offset=\"1\" stop-color=\"#ffd593\" stop-opacity=\"0\"/></radialGradient></defs>",lamp="<g id=\"lamp\">\n<circle cx=\"360\" cy=\"194\" r=\"183\" fill=\"#344347\"/>\n<g id=\"glow\"><circle cx=\"353\" cy=\"213\" r=\"174\" fill=\"url(#lit)\"/></g>\n<g fill=\"#223333\"><path d=\"M283 231L278 117H268L293 86H347L372 117H362L357 231Z\"/><rect x=\"272\" y=\"228\" width=\"97\" height=\"10\" rx=\"4\"/></g>\n<path d=\"M303 85C289 44 351 44 337 85\" fill=\"none\" stroke=\"#223333\" stroke-width=\"5\"/>\n<path id=\"glass\" fill=\"#ffd388\" d=\"M287 124H353L348 220H292Z\"/>\n<path id=\"flame\" fill=\"#fffad4\" d=\"M320 212Q299 209 322 162Q344 209 320 212\"/>\n<path d=\"M287 147H353M290 199H350M320 122V221\" stroke=\"#283636\" stroke-width=\"3\" opacity=\".6\"/>\n<g transform=\"translate(0 10)\"><path d=\"M278 294L310 240Q355 227 398 251Q430 229 477 241L510 295Q450 289 398 312Q344 288 278 294\" fill=\"#242f33\"/>\n<path id=\"page\" d=\"M278 286L310 235Q355 222 398 246Q430 224 477 236L510 287Q450 280 398 304Q344 280 278 286\" fill=\"#f4e6c4\"/>\n<path d=\"M398 246V304\" stroke=\"#6e6755\"/>\n<g id=\"ink\" stroke=\"#887857\" fill=\"none\" stroke-width=\"3\"><path d=\"M315 246Q353 239 385 256M310 258Q350 251 385 268M303 270Q350 263 380 279M411 255Q446 240 473 246M411 267Q443 254 481 258M411 279Q440 267 462 269\"/></g></g></g>\n",tea="<g id=\"mountains\" clip-path=\"url(#window)\">\n<rect width=\"720\" height=\"360\" fill=\"#eaeae1\"/>\n<circle cx=\"444\" cy=\"98\" r=\"23\" fill=\"#e2caaf\"/>\n<path fill=\"#c9d0c8\" d=\"M160 196L229 132 262 141 316 91 340 98 361 82 455 160 514 128 562 170V330H160Z\"/>\n<path fill=\"#a7b6ad\" d=\"M177 118Q217 115 289 173L332 160 383 175 460 138 545 185V330H177Z\"/>\n<path fill=\"#788e85\" d=\"M190 235Q238 160 340 202Q412 212 533 159V350H190Z\"/>\n<rect width=\"720\" height=\"340\" fill=\"url(#mist)\"/></g>\n<ellipse cx=\"370\" cy=\"351\" rx=\"248\" ry=\"23\" fill=\"url(#shadow)\"/>\n<g id=\"cup\"><ellipse cx=\"360\" cy=\"349\" rx=\"66\" ry=\"7\" fill=\"#43504a\" opacity=\".4\"/>\n<rect x=\"308\" y=\"330\" width=\"104\" height=\"21\" rx=\"8\" fill=\"#66746a\"/>\n<g clip-path=\"url(#clay)\"><rect x=\"240\" y=\"225\" width=\"240\" height=\"128\" fill=\"url(#glaze)\"/>\n<g id=\"grain\" fill=\"#383a2b\" opacity=\".25\"></g>\n<path d=\"M235 248Q335 285 481 250 M240 252Q335 289 481 254 M240 301Q340 335 474 300\" fill=\"none\" stroke=\"#fff\" opacity=\".19\"/>\n<path visibility=\"hidden\" d=\"M238 248Q351 285 482 248\" stroke=\"#a24a27\" fill=\"none\"/>\n</g>\n<ellipse cx=\"360\" cy=\"236\" rx=\"115\" ry=\"19\" fill=\"#e4e4d5\" stroke=\"#839084\"/>\n<ellipse cx=\"360\" cy=\"236\" rx=\"108\" ry=\"15\" fill=\"#778176\"/>\n<g id=\"drink\"><ellipse cx=\"360\" cy=\"239\" rx=\"105\" ry=\"12\" fill=\"url(#tea)\"/><path d=\"M278 239Q297 244 337 245\" fill=\"none\" stroke=\"#fff4cd\" stroke-width=\"2\"/></g></g>\n"
@@ -119,254 +113,6 @@ function diagram(key,u){
  }
 }
 
-const map=[
- [
-  "限定",
-  "Scope",
-  "Draw a line around what you can claim.",
-  "This is only my personal view.",
-  "これは【あくまで】私個人の意見です。"
- ],
- [
-  "状態の持続",
-  "Continuity",
-  "Keep reading while the lamp is lit.",
-  "As long as the light is on, I can read.",
-  "明かりがついている【うちは】、本が読めます。"
- ],
- [
-  "条件への対応",
-  "Adaptation",
-  "Change the input and watch the choice follow.",
-  "Choose the method based on the record count.",
-  "件数【に応じて】処理方法を決めます。"
- ],
- [
-  "境界・基準",
-  "Threshold",
-  "Yesterday was 70. Today is higher. Does that mean we met the target?",
-  "Actual performance was below target.",
-  "実績が目標を【下回りました】。"
- ],
- [
-  "可能性・予測",
-  "Possibility",
-  "Trace one path that could happen.",
-  "That can happen in production too.",
-  "本番でも【あり得ます】。"
- ],
- [
-  "焦点",
-  "Focus",
-  "Light up the one detail that matters.",
-  "The SQL itself is fine.",
-  "SQL【自体】には問題ありません。"
- ],
- [
-  "対比・並存",
-  "Contrast",
-  "The concern stays in place. Does the work stop?",
-  "Despite some concerns, work is progressing.",
-  "懸念は【ありつつも】、作業は進んでいます。"
- ],
- [
-  "移転・継承",
-  "Handover",
-  "Who has the task at the end?",
-  "I’ll take over the investigation.",
-  "調査は私が【引き継ぎます】。"
- ],
- [
-  "集約",
-  "Gathering",
-  "Bring separate parts together.",
-  "Bundle the loose cables.",
-  "ケーブルを一本に【束ねます】。"
- ],
- [
-  "分離・区別",
-  "Distinction",
-  "Give each part its own space.",
-  "Isolate the cause of the failure.",
-  "障害の原因を【切り分けます】。"
- ],
- [
-  "選別",
-  "Selection",
-  "Keep the items that pass the test.",
-  "Narrow the results by date.",
-  "日付で【絞り込み】をかけます。"
- ],
- [
-  "位置・配置",
-  "Position",
-  "The top bar stays in place. Watch the start of the lower one.",
-  "Move the meeting 30 minutes later.",
-  "会議を30分後ろに【ずらします】。"
- ],
- [
-  "結果・影響",
-  "Impact",
-  "One coin leaves the wallet. What has actually changed?",
-  "Has anyone suffered actual harm?",
-  "利用者に【実害】は出ていますか。"
- ],
- [
-  "言い直し",
-  "Rephrasing",
-  "Replace the first phrasing with a closer one.",
-  "It’s slow. Actually, it’s frozen.",
-  "遅い【っていうか】、画面が固まっています。"
- ],
- [
-  "感覚・印象",
-  "Perception",
-  "Notice the texture or impression that remains.",
-  "This coffee has depth.",
-  "深い【味わい】のコーヒーです。"
- ],
- [
-  "数量・程度",
-  "Scale",
-  "Look at the size of the difference against the whole scale.",
-  "The difference is minor.",
-  "差は【軽微】です。"
- ],
- [
-  "時間・順序",
-  "Timing",
-  "Follow the release date from the 14th to the 7th.",
-  "Bring the release forward by a week.",
-  "公開を一週間【前倒し】します。"
- ],
- [
-  "つながり",
-  "Connection",
-  "A came first. Did it cause B?",
-  "Are these events causally linked?",
-  "この二つに【因果関係】はありますか。"
- ],
- [
-  "一致・照合",
-  "Matching",
-  "Which field fails to line up?",
-  "Reconcile the records against the ledger.",
-  "台帳とデータを【照合します】。"
- ],
- [
-  "移動・経路",
-  "Path",
-  "Start with the latest log and work backward.",
-  "Trace the logs back to the source.",
-  "ログを【遡って】原因を探します。"
- ],
- [
-  "接触・力",
-  "Contact",
-  "Watch the plug under the desk. What stops moving when you pull?",
-  "The cable got caught on the desk.",
-  "ケーブルが机に【引っかかりました】。"
- ],
- [
-  "状態変化",
-  "Change",
-  "The display changes without anyone flipping a switch.",
-  "The screen changes automatically.",
-  "画面が自動で【切り替わります】。"
- ],
- [
-  "構造・役割",
-  "Structure",
-  "How many pieces make up the whole?",
-  "The system consists of three parts.",
-  "このシステムは三つの部分【からなります】。"
- ],
- [
-  "条件・前提",
-  "Preconditions",
-  "What must happen before the dot can pass?",
-  "We assume that the data is correct.",
-  "データが正しいこと【を前提にします】。"
- ],
- [
-  "意図・判断",
-  "Intention",
-  "Pause at a choice and name the reason.",
-  "What is the aim of this change?",
-  "この変更の【狙い】は何ですか。"
- ],
- [
-  "理解・推論",
-  "Reasoning",
-  "Which piece makes the sequence clear?",
-  "We finally found a clue.",
-  "ようやく【手がかり】が見つかりました。"
- ],
- [
-  "伝達・対話",
-  "Communication",
-  "What does B need to hear from A?",
-  "Please let the team know that.",
-  "チームに【その旨】を伝えてください。"
- ],
- [
-  "操作・実行",
-  "Action",
-  "One switch starts the job.",
-  "Run the batch tonight.",
-  "今夜、【バッチを走らせます】。"
- ],
- [
-  "評価・態度",
-  "Evaluation",
-  "Watch the one line the artisan keeps adjusting.",
-  "The artisan cares about every detail.",
-  "細部に職人の【こだわり】を感じます。"
- ],
- [
-  "抑制・防止",
-  "Restraint",
-  "Watch where the second attempt stops.",
-  "Prevent duplicate submissions.",
-  "二重送信を【防ぎます】。"
- ],
- [
-  "取得・喪失",
-  "Gain and loss",
-  "The object is still there. Can you keep it in sight?",
-  "I lost sight of the goal.",
-  "目的を【見失いました】。"
- ],
- [
-  "表現の使い分け",
-  "Usage",
-  "Count the point separately from the incoming messages.",
-  "We raised one point and received two inquiries.",
-  "指摘は一【点】、問い合わせは二【件】です。"
- ],
- [
-  "出力・表示",
-  "Output",
-  "Watch a hidden result become visible.",
-  "The search results appeared.",
-  "検索結果が【出ました】。"
- ],
- [
-  "反復",
-  "Repetition",
-  "Each arrival calls for another check.",
-  "Please check each time.",
-  "【その都度】確認してください。"
- ],
- [
-  "通過・承認",
-  "Passage",
-  "Follow a request through a checkpoint.",
-  "The request passed review.",
-  "申請が【通りました】。"
- ]
-]
-
 // Curated by communicative intent. Indices refer to the built-in concept map.
 // Each node has a stable address, an example phrase and three study links.
 const sectors=[
@@ -396,7 +142,7 @@ const state=()=>({c,j,m,u,idx,open:!$('answer').hidden,deck:$('deck').open,compa
 function restore(s){
  c=s.c;j=s.j;m=s.m;idx=s.idx;mix=false;render();pauseScene()
  if(m!==2)draw(s.u)
- if(s.open)answer()
+ if(s.open)answer(false)
  $('deck').open=s.deck;$('compare').open=s.compare
 }
 function navLabels(){
@@ -441,6 +187,7 @@ function pin(){
  paintSky()
 }
 function openSky(v){
+ voice.stop()
  view=v
  pauseScene()
  paintSky()
@@ -586,46 +333,6 @@ function paintSky(){
 }
 let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
-// Lessons follow map order. Keep the visual example separate from production practice.
-// [expression, core image, usage, new situation, model answer, why it works]
-const study=[
- ["あくまで", "Limit how far a claim goes.", "Here the speaker sets a boundary on the claim. 私個人の意見 names whose view it is. あくまで blocks the inference that everyone agrees.", "Tell the team that the sample data is for testing only.", "このデータは【あくまで】テスト用です。", "テスト用 limits the intended use. あくまで heads off the assumption that the data is suitable for production."],
- ["〜うちは", "While this state lasts, the statement holds.", "A continuing state defines the window. 明るいうちは読める describes an ability that lasts. 明るいうちに読む places one action inside that window.", "You can still make changes while the form is a draft.", "下書きの【うちは】、まだ修正できます。", "下書き is a noun, so it takes の before うちは. The chance to edit lasts as long as the draft state does."],
- ["〜に応じて決める", "A different input leads to a different choice.", "The noun before に is the factor you respond to. The choice comes before を決める. Ask yourself which one changes first.", "Choose how much detail to give based on the listener’s experience.", "相手の経験【に応じて】、どこまで説明するかを【決めます】。", "相手の経験 is the input. どこまで説明するか is the decision, expressed as an embedded question."],
- ["下回る（したまわる）", "The result stays below a reference point.", "In A が B を下回る, compare A with B. 下がる describes a decrease over time. Here 80 is higher than yesterday’s 70, yet still 20 short of the target.", "The goal was 2 seconds. The response took just 1.5 seconds. Report the good news using the goal as your reference.", "応答時間は1.5秒で、目標の2秒を【下回りました】。", "The comparison is 1.5 < 2. A shorter response time is good here. The benchmark alone tells you which verb to use."],
- ["あり得る（ありえる・ありうる）", "One possible path is enough.", "あり得る leaves a possibility open. It says nothing about how likely it is. In polite speech use あり得ます（ありえます）.", "A teammate thinks duplicate submissions are impossible. Explain that they can happen if the connection is unstable.", "通信が不安定な場合は、二重送信も【あり得ます】。", "も adds duplicate submission to the possible outcomes. あり得ます leaves the actual probability open."],
- ["自体（じたい）", "Focus on the thing itself.", "Attach 自体 to the noun you are isolating. は can contrast that one component with its surroundings.", "The file itself is fine. The problem is how we read it.", "ファイル【自体】には問題ありません。読み込み方に問題があります。", "自体 isolates the file. には contrasts it with the way it is read."],
- ["ありつつも", "Two facts coexist despite a tension.", "The first fact remains true. も signals that the second fact runs against what someone might expect from the first.", "You had some doubts but still decided to accept the role.", "迷いは【ありつつも】、引き受けることにしました。", "The doubts were still there at the moment of acceptance. ありつつも keeps both facts in the sentence."],
- ["引き継ぐ（ひきつぐ）", "The work stays the same as responsibility changes hands.", "Use から for the person you take over from, に for the next owner. 引き続き tells us the work continues without specifying a handover.", "Tell a colleague you took over monthly reporting from your predecessor.", "前任者から月次報告の業務を【引き継ぎました】。", "前任者から gives the source. The subject is the new owner of the work."],
- ["束ねる（たばねる）", "Many things held together as one.", "束ねる suggests something holding the parts together. 集める only brings them to one place. A leader can hold a team together too.", "Say that she leads a team of ten engineers.", "彼女は10人のエンジニアを【束ねています】。", "The engineers form one team under her leadership. The image of a bundle carries over to people."],
- ["切り分ける（きりわける）", "Separate possibilities so you can test them independently.", "In debugging, identify which side to investigate. You can start 切り分け before you know the cause or its fix.", "Suggest isolating whether the fault is in the screen or the server.", "画面側の問題か、サーバー側の問題か、まず【切り分けましょう】。", "The two か phrases give alternatives to test. ましょう invites your teammate to start investigating with you."],
- ["絞り込み（しぼりこみ）", "Apply a condition to narrow the candidates.", "絞り込み is the noun. With 絞り込む, use で for the filter and に for the number of items left.", "Tell the team you narrowed the candidates down to three.", "候補を3件に【絞り込みました】。", "に marks the size of the remaining set. 3件に means down to three, while 3件を would identify three items to filter."],
- ["ずらす", "Move something relative to its original position.", "A person intentionally moves the object, so use をずらす. When reporting that the positions are off, say 位置がずれる.", "Ask someone to move the chart slightly to the left.", "グラフを少し左に【ずらしてください】。", "左に gives the direction. を marks the chart as the object you want the other person to move."],
- ["実害（じつがい）", "Check what was actually lost.", "An error may create risk. 実害 asks whether harm has already occurred. 実害はない rules out harm. 実害は未確認 leaves room for later evidence.", "Only the amount displayed was wrong. No actual loss has been confirmed so far.", "金額の表示に誤りがありましたが、現時点では【実害】は確認されていません。", "現時点では limits the report to what you know now. 確認されていません leaves the investigation open."],
- ["っていうか", "Replace your first wording with a closer one.", "In AっていうかB, keep A provisional and listen for B. なんというか can come before any wording when you are still searching.", "You called a task difficult. Correct yourself and say it is time-consuming.", "難しい【っていうか】、時間がかかるんです。", "The second description corrects the first. In a formal report, 難しいというより、時間がかかります would sound more natural."],
- ["味わい（あじわい）", "Several impressions form one distinctive character.", "味わい is the quality you appreciate as impressions build up. 余韻 is what lingers afterward.", "Say that a handwritten letter has a special charm.", "手書きの手紙には独特の【味わい】があります。", "手書き gives the letter its distinctive quality. 味わい works here even without a physical taste."],
- ["軽微（けいび）", "A small effect on a much larger scale.", "軽微 is a formal judgment that the extent is slight. It still allows for some impact.", "Report that the delay had only a minor effect on operations.", "遅延による業務への影響は【軽微】でした。", "業務への影響 names what you measured. 軽微でした makes a restrained assessment of its size."],
- ["前倒し（まえだおし）", "Shift the same event to an earlier time.", "Move the event left on a timeline. 早める is general. 前倒し implies an existing plan. 後ろ倒し moves it later.", "Ask whether the review can move from Friday to Wednesday.", "レビューを金曜から水曜に【前倒し】できますか。", "金曜から is the original slot. 水曜に is the new one. The event itself stays the same."],
- ["因果関係（いんがかんけい）", "Does one event actually cause the other?", "相関 means two things vary together. 因果関係 requires a causal link. One event happening first is insufficient.", "Explain that a causal link between the release and the outage has yet to be established.", "リリースと障害の【因果関係】はまだ確認できていません。", "まだ確認できていません leaves causation open. Saying 関係ありません would rule out a connection."],
- ["照合する（しょうごうする）", "Compare records to find matches and differences.", "A と B を照合する describes the checking process. 一致する describes a possible result of that check.", "Ask a colleague to check the invoice against the order.", "請求書と注文書を【照合してください】。", "The two documents are the inputs to the check. This request leaves the outcome open."],
- ["遡る（さかのぼる）", "Trace a path back toward its source.", "Start at the newest point and move backward. まで marks how far you go. This works for both time and physical routes.", "Say you checked records going back three months.", "3か月前まで【遡って】記録を確認しました。", "Start from now and follow the records backward. 3か月前まで sets the limit of the search."],
- ["引っかかる（ひっかかる）", "Something catches and interrupts smooth movement.", "A が B に引っかかる. が marks what gets caught. に marks the obstacle. 触れる describes contact alone. Here the plug stays caught as you pull.", "The figures match, but one detail in the explanation still bothers you. Say so in a meeting.", "数字は合っていますが、説明の中で一点だけ【引っかかる】ところがあります。", "Think of the plug stopping the cable. One detail stops you from fully accepting the explanation. 一点だけ softens the objection by narrowing it to one issue."],
- ["切り替わる（きりかわる）", "One state gives way to another.", "In 画面が切り替わる, the screen changes. When you perform the switch yourself, use を切り替える.", "Tell a user that the display will automatically switch to English.", "表示が自動的に英語に【切り替わります】。", "表示が puts the display in focus. 自動的に makes clear that no user action is required."],
- ["〜からなる", "Name the parts that make up a whole.", "Start with the whole. The list before から names its components. In a noun phrase, 三章からなる報告書 means a report consisting of three chapters.", "Describe a committee made up of representatives from four departments.", "四つの部署の代表者【からなる】委員会です。", "The phrase ending in からなる modifies 委員会. The representatives are its members."],
- ["〜を前提にする", "A plan rests on an assumption.", "The assumption is what the plan relies on. It may still need confirmation. Compare に応じて, where a change calls for a different choice.", "Explain that your estimate assumes the current API will stay unchanged.", "現行のAPIを変更しないこと【を前提に】見積もりました。", "こと turns the unchanged API into an assumption. を前提に connects it to the estimate."],
- ["狙い（ねらい）", "Identify the intended effect.", "狙い asks what the person wants to achieve. 結果 is what actually happens. They may differ.", "Explain that the change aims to prevent typing mistakes.", "今回の変更の【狙い】は入力ミスを防ぐことです。", "The change is the means. 入力ミスを防ぐこと names the intended outcome."],
- ["手がかり（てがかり）", "Use one clue to fill in a missing step.", "A 手がかり gives you somewhere to start. It may suggest an explanation without proving it.", "Say you used a timestamp as a clue to investigate the cause.", "タイムスタンプを【手がかり】に原因を調べました。", "The timestamp directs your search. を手がかりに explains how you used it."],
- ["その旨（そのむね）", "Pass along the point just mentioned.", "その旨 compresses a message you have already stated. Listeners need a clear antecedent. It is common in formal requests.", "The delivery date changed. Tell the customer that you already informed accounting of that fact.", "納期が変更になりましたので、経理部にも【その旨】を伝えました。", "その旨 points back to the change in delivery date. The listener can recover the whole message from that short phrase."],
- ["バッチを走らせる", "Start a process and let it run.", "The operator starts the job with を走らせる. バッチが走っている describes the job while it is running.", "Ask the team to run the batch again after correcting the data.", "データを修正した後、もう一度【バッチを走らせてください】。", "修正した後 sets the order of operations. もう一度 asks for a rerun."],
- ["こだわり", "A personal standard directs attention to a detail.", "The same attention can express pride or become excessive. Listen for whether the speaker values the result or worries about the cost.", "Say that insisting too much on details delayed the release.", "細部への【こだわり】が強すぎて、公開が遅れました。", "強すぎて turns attention to detail into a criticism and connects it to the delay."],
- ["防ぐ（ふせぐ）", "Stop an unwanted outcome before it occurs.", "The unwanted event takes を. If it already happened, use 再発を防ぐ for preventing it from happening again.", "Explain why you added the check after the incident.", "再発を【防ぐ】ために、チェックを追加しました。", "再発 names the future event you want to prevent. ために connects that purpose to the new check."],
- ["見失う（みうしなう）", "Lose sight of something you were tracking.", "The object still exists. You lose track of it. A goal or the main point of an explanation can disappear from attention too.", "Say that focusing on details made you lose sight of the main issue.", "細かい点に気を取られて、論点を【見失いました】。", "The details took over your attention. 論点 is the thing you had been following."],
- ["点（てん）と件（けん）", "What kind of thing are you counting?", "Use 点 for individual points and 件 for separate cases or requests. The same email can count as one inquiry and contain several points.", "One inquiry contains three points to confirm. Report both counts.", "一【件】の問い合わせに、確認事項が三【点】あります。", "Count the incoming message once with 件. Count the separate items inside it with 点."],
- ["出る（でる）", "A result becomes visible.", "結果が出る describes a result appearing. 結果を出す emphasizes achieving a result.", "Tell a coworker that an error appears only on the second attempt.", "二回目だけエラーが【出ます】。", "エラー is what appears, so it takes が. だけ restricts the symptom to the second attempt."],
- ["その都度（そのつど）", "A fresh response each time the event occurs.", "毎回 counts repeated occasions. その都度 connects an action to each occurrence as it arises.", "Say that the team updates the document whenever the specification changes.", "仕様が変わったら、【その都度】資料を更新します。", "The change is the trigger. その都度 asks for a separate update whenever it happens."],
- ["通る（とおる）", "Pass through a gate or satisfy a check.", "申請が通る describes successful approval. 申請する only tells us it was submitted. テストが通る works similarly.", "Tell your lead that all the tests finally passed.", "ようやくすべてのテストが【通りました】。", "すべてのテストが names what passed. ようやく conveys the effort or wait before success."]
-]
-const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i)=>[Math.floor(i/2),q,a,why]))
 const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
 // Family exploration is read-only. Keep only card IDs and UI state in browser history.
 const dock=$('dock')
@@ -647,6 +354,7 @@ function cardButton(card){
  return b
 }
 function openWord(id){
+ voice.stop()
  if(!atStop(id))return
  if(!dock.open){
   pauseScene()
@@ -808,7 +516,8 @@ function labels(){
 function draw(x){u=Math.max(0,Math.min(1,x));$('pic').innerHTML=c<3?art(j,m===1,u):diagram(map[c][0],u)}
 function pauseScene(){cancelAnimationFrame(frame);frame=0;$('play').textContent='↻ Replay'}
 function play(){
- if(frame){pauseScene();return}
+ if(frame){pauseScene();voice.stop();return}
+ if(!$('answer').hidden && $('autoSpeak').checked)listen()
  const start=performance.now()
  $('play').textContent='Pause'
  function tick(t){
@@ -828,6 +537,7 @@ function mode(n){
 }
 function place(n){j=c*3+n;render()}
 function render(){
+ voice.stop()
  pauseScene()
  $('lesson').hidden=false
  $('finish').hidden=true
@@ -854,18 +564,30 @@ function render(){
   if(!still)play()
  }
 }
-function answer(){
+function currentLine(){
+ return m===0?cards[j][2]:m===1?map[c][4]:prompts[idx][2]
+}
+function listen(){
+ voice.speak(plainLine(currentLine()))
+}
+function answer(userAction=true){
  const box=$('answer')
  box.hidden=!box.hidden
  $('reveal').textContent=box.hidden?'Reveal Japanese':'Hide Japanese'
- const line=m===0?cards[j][2]:m===1?map[c][4]:prompts[idx][2]
+ const line=currentLine()
  $('ref').textContent=map[c][0]+' · '+map[c][1]
  $('word').textContent=study[c][0]
  $('sentence').innerHTML=line.replaceAll('【','<mark>').replaceAll('】','</mark>')
  $('meaning').textContent=m===0?cards[j][3]:m===1?map[c][3]:prompts[idx][3]
  $('nuance').hidden=m!==1
  $('nuance').textContent=m===1?study[c][2]:''
- if(!box.hidden)box.scrollIntoView({block:'nearest'})
+ if(box.hidden){voice.stop();return}
+ if(userAction && $('autoSpeak').checked){
+  // Restart a finished image with the voice, without imposing motion on still mode.
+  if(m!==2 && !frame && !matchMedia('(prefers-reduced-motion: reduce)').matches)play()
+  else listen()
+ }
+ box.scrollIntoView({block:'nearest'})
 }
 function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
 function quiz(){
@@ -882,6 +604,7 @@ function quiz(){
 }
 function ask(){idx=queue[scores.length];c=prompts[idx][0];m=2;render()}
 function rate(n){
+ voice.stop()
  scores.push(n)
  if(scores.length<6){ask();return}
  $('lesson').hidden=true
@@ -901,6 +624,19 @@ svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))draw(v0+2*(e.clientX
 svg.onpointerup=e=>{if(Math.abs(e.clientX-x0)<5)draw(v0<.5?1:0)}
 svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();pauseScene();draw(e.key==='ArrowLeft'?0:e.key==='ArrowRight'?1:u<.5?1:0)}}
 
+const voice=createLessonVoice(lessonURL, $('listen'), $('voiceStatus'))
+$('listen').onclick=()=>voice.busy()?voice.stop():listen()
+try{$('autoSpeak').checked=localStorage.getItem('grassLessonVoice')!=='off'}catch{}
+$('autoSpeak').onchange=()=>{
+ const enabled=$('autoSpeak').checked
+ if(!enabled)voice.stop()
+ try{localStorage.setItem('grassLessonVoice',enabled?'on':'off')}catch{}
+}
+window.addEventListener('pagehide',voice.stop)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)voice.stop()})
+// Existing inline controls use these entry points.
+Object.assign(window,{toggleLang,quiz,goBack,openSky,goHome,skyMode,pin,mode,play,answer,advance,rate,startPair,wordBack,changeBudget})
+
 const initial=map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
 concept(initial<0?1:initial)
 home=state()
@@ -915,7 +651,7 @@ if([1,2].includes(history.state?.atlas)){
  restore(history.state.current)
 }
 // No card content leaves the device. The built-in exercises work without a sync.
-import('./store.js').then(store=>store.getAll('cards')).then(rows=>{
+store.getAll('cards').then(rows=>{
  library=rows
  if(!mix){labels();if(sky.open)paintSky();resumeWord(savedWord)}
 }).catch(()=>{ $('local').textContent='Local cards unavailable.' })
