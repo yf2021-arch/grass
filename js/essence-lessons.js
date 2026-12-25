@@ -316,4 +316,150 @@ function lessonJobs() {
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
-export { cards, map, study, prompts, LESSON_ID, plainLine, lessonJobs }
+// Each comparison follows map order. IDs are lookup hints only and stay out of the UI.
+// [visible term, distinction, optional card ID, optional alternate spellings]
+const comparisons = [
+ [
+  ['あくまで', 'あくまで仮説です limits how much you claim. あくまで貫く has a different sense, persistence.', 'JP-0113'],
+  ['〜限りでは', 'ログを見た限りでは limits the evidence behind your claim.', 'JP-0252', ['〜限り']]
+ ],
+ [
+  ['〜うちは', '明るいうちは読める describes what stays possible while it is light.', 'JP-0255'],
+  ['〜うちに', '明るいうちに読む puts the action inside that window.'],
+  ['〜限り', '許可がある限り highlights the condition that must hold.', 'JP-0252']
+ ],
+ [
+  ['〜に応じて', 'When the number of requests changes, adjust staffing to match.', 'JP-0333', ['〜に応じて決める']],
+  ['〜うちは', 'While the queue stays short, one person can handle it.', 'JP-0255']
+ ],
+ [
+  ['下回る', '80 is below the target of 100.'],
+  ['上回る', 'The very same 80 is above yesterday’s 70. Only the reference changed.']
+ ],
+ [
+  ['あり得る', 'That failure is possible, even if it is rare.', null, ['ありえる']],
+  ['起こりやすい', 'The failure happens easily under these conditions.']
+ ],
+ [
+  ['自体', 'コード自体 isolates the code from its environment.'],
+  ['そのもの', 'コードそのもの points straight at the very code in question.']
+ ],
+ [
+  ['ありつつも', '不安はありつつも進めた keeps the doubts present during the decision.', null, ['ありつつ']],
+  ['それでも', '不安だった。それでも進めた gives the decision its own emphatic sentence.']
+ ],
+ [
+  ['引き継ぐ', 'You take responsibility for a task from someone else.'],
+  ['引き続き', 'You keep working on it. The person in charge may stay the same.', null, ['引続き']]
+ ],
+ [
+  ['集める', 'Gather the cables on one desk.'],
+  ['束ねる', 'Tie them together so they behave like a single cable.']
+ ],
+ [
+  ['切り分ける', 'Test the browser and server separately to narrow the search.'],
+  ['特定する', 'Identify the exact failing request.']
+ ],
+ [
+  ['絞り込み', 'Keep only the rows that meet your filter.', null, ['絞り込む']],
+  ['並べ替え', 'Change the order of the rows while keeping all of them.', null, ['並べ替える']]
+ ],
+ [
+  ['ずらす', '会議をずらす means someone moves the meeting.'],
+  ['ずれる', '予定がずれる describes the schedule slipping.']
+ ],
+ [
+  ['実害', 'A customer actually paid twice.'],
+  ['おそれ', '二重請求のおそれ flags the risk before any loss is confirmed.', null, ['恐れ','〜おそれがある']]
+ ],
+ [
+  ['なんというか', 'Pause while looking for the first words.', null, ['何というか']],
+  ['っていうか', 'Go back and replace what you just said with a better description.', null, ['というか']]
+ ],
+ [
+  ['味わい', 'The depth and character you enjoy in the coffee.'],
+  ['余韻', 'The impression that stays with you after the last sip.']
+ ],
+ [
+  ['軽微', 'The impact is small. Some users may still be affected.'],
+  ['影響なし', 'The report rules out an impact altogether.', null, ['影響がない']]
+ ],
+ [
+  ['前倒し', 'Move a Friday release to Wednesday.', null, ['前倒しする']],
+  ['後ろ倒し', 'Move it to the following Monday.', null, ['後ろ倒しする']]
+ ],
+ [
+  ['相関関係', 'Two measurements rise together.', null, ['相関']],
+  ['因果関係', 'A change in one produces a change in the other.']
+ ],
+ [
+  ['照合する', 'Check the invoice against the purchase order.', null, ['照合']],
+  ['一致する', 'The amounts match. That is one possible result of the check.', null, ['一致']]
+ ],
+ [
+  ['遡る', 'Start at the error and work back toward the first event.', null, ['さかのぼる']],
+  ['たどる', 'Follow the sequence. The context sets the direction.', null, ['辿る']]
+ ],
+ [
+  ['触れる', 'The cable brushes the desk and keeps moving.'],
+  ['引っかかる', 'The desk catches the plug. A troubling detail can interrupt your thinking the same way.', null, ['引っ掛かる']]
+ ],
+ [
+  ['切り替わる', '画面が切り替わる describes the screen changing.'],
+  ['切り替える', '画面を切り替える puts the person or system making the change in focus.']
+ ],
+ [
+  ['〜からなる', 'Start with the whole and describe its parts.'],
+  ['構成する', 'Start with the parts and say what they form.', null, ['〜を構成する']]
+ ],
+ [
+  ['〜を前提に', 'Build the estimate on the assumption that the API stays the same.', null, ['〜を前提にする']],
+  ['〜に応じて', 'Adjust the estimate as the API changes.', 'JP-0333', ['〜に応じて決める']]
+ ],
+ [
+  ['狙い', 'What did we intend the change to achieve?'],
+  ['結果', 'What actually happened after the change?']
+ ],
+ [
+  ['手がかり', 'A timestamp tells you where to start looking.', null, ['手掛かり']],
+  ['証拠', 'A recorded transaction supports the claim that a payment went through.']
+ ],
+ [
+  ['その旨', 'Pass on the specific message just mentioned.'],
+  ['その件', 'Refer back to the broader matter under discussion.']
+ ],
+ [
+  ['バッチを走らせる', 'Someone starts the job.'],
+  ['バッチが走る', 'The job runs. The speaker can leave the operator out.']
+ ],
+ [
+  ['こだわり', '配色へのこだわり names a particular standard or preference.'],
+  ['こだわる', '配色にこだわる describes the attention someone gives to the colors.']
+ ],
+ [
+  ['防ぐ', 'Prevent a duplicate submission before it happens.'],
+  ['対処する', 'Handle a duplicate submission once it has occurred.', null, ['対処']]
+ ],
+ [
+  ['見失う', 'You were following the discussion and lost the thread.'],
+  ['見落とす', 'A detail was there, but you missed it.']
+ ],
+ [
+  ['件', 'Count a single incoming inquiry as 一件.'],
+  ['点', 'Count the three separate questions inside it as 三点.']
+ ],
+ [
+  ['結果が出る', 'The results become available.', null, ['出る']],
+  ['結果を出す', 'A person or team delivers results.']
+ ],
+ [
+  ['その都度', 'Respond separately as each new request arrives.'],
+  ['まとめて', 'Wait and handle several requests together.']
+ ],
+ [
+  ['申請する', 'Submit the request. A decision may still be pending.', null, ['申請']],
+  ['申請が通る', 'The request has been approved.', null, ['通る']]
+ ]
+]
+
+export { cards, map, study, prompts, comparisons, LESSON_ID, plainLine, lessonJobs }
