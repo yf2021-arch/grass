@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
-const today = source('../js/app.js').split('<main class="home">')[1].split('</main>')[0]
-assert(today.indexOf('概念で覚える') > 0 && today.indexOf('概念で覚える') < today.indexOf('${main}'))
+const today = source('../js/app.js').split('function renderToday() {')[1].split('function startSession(')[0]
+assert.match(today, /class="primary atlas-launch" href="\.\/essence\.html#map"/)
+assert.match(today, /\$\{startBlock\}\s+\$\{atlasLaunch\}\s+<\/section>/)
+assert.doesNotMatch(today, /data-act="start-writing"/)
 assert.equal(today.match(/essence\.html#map/g)?.length, 1)
 assert.doesNotMatch(source('../essence.html'), /id=autoSpeak|type=["']?file/)
 const rows = ['下回る','上回る','目安'].map((表現,i) => ({
