@@ -1352,7 +1352,8 @@ document.addEventListener('visibilitychange', () => {
   const r = route().name;
   if (r === 'review' || r === 'done') location.replace('#/today');
   if (r === 'drill') location.replace('#/speak');
-  setupBackToExit();
+  // 星図からのカード詳細では、戻る操作で直接プレビューへ戻す。
+  if (r !== 'card' || new URLSearchParams(location.search).get('from') !== 'atlas') setupBackToExit();
   render();
   if (configured() && !S.settings.demo) runSync();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
