@@ -342,23 +342,380 @@ const map=[
  ]
 ]
 
-const picker=$('concepts')
-let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true,previous=1
+// Curated by communicative intent. Indices refer to the built-in concept map.
+// Each node has a stable address, an example phrase and three study links.
+const sectors=[
+ ['話の要点を伝える','Frame a point',[0,5,13,6,26]],
+ ['条件を説明する','Explain conditions',[1,23,2,4,3]],
+ ['問題を調べる','Investigate',[25,17,18,12,29]],
+ ['情報を整理する','Organize information',[22,8,9,10,32]],
+ ['変化を描く','Describe change',[11,19,20,21,30]],
+ ['仕事を進める','Coordinate work',[16,33,27,7,34]],
+ ['考えや感覚を表す','Express a judgment',[24,28,14,15,31]]
+]
+const phrases=['あくまで','〜うちは','〜に応じて','下回る','あり得る','自体','ありつつ','引き継ぐ','束ねる','切り分ける','絞り込み','ずらす','実害','っていうか','味わい','軽微','前倒し','因果関係','照合する','遡る','引っかかる','切り替わる','〜からなる','〜を前提に','狙い','手がかり','その旨','バッチを走らせる','こだわり','防ぐ','見失う','点・件','結果が出る','その都度','申請が通る']
+const neighbors=[
+ [5,13,3],[23,2,16],[1,23,15],[0,15,18],[23,25,12],
+ [0,13,6],[5,1,13],[26,1,30],[9,22,10],[8,10,25],
+ [9,0,32],[19,16,21],[17,29,15],[5,0,26],[28,15,20],
+ [3,2,14],[1,11,33],[25,12,4],[9,3,25],[11,25,20],
+ [19,29,21],[11,30,2],[8,9,17],[1,2,4],[28,27,12],
+ [17,18,9],[13,7,5],[16,32,34],[24,14,15],[12,23,27],
+ [7,21,25],[13,15,18],[10,27,12],[16,1,27],[27,26,23]
+]
+const sky=$('sky')
+let trail=[],home=null,quizStart=null,view='near'
+const nameOf=n=>map[n][ja?0:1]
+const copy=(jp,en)=>ja?jp:en
+const state=()=>({c,j,m,u,idx,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
+function restore(s){
+ c=s.c;j=s.j;m=s.m;idx=s.idx;mix=false;render();pauseScene()
+ if(m!==2)draw(s.u)
+ if(s.open)answer()
+ $('deck').open=s.deck;$('compare').open=s.compare
+}
+function navLabels(){
+ if(mix)return
+ $('overview').textContent=copy('星図','Map')
+ $('near').textContent=cues[c]+' · '+nameOf(c)
+ $('near').title=copy('近くの概念','Nearby concepts')
+ $('backOne').textContent=copy('← 戻る','← Back')
+ $('backOne').disabled=!trail.length
+ $('homeStar').textContent='⌂ '+copy('拠点','Base')
+ $('homeStar').title=atStop(wordHome?.id)?.['表現']||nameOf(home?.c??c)
+ $('homeStar').setAttribute('aria-label',copy('拠点に戻る ','Return to base ')+$('homeStar').title)
+}
+function visit(n){
+ if(sky.open)sky.close()
+ if(n===c)return
+ const last=state()
+ if(c===home.c)home=last
+ trail.push(last)
+ if(trail.length>60)trail.shift()
+ concept(n)
+ window.scrollTo(0,0)
+}
+function goBack(to=trail.length-1){
+ if(!trail.length)return
+ if(c===home.c)home=state()
+ restore(trail.splice(to)[0])
+}
+function goHome(){
+ if(sky.open)sky.close()
+ if(home.c===c){returnWord();return}
+ trail.push(state())
+ if(trail.length>60)trail.shift()
+ restore(home)
+ window.scrollTo(0,0)
+ returnWord()
+}
+function pin(){
+ wordHome=null
+ home=state()
+ navLabels()
+ paintSky()
+}
+function openSky(v){
+ view=v
+ pauseScene()
+ paintSky()
+ sky.showModal()
+ sky.scrollTop=0
+}
+function skyMode(v){
+ view=v;paintSky();sky.scrollTop=0
+}
+function star(n,detail=false){
+ const b=document.createElement('button')
+ b.className='star'+(n===c?' here':'')+(n===home.c?' pinned':'')
+ const title=document.createElement('strong'),line=document.createElement('span')
+ title.textContent=cues[n]+' · '+nameOf(n)
+ const size=library.filter(r=>tagged(r,n)).length
+ line.textContent=phrases[n]+(size?' · '+size:'')
+ b.append(title,line)
+ if(detail){
+  const hint=document.createElement('em')
+  hint.textContent=map[n][3]
+  b.append(hint)
+ }
+ b.onclick=()=>visit(n)
+ b.title=map[n][2]
+ b.setAttribute('aria-label',[nameOf(n),phrases[n],n===c?'Current':'',n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
+ return b
+}
+// Five points per group. The same positions identify each concept in both views.
+// One stable Japanese mnemonic per concept, including when the UI is English.
+const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通')
+const figures=[
+ ['#984326','1,3 1.5,1 4.5,1 5,3 3,3'],
+ ['#27616c','1,3 2,1 3,3 4,1 5,3'],
+ ['#655285','1,3 1,1 3,3 5,3 4,1'],
+ ['#506935','1,1 2,3 3,1 4,3 5,1'],
+ ['#8a5314','1,3 3,3 2,1 4.5,1 5,3'],
+ ['#35578b','1,1 3,1 3,3 5,3 5,1'],
+ ['#873d59','1,3 1,1 5,1 5,3 3,3']
+]
+function flyTo(id,button){
+ const origin=button.getBoundingClientRect()
+ const tone=figures[sectors.findIndex(s=>s[2].includes(id))][0]
+ visit(id)
+ const target=$('near')
+ target.focus({preventScroll:true})
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches || !target.animate)return
+ const end=target.getBoundingClientRect()
+ const token=document.createElement('span')
+ token.className='flyingCue'
+ token.textContent=cues[id]
+ token.style.color=tone
+ token.style.left=origin.left+origin.width/2-18+'px'
+ token.style.top=origin.top+origin.height/2-18+'px'
+ document.body.append(token)
+ const x=end.left+end.width/2-origin.left-origin.width/2
+ const y=end.top+end.height/2-origin.top-origin.height/2
+ const flight=token.animate([{transform:'scale(1)'},{transform:'translate('+x+'px,'+y+'px) scale(.7)',opacity:0}],{duration:390,easing:'cubic-bezier(.2,.65,.35,1)'})
+ flight.onfinish=flight.oncancel=()=>token.remove()
+}
+function glyph(k){
+ const [color,points]=figures[k]
+ const symbols=points.split(' ').map((xy,i)=>{
+  const [x,y]=xy.split(',')
+  const id=sectors[k][2][i]
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(id===c?'.31':'.17')+'" fill="'+color+'"/>'
+ }).join('')
+ return '<svg aria-hidden="true" viewBox="0 0 6 4"><polyline fill="none" stroke="'+color+'" stroke-width=".05" points="'+points+'"/>'+symbols+'</svg>'
+}
+function chooseSector(k){
+ view=k
+ paintSky()
+ sky.scrollTop=0
+ $('allTab').focus({preventScroll:true})
+}
+function cluster(k){
+ const [jp,en,ids]=sectors[k]
+ const [color,points]=figures[k]
+ const tile=document.createElement('section')
+ tile.className='cluster'+(ids.includes(c)?' selected':'')
+ tile.style.setProperty('--tone',color)
+ const field=document.createElement('div')
+ field.className='starfield'
+ field.innerHTML='<svg aria-hidden="true" viewBox="0 0 6 4" preserveAspectRatio="none"><polyline fill="none" stroke="'+color+'" stroke-width=".045" opacity=".5" points="'+points+'"/></svg>'
+ points.split(' ').forEach((xy,i)=>{
+  const [x,y]=xy.split(',').map(Number), id=ids[i]
+  const b=document.createElement('button')
+  b.className='cue'+(id===c?' activeCue':'')+(id===home.c?' baseCue':'')
+  b.style.left=(x/6*100)+'%'
+  b.style.top=(y/4*100)+'%'
+  b.style.setProperty('--roll',[-5,2,-2,4,-3][i]+'deg')
+  b.title=nameOf(id)+' · '+phrases[id]
+  b.setAttribute('aria-label',cues[id]+' · '+b.title+(id===home.c?' · '+copy('拠点','Base'):''))
+  if(id===c)b.setAttribute('aria-current','true')
+  b.lang='ja'
+  const mark=document.createElement('span')
+  mark.textContent=cues[id]
+  b.append(mark)
+  b.onclick=()=>flyTo(id,b)
+  field.append(b)
+ })
+ const label=document.createElement('button')
+ label.className='sectorName'
+ label.textContent=copy(jp,en)+' ›'
+ label.onclick=()=>chooseSector(k)
+ tile.append(field,label)
+ return tile
+}
+function paintSky(){
+ const board=$('board'),all=view==='all',nearby=view==='near'
+ board.replaceChildren()
+ board.className=all?'atlas':nearby?'around':'inside'
+ $('allTab').textContent=(all?'':'‹ ')+copy('星座 · 7','Groups · 7')
+ $('nearTab').textContent=copy('近くの概念','Nearby')
+ $('allTab').setAttribute('aria-pressed',all)
+ $('nearTab').setAttribute('aria-pressed',nearby)
+ $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
+ $('returnBase').textContent='⌂ '+(atStop(wordHome?.id)?.['表現']||nameOf(home.c))
+ $('pin').hidden=!nearby
+ $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set as base')
+ $('pin').disabled=c===home.c
+ if(all){
+  sectors.forEach((_,k)=>board.append(cluster(k)))
+  return
+ }
+ if(nearby){
+  const hub=document.createElement('div')
+  hub.className='hub';hub.append(star(c))
+  const routes=document.createElement('div')
+  routes.className='routes'
+  for(const n of neighbors[c])routes.append(star(n,true))
+  board.append(hub,routes)
+  return
+ }
+ const [jp,en,ids]=sectors[view]
+ const heading=document.createElement('h3')
+ heading.textContent=copy(jp,en)
+ const icon=document.createElement('div')
+ icon.className='emblem'
+ icon.innerHTML=glyph(view)
+ board.style.setProperty('--tone',figures[view][0])
+ board.append(icon,heading)
+ ids.forEach(n=>board.append(star(n)))
+}
+let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
 const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
-const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim()==='概念:'+map[k][0])
+const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
+// Family exploration is read-only. Keep only card IDs and UI state in browser history.
+const dock=$('dock')
+let positions=[], stops=[], budget=80, wordHome=null
+function familyNames(card){
+ const tags=String(card['関連タグ']||'').split(/[,、]/).map(t=>t.trim())
+ const found=tags.filter(t=>/^家族[:：]/.test(t)).map(t=>t.slice(3).trim()).filter(Boolean)
+ if(found.length)return [...new Set(found)]
+ try{
+  const v=JSON.parse(card['イメージ図']||'{}')
+  return typeof v?.family==='string'&&v.family.trim()?[v.family.trim()]:[]
+ }catch{return []}
+}
+function atStop(id){return library.find(r=>r.ID===id)}
+function cardButton(card){
+ const b=document.createElement('button')
+ b.textContent=card['表現']
+ b.onclick=()=>openWord(card.ID)
+ return b
+}
+function openWord(id){
+ if(!atStop(id))return
+ if(!dock.open){
+  pauseScene()
+  stops=[]
+  positions=[]
+  budget=80
+ }
+ if(stops.at(-1)===id)return
+ if(stops.length)positions.push({value:budget,expanded:$('pair').open,scroll:dock.scrollTop})
+ stops.push(id)
+ positions=positions.slice(-59)
+ stops=stops.slice(-60)
+ paintWord()
+ if(!dock.open)dock.showModal()
+}
+function wordBack(index=stops.length-2){
+ if(stops.length<2){dock.close();return}
+ const saved=positions[index]
+ stops.length=index+1
+ positions.length=index
+ paintWord()
+ if(saved){
+  changeBudget(saved.value)
+  $('pair').open=saved.expanded
+  dock.scrollTop=saved.scroll
+ }
+}
+function paintWord(){
+ const card=atStop(stops.at(-1))
+ if(!card){dock.close();return}
+ $('wordBack').textContent=stops.length>1?'← '+atStop(stops.at(-2))['表現']:copy('← 場面','← Lesson')
+ $('wordBase').textContent=copy('⌂ 拠点','⌂ Base')
+ $('pinWord').textContent=wordHome?.id===card.ID?copy('拠点を解除','Unpin card'):copy('ここを拠点に','Pin card')
+ $('pinWord').onclick=()=>{
+  if(wordHome?.id===card.ID)wordHome=null
+  else{
+   home=state()
+   wordHome={id:card.ID,value:budget,expanded:$('pair').open}
+  }
+  navLabels()
+  const expanded=$('pair').open, value=budget
+  paintWord()
+  changeBudget(value)
+  $('pair').open=expanded
+ }
+ $('wordId').textContent=card.ID
+ $('wordTitle').textContent=card['表現']
+ $('reading').textContent=card['読み']||''
+ $('gloss').textContent=card['英語の意味']||card['英語の近似表現']||''
+ $('definition').textContent=card['日本語の意味']||''
+ $('example').textContent=card['自分の例文']||''
+ const box=$('relatives')
+ box.replaceChildren()
+ const names=familyNames(card)
+ for(const name of names){
+  const h=document.createElement('h3')
+  h.textContent=copy('家族 · ','Family · ')+name
+  const group=document.createElement('div')
+  const others=library.filter(r=>r.ID!==card.ID&&familyNames(r).includes(name))
+  others.sort((a,b)=>Number(isPair(b))-Number(isPair(a)))
+  for(const other of others)group.append(cardButton(other))
+  if(!others.length)group.textContent=copy('ほかの家族カードは未登録です。','No other local family cards.')
+  box.append(h,group)
+ }
+ if(!names.length)box.textContent=copy('家族タグなし','No family tag yet')
+ $('fullWord').href='./index.html?from=atlas#/card/'+encodeURIComponent(card.ID)
+ $('fullWord').textContent=copy('カードを開く ↗','Full card ↗')
+ $('fullWord').onclick=saveFlight
+ $('pair').hidden=!isPair(card)
+ $('pair').open=false
+ $('pairLabel').textContent=copy('比較する','Compare')+' · 下回る / 上回る'
+ const dest=map.findIndex((_,i)=>tagged(card,i))
+ $('jumpWord').hidden=dest<0||dest===c
+ if(dest>=0){
+  $('jumpWord').textContent=nameOf(dest)+' →'
+  $('jumpWord').onclick=()=>{dock.close();visit(dest)}
+ }
+ changeBudget(card['表現']==='上回る'?120:card['表現']==='下回る'?80:budget)
+ dock.scrollTop=0
+}
+function isPair(r){return ['下回る','上回る'].includes(r['表現'])}
+function changeBudget(v){
+ budget=Math.max(50,Math.min(150,Math.round(Number(v))))
+ const verb=budget<100?'下回る':budget>100?'上回る':'一致する'
+ $('money').value=budget
+ $('expense').style.left=(budget-50)+'%'
+ $('expense').style.background=budget>100?'#ad5139':'#236d63'
+ $('yen').textContent='¥'+(budget*10000).toLocaleString('en-US')
+ $('result').textContent='支出は予算'+(budget===100?'と':'を')+verb+'。'
+ $('sense').textContent=budget<100?'Below budget':budget>100?'Above budget':'Exactly on budget'
+}
+$('money').oninput=e=>changeBudget(e.target.value)
+$('wordBase').onclick=()=>{dock.close();goHome()}
+function startPair(){
+ const first=library.find(r=>r['表現']==='下回る')||library.find(isPair)
+ if(first){
+  openWord(first.ID)
+  $('pair').open=true
+  $('pair').scrollIntoView({block:'nearest'})
+ }
+}
+function returnWord(){
+ if(!wordHome||!atStop(wordHome.id))return
+ openWord(wordHome.id)
+ changeBudget(wordHome.value)
+ $('pair').open=wordHome.expanded
+}
+function saveFlight(){
+ const current=mix?quizStart:state()
+ const word=dock.open?{ids:stops,positions,value:budget,expanded:$('pair').open,scroll:dock.scrollTop}:null
+ history.replaceState({atlas:2,current,home,trail,word,wordHome},'')
+}
+function resumeWord(word){
+ if(!word||dock.open||!Array.isArray(word.ids))return
+ stops=word.ids.filter(id=>atStop(id))
+ if(stops.length!==word.ids.length||!stops.length)return
+ positions=word.positions||[]
+ budget=word.value
+ paintWord()
+ changeBudget(word.value)
+ $('pair').open=word.expanded
+ dock.showModal()
+ dock.scrollTop=word.scroll
+}
+
 function links(){
  const box=$('local')
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
  $('count').textContent=ja?'関連カード · '+list.length:'My cards · '+list.length
  if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
- for(const r of list){
-  const link=document.createElement('a')
-  link.href='./index.html#/card/'+encodeURIComponent(r.ID)
-  link.textContent=r['表現']
-  box.append(link)
- }
+ for(const r of list)box.append(cardButton(r))
+ $('practicePair').hidden=c!==3||!library.some(isPair)
 }
 function toggleLang(){ja=!ja;try{localStorage.grassNav=ja?'ja':'en'}catch{}labels()}
 function buttons(key,names,active,fn){
@@ -375,14 +732,13 @@ function buttons(key,names,active,fn){
 function labels(){
  $('lang').textContent=ja?'EN':'日本語'
  $('mix').textContent=mix?(ja?'戻る':'Exit'):(ja?'ランダム練習':'Shuffle recall')
- picker.replaceChildren(...map.map((d,i)=>new Option((ja?d[0]:d[1])+'  ·  '+library.filter(r=>tagged(r,i)).length,i)))
- picker.value=c
+ navLabels()
  $('core').textContent=mix?'Recall · '+(scores.length+1)+' / 6':(ja?map[c][1]:map[c][0])
  if(mix)return
  const names=ja?['場面','核となる意味','応用']:['Scene','Essence','Transfer']
  buttons('modes',c<3?names:names.slice(1),c<3?m:m-1,i=>mode(i+(c<3?0:1)))
  if(c<3)buttons('places',ja?[['日程','意見','費用'],['灯り','お茶','入館証'],['雨','会場','処理']][c]:cards.slice(c*3,c*3+3).map(x=>x[0]),j%3,place)
- $('advance').textContent=(ja?['次の場面 →','応用へ →','次の概念 →']:['Next scene →','Transfer →','Next concept →'])[m]
+ $('advance').textContent=(ja?['次の場面 →','応用へ →','近くへ →']:['Next scene →','Transfer →','Nearby →'])[m]
  links()
 }
 function draw(x){u=Math.max(0,Math.min(1,x));$('pic').innerHTML=c<3?art(j,m===1,u):diagram(map[c][0],u)}
@@ -414,12 +770,13 @@ function render(){
  $('play').hidden=$('pic').hidden=m===2
  $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:''
  $('caption').hidden=!$('caption').textContent
- $('tip').textContent=m===2?'Try a full sentence before revealing one possible answer.':'Tap or drag the picture'
+
  $('rating').hidden=!mix
  $('advance').hidden=mix
  $('compare').hidden=mix||c>=3
  $('compare').open=$('deck').open=false
  $('related').textContent=c<3?data[c][6]:''
+ $('practicePair').hidden=true
  labels()
  if(m!==2){draw(c===0?1:0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()}
 }
@@ -434,10 +791,11 @@ function answer(){
  $('meaning').textContent=m===0?cards[j][3]:m===1?prompts[idx][1]:map[c][2]
  if(!box.hidden)box.scrollIntoView({block:'nearest'})
 }
-function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else concept((c+1)%map.length)}
+function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
 function quiz(){
- if(mix){concept(previous);return}
- previous=c;mix=true;scores=[]
+ if(mix){restore(quizStart);return}
+ quizStart=state()
+ mix=true;scores=[]
  const pool=map.map((_,i)=>i)
  queue=Array.from({length:6},()=>{
   const key=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
@@ -456,11 +814,11 @@ function rate(n){
  queue.forEach((q,i)=>{
   const key=prompts[q][0],b=document.createElement('button')
   b.textContent=map[key][ja?0:1]+' · '+['Again','With help','Unaided'][scores[i]]
-  b.onclick=()=>concept(key)
+  b.onclick=()=>{restore(quizStart);visit(key)}
   $('finish').append(b)
  })
 }
-picker.onchange=()=>concept(Number(picker.value))
+
 let svg=$('pic'),x0,v0
 svg.onpointerdown=e=>{pauseScene();x0=e.clientX;v0=u;svg.setPointerCapture(e.pointerId)}
 svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))draw(v0+2*(e.clientX-x0)/svg.getBoundingClientRect().width)}
@@ -469,8 +827,19 @@ svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.p
 
 const initial=map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
 concept(initial<0?1:initial)
+home=state()
+navLabels()
+// Restore only navigation state on browser Back from a card. No vocabulary is persisted.
+window.addEventListener('pagehide',saveFlight)
+const savedWord=history.state?.word
+if([1,2].includes(history.state?.atlas)){
+ wordHome=history.state.wordHome||null
+ home=history.state.home
+ trail=history.state.trail
+ restore(history.state.current)
+}
 // No card content leaves the device. The built-in exercises work without a sync.
 import('./store.js').then(store=>store.getAll('cards')).then(rows=>{
  library=rows
- if(!mix)labels()
+ if(!mix){labels();if(sky.open)paintSky();resumeWord(savedWord)}
 }).catch(()=>{ $('local').textContent='Local cards unavailable.' })

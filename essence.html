@@ -2,16 +2,138 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:800px;padding:22px;background:#f8f6ef;color:#293f39;font:16px/1.6 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding-bottom:12px;border-bottom:1px solid #dcdcd0}b{font:italic 27px Georgia}small{font:11px monospace;letter-spacing:1.4px;color:#66736e;text-transform:uppercase}button,summary{cursor:pointer;color:inherit}button{font:500 14px system-ui;background:transparent;border:1px solid transparent;border-radius:22px;padding:10px 16px}button:hover{border-color:#88968a}button[aria-pressed=true],.primary{background:#29473e;color:white}nav,.row{justify-content:center;margin:12px auto}main{text-align:center}h1{font:normal 27px/1.25 Georgia;margin:10px auto}h2{font:normal 24px Georgia;margin:8px}p{margin:8px auto;max-width:565px}#pic{width:100%;max-width:585px;display:block;margin:auto;touch-action:pan-y;cursor:ew-resize}#caption{font:italic 20px/1.4 Georgia;min-height:2.8em;max-width:490px}#places button{color:#50665f;background:none;border-radius:0;border:0;border-bottom:2px solid transparent}#places button[aria-pressed=true]{color:#9a472b;border-color:#b66b48}#answer{border-block:1px solid #d9dbd0;margin:18px auto;padding:14px}mark{color:#a44728;background:transparent;font-weight:bold}#sentence{font:21px/1.65 serif}.fine,details{font-size:14px;color:#52655d}details{padding:12px;text-align:left}#core{color:#965136}#modes{margin:10px auto;border-radius:22px;background:#eeeee5;width:max-content}#modes button[aria-pressed=true]{background:white;color:#274138;box-shadow:0 1px 4px #364b3920}button:focus-visible,svg:focus-visible{outline:2px solid #bf7958}#compare{margin-top:15px;border-top:1px solid #ddd} [hidden]{display:none!important}
 @media(max-width:520px){body{padding:12px}button{padding:10px 11px;font-size:13px}h1{font-size:23px}#caption{font-size:18px}header small{display:none}nav{gap:2px}#pic{min-height:202px}#places button{padding:8px}#sentence{font-size:18px}}
-#lang{border:1px solid #d6d8cd;padding:7px 12px}#concepts button{font-size:15px}#core{color:#5a6c62}#head{font-size:24px}#places button[aria-pressed=true]{color:#36574c;border-color:#91a89e} @media(max-width:460px){#concepts button{font-size:14px;padding:9px}#head{font-size:20px}}a{color:inherit;text-decoration:none}select{background:#e5ece6;border:0;color:#234039;border-radius:18px;padding:9px 18px;font-size:16px;max-width:95%}#local{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#local a{padding:7px 11px;background:#e9ece3;border-radius:12px;overflow-wrap:anywhere}#deck{border-top:1px solid #dcdcd0}#finish button{display:block;margin:auto}button{min-height:42px}#pic{max-height:40vh}#sentence{overflow-wrap:anywhere}</style>
+#lang{border:1px solid #d6d8cd;padding:7px 12px}#concepts button{font-size:15px}#core{color:#5a6c62}#head{font-size:24px}#places button[aria-pressed=true]{color:#36574c;border-color:#91a89e} @media(max-width:460px){#concepts button{font-size:14px;padding:9px}#head{font-size:20px}}a{color:inherit;text-decoration:none}select{background:#e5ece6;border:0;color:#234039;border-radius:18px;padding:9px 18px;font-size:16px;max-width:95%}#local{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}#local a{padding:7px 11px;background:#e9ece3;border-radius:12px;overflow-wrap:anywhere}#deck{border-top:1px solid #dcdcd0}#finish button{display:block;margin:auto}button{min-height:42px}#pic{max-height:40vh}#sentence{overflow-wrap:anywhere}#navigation{flex-wrap:wrap;gap:3px}
+#navigation button{font-size:13px;min-height:43px;padding:7px 10px}
+#navigation #near{background:#e0ebe4;color:#214d42;font-weight:600}
+#overview{border-color:#becfc6}
+button:disabled{opacity:.48;cursor:default}
+#sky{width:min(96vw,830px);max-height:95vh;max-height:95dvh;padding:0 16px 20px;isolation:isolate;border:1px solid #fff9;border-radius:20px;color:#354849;background:linear-gradient(#e4efee,#faf6eb 62%,#f4dfc7);overscroll-behavior:contain;text-align:center}
+#sky::backdrop{background:#282b303d}
+body:has(#sky[open]){overflow:hidden}
+#sky .bar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 10px;margin:0 -16px;position:sticky;top:0;background:#e4efee;z-index:2}
+#skyTitle{font:18px Georgia,serif}
+#sky .bar button{font-size:13px;padding:7px 10px}
+#returnBase{max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sky nav{margin:0 auto 10px}
+#sky nav button{font-size:13px;padding:7px 16px}
+#sky button:focus-visible{outline:2px solid #a65331}
+#sky .vista{z-index:-1;width:100%;position:absolute;bottom:0;left:0;pointer-events:none}
+.atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:66px}
+.cluster{background:#fffaf2aa;border-radius:16px;color:var(--tone);border:1px solid transparent;min-width:0}
+.cluster.selected{border-color:var(--tone);background:#fffdf7ed}
+.emblem svg{display:block;width:100%;height:60px;margin:0 auto}
+.starfield{height:clamp(88px,14vh,116px);position:relative}
+.starfield svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky .cue{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--tone);border:0}
+.cue span,.flyingCue{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font:600 23px/1 "Yu Kyokasho","Klee One","HGS行書体","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;background:#fcf8ef;transform:rotate(var(--roll,0deg))}
+.flyingCue{position:fixed;pointer-events:none;z-index:10}
+.cue.baseCue span{outline:1px dashed var(--tone);outline-offset:1px}
+.cue.activeCue span,.cue:hover span,.cue:focus-visible span{background:var(--tone);color:#fffdf6}
+#sky .sectorName{padding:4px 1px 7px;min-height:36px;font-size:13px;width:100%;font-weight:550;color:var(--tone)}
+@media(max-width:330px){#sky .cue{width:39px}.cue span{width:31px;height:31px;font-size:21px}}
+@media(max-width:300px){#sky .atlas{grid-template-columns:1fr}}
+.inside,.around{padding:0 0 82px;max-width:610px;margin:auto}
+.inside h3{color:var(--tone);font-weight:500;margin:4px auto 10px}
+.star{background:#fffdf6bf;color:#304542;border-radius:14px;line-height:1.45}
+.star.here{border-color:var(--tone,#557773);background:#fffef9}
+.star.pinned strong:before{content:'⌂ ';color:#925026}
+.star strong{font-weight:550}
+.star span{color:#636961;font-size:13px}
+.star em{display:block;font:italic 16px/1.4 Georgia;margin-top:8px}
+.inside .star{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;width:100%;padding:10px 14px;margin:5px auto;min-height:48px}
+.inside .star:before{content:'';background:var(--tone);border-radius:50%;width:6px;height:6px}
+.inside .star span{margin-left:auto;text-align:right}
+.around{padding-bottom:12px}
+.around .star span{display:block}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-top:42px;background:center top/100% 43px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 68' preserveAspectRatio='none'%3E%3Cpath d='M100 67Q100 24 300 1V67M300 1Q500 24 500 67' fill='none' stroke='%2386a099'/%3E%3C/svg%3E")}
+#sky #pin{margin-bottom:52px;background:#fffaf1aa}
+@media(max-width:680px){
+ #sky{padding:0 10px 10px}#sky .bar{margin:0 -10px}
+ .atlas{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:26px}
+ .routes{grid-template-columns:1fr;gap:6px;background:none;padding-top:12px}
+ .routes .star{text-align:left}
+ .routes .star em{margin-top:3px}
+ .routes .star span{display:inline;margin-left:8px}
+ #skyTitle{font-size:16px}
+ #sky .bar button{padding:6px}
+}
+#dock{width:min(96vw,575px);max-height:88vh;max-height:88dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:#f9f7ef;color:#29473e;padding:0 22px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow-wrap:anywhere}
+#dock::backdrop{background:#13252188}
+body:has(#dock[open]){overflow:hidden}
+#dock .toolbar{position:sticky;top:0;z-index:3;background:#f9f7ef;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dce0d6}
+#dock button{padding:8px 11px}
+#wordBack{max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wordTitle{font:26px/1.4 serif;margin-bottom:1px}
+#reading,#sense{font-size:14px;color:#63756e}
+#gloss{font:italic 18px Georgia;color:#944528}
+#example{padding:10px;background:#eeede4;font-family:serif}
+#relatives h3{font-size:14px;color:#527466}
+#relatives button,#local button,.pairBtn{background:#e4ede7;margin:3px}
+#dock .row{flex-wrap:wrap}#fullWord{background:#29473e;color:white;padding:10px 18px;border-radius:24px}
+#pair{border-block:1px solid #dde1da}
+#pair summary{text-align:center;font-weight:600}
+.scale{text-align:center;margin:16px auto 0;max-width:320px}
+.track{position:relative;margin:24px 10px 18px;height:3px;background:#bbccc4}
+.track:before{position:absolute;content:"";left:50%;top:-14px;height:31px;border-left:2px solid #927147}
+#expense{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%}
+#yen{font:24px Georgia}
+#money{width:100%;height:38px;accent-color:#335b4e}
+#result{font-size:20px}
+@media(min-width:690px){#dock{margin:auto;border-radius:22px}}
+</style>
 <header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 35</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
-<main><nav id=navigation><select aria-label="Concept · カード数" id=concepts></select></nav><div id=lesson>
+<main><nav id=navigation aria-label="Concept navigation">
+<button id=backOne onclick="goBack()"></button>
+<button id=overview onclick="openSky('all')"></button>
+<button id=near onclick="openSky('near')"></button>
+<button id=homeStar onclick="goHome()"></button>
+</nav>
+<dialog id=sky aria-labelledby=skyTitle>
+<div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
+<nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button></nav>
+<svg class="vista" viewBox="0 0 800 210" aria-hidden="true">
+<circle cx="697" cy="94" r="42" fill="#edbf8f"/>
+<ellipse cx="697" cy="94" rx="73" ry="11" fill="none" stroke="#fff8e9" stroke-width="3" transform="rotate(-18 697 94)"/>
+<circle cx="749" cy="32" r="5" fill="#a99e95"/>
+<path fill="#ebd2b6" d="M0 135Q80 92 254 135T586 148Q722 140 800 102V210H0Z"/>
+<path fill="#dab799" d="M0 167Q130 152 248 181Q368 211 568 166T800 151V210H0Z"/>
+<path fill="#bf8e70" opacity=".68" d="M0 177Q101 125 328 191T800 168V210H0Z"/>
+<path fill="#f3dfc5" d="M0 199Q160 182 307 201T656 186L800 168V210H0Z"/>
+</svg><div id=board></div><button id=pin onclick="pin()"></button></dialog>
+<div id=lesson>
 <small id=core></small><h1 id=head></h1>
 <nav id=modes><button onclick="mode(0)">Scene</button><button onclick="mode(1)">Essence</button><button onclick="mode(2)">Transfer</button></nav>
 <div id=places class=row></div>
 <svg id=pic xmlns="http://www.w3.org/2000/svg" tabindex="0" role=img aria-label="Interactive scene. Tap or press space to change it. Use left and right to scrub." viewBox="0 0 720 395"></svg>
-<p id=caption></p><p class=fine id=tip>Tap or drag the picture</p>
+<p id=caption></p>
 <div class=row><button id=play onclick="play()">Replay</button><button class=primary id=reveal onclick="answer()">Reveal Japanese</button><button id=advance onclick="advance()">Next →</button></div>
 <section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><p id=meaning></p><div id=rating class=row><button onclick="rate(0)">Again</button><button onclick="rate(1)">With help</button><button class=primary onclick="rate(2)">Unaided</button></div></section>
-<details id=deck><summary id=count></summary><div id=local></div></details><details id=compare><summary>Explore related meanings</summary><p id=related></p><p>Try the same expression in a different setting. Which part of the meaning stays the same?</p></details></div>
+<button id="practicePair" class="pairBtn" hidden onclick="startPair()">下回る ↔ 上回る</button>
+<dialog id="dock" aria-labelledby="wordTitle">
+ <div class="toolbar">
+  <button id="wordBack" onclick="wordBack()"></button>
+  <button id="wordBase"></button>
+  <button aria-label="Close preview" onclick="document.getElementById('dock').close()">✕</button>
+ </div>
+ 
+ <small id="wordId"></small>
+ <h2 id="wordTitle" lang="ja"></h2>
+ <div id="reading" lang="ja"></div>
+ <p id="gloss"></p><p id="definition" lang="ja"></p><p id="example" lang="ja"></p>
+ <details id="pair" hidden>
+  <summary id="pairLabel"></summary>
+  <div class="scale">
+   <small>予算 · ¥1,000,000</small>
+   <div class="track"><i id="expense"></i></div>
+   <output id="yen" for="money"></output>
+   <div class="row"><button onclick="changeBudget(80)">−20%</button><button onclick="changeBudget(100)">＝</button><button onclick="changeBudget(120)">+20%</button></div>
+   <input type="range" id="money" aria-label="支出（万円）" min="50" max="150" step="1">
+   <p id="result" lang="ja" aria-live="polite"></p><div id="sense"></div>
+  </div>
+ </details>
+ <div id="relatives"></div>
+ <div class="row"><button id="pinWord"></button><button id="jumpWord"></button><a id="fullWord"></a></div>
+</dialog>
+<details id=deck><summary id=count></summary><div id=local></div></details><details id=compare><summary>Explore related meanings</summary><p id=related></p></details></div>
 <section id=finish hidden></section></main>
 <script src="./js/essence.js"></script></html>
