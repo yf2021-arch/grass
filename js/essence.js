@@ -484,7 +484,7 @@ function links(){
  const box=$('local')
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
- $('count').textContent=ja?'関連カード · '+list.length:'My cards · '+list.length
+ $('count').textContent=ja?'関連カード · '+list.length:'Related cards · '+list.length
  if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
  for(const r of list)box.append(cardButton(r))
  $('practicePair').hidden=c!==3||!library.some(isPair)
@@ -533,10 +533,10 @@ function mode(n){
  m=n
  // With three scene choices, give each one a different transfer problem.
  idx=m===2&&c<3&&j%3!==0 ? map.length+c*2+(j%3)-1 : c
- render()
+ render(true)
 }
-function place(n){j=c*3+n;render()}
-function render(){
+function place(n){j=c*3+n;render(true)}
+function render(sameConcept=false){
  voice.stop()
  pauseScene()
  $('lesson').hidden=false
@@ -553,7 +553,8 @@ function render(){
  $('rating').hidden=!mix
  $('advance').hidden=mix
  $('compare').hidden=mix||c>=3
- $('compare').open=$('deck').open=false
+ $('compare').open=false
+ if(!sameConcept)$('deck').open=false
  $('related').textContent=c<3?data[c][6]:''
  $('practicePair').hidden=true
  labels()
