@@ -1,0 +1,96 @@
+// Exercise the real lesson module against simulated DOM, IndexedDB and pack clips.
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+const source = path => readFileSync(new URL(path, import.meta.url), 'utf8')
+const today = source('../js/app.js').split('<main class="home">')[1].split('</main>')[0]
+assert(today.indexOf('概念で覚える') > 0 && today.indexOf('概念で覚える') < today.indexOf('${main}'))
+assert.equal(today.match(/essence\.html#map/g)?.length, 1)
+assert.doesNotMatch(source('../essence.html'), /id=autoSpeak|type=["']?file/)
+const rows = ['下回る','上回る','目安'].map((表現,i) => ({
+  ID:'JP-'+i, 表現, 関連タグ:'概念:境界・基準,家族:基準線', 自分の例文:['予算を下回りました。','予算を上回りました。',''][i]
+}))
+const meta = {cardAudio:{files:{'JP-0:ex':{name:'below'}, 'JP-1:ex':{name:'above'},
+  'ES-atlas:実績が目標を下回りました。':{name:'core'}}}}
+const els={}, events={}, played=[]
+function node(){
+  return {
+    children:[], style:{setProperty(){}}, setAttribute(){}, scrollIntoView(){}, focus(){},
+    getBoundingClientRect(){return {}}, append(...children){this.children.push(...children)},
+    replaceChildren(){this.children=[]}, showModal(){this.open=true},
+    close(){this.open=false; this.onclose?.()}
+  }
+}
+function read(result){
+  const request={result}
+  queueMicrotask(()=>request.onsuccess())
+  return request
+}
+const objectStore = () => ({get:key=>read(meta[key]),getAll:()=>read(rows)})
+const flush = () => new Promise(resolve=>setImmediate(resolve))
+globalThis.window=globalThis
+Object.assign(globalThis, {
+  location:{hash:'#map'},history:{state:null,replaceState(state){this.state=state}},scrollTo(){},cancelAnimationFrame(){},
+  matchMedia:()=>({matches:true}),addEventListener:(key,fn)=>{const prev=events[key];events[key]=e=>{prev?.(e);fn(e)}},
+  document:{addEventListener(){},getElementById:key=>els[key]??=node(),createElement:node},
+  indexedDB:{open:()=>read({transaction:()=>({objectStore})})},
+  caches:{open:async()=>({match:async key=>({blob:async()=>key})})},
+  Audio:class {constructor(url){this.url=url} play(){played.push(this)} pause(){this.paused=true}}
+})
+URL.createObjectURL=value=>value
+URL.revokeObjectURL=()=>{}
+await import('../js/essence.js')
+await flush()
+assert(els.sky.open)
+const star=label=>els.board.children.flatMap(group=>group.children[0].children).find(b=>b.title.includes(label))
+star('下回る').onclick()
+assert(!els.sky.open && els.backOne.disabled)
+assert.equal(els.homeStar.title,'境界・基準')
+openSky('all')
+star('引っかかる').onclick()
+goHome()
+assert.equal(els.local.children.length,3)
+assert.equal(played.length,0)
+answer()
+await flush()
+assert.equal(played[0].url,'local-audio/core')
+els.local.children[0].onclick()
+await flush()
+assert(played[0].paused)
+assert.equal(played[1].url,'local-audio/below')
+els.relatives.children[1].children[0].onclick()
+await flush()
+assert(played[1].paused)
+assert.equal(played[2].url,'local-audio/above')
+wordBack()
+await flush()
+assert(played[2].paused)
+assert.equal(played.length,3)
+assert.equal(els.wordTitle.textContent,'下回る')
+els.dock.close()
+els.local.children[2].onclick()
+assert(els.exampleBlock.hidden)
+els.dock.close()
+meta.walkSettings={card:false,speak:true}
+events.pageshow({persisted:true})
+await flush()
+mode(1)
+answer()
+els.local.children[1].onclick()
+await flush()
+assert.equal(played.length,3)
+els.listenExample.onclick()
+await flush()
+assert.equal(played[3].url,'local-audio/above')
+els.dock.close()
+assert(played[3].paused)
+meta.walkSettings.card=true
+events.pageshow({persisted:true})
+await flush()
+els.local.children[0].onclick()
+els.relatives.children[1].children[0].onclick()
+await flush()
+assert.equal(played.length,5)
+assert.equal(played.at(-1).url,'local-audio/above')
+events.pagehide()
+assert(played.at(-1).paused)
+console.log('Today, map entry, related and family examples, manual mode, rapid switching and cleanup passed')
