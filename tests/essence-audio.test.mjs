@@ -10,7 +10,7 @@ const pack = JSON.parse(execFileSync(process.execPath, [exporter], { input: '[]'
 assert.deepEqual(pack.filter(job => job.id === LESSON_ID), jobs)
 assert(pack.some(job => job.id.startsWith('KT-')))
 const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2])]
-assert.equal(lines.length, 85)
+assert.equal(lines.length, 95)
 assert.equal(jobs.length, new Set(lines.map(plainLine)).size)
 for (const line of lines) {
   assert(jobs.some(job => job.key === plainLine(line) && job.key === job.text && !/[【】]/.test(job.text)))

@@ -100,8 +100,12 @@ body:has(#dock[open]){overflow:hidden}
 #local{padding:0 0 12px;gap:6px}
 #local button{margin:0;overflow-wrap:anywhere;min-height:44px}
 @media(max-width:370px){#related>div{grid-template-columns:minmax(0,1fr);gap:4px}#related button,#related strong{justify-self:start;padding:8px 12px}}
+#route{margin:4px auto;max-width:310px;gap:6px;background:linear-gradient(#cddbd3,#cddbd3) center/80% 1px no-repeat}
+#route button{background:#f8f6ef;border:1px solid #c8d8cd;padding:0;width:44px;height:44px;flex:none;font:600 21px "Yu Kyokasho","Klee One","Yu Mincho",serif;color:#22655d}
+#route button[aria-pressed=true]{background:#22655d;color:#fffdf6}
+@media(max-width:360px){#navigation button{padding:7px 5px}.row{flex-wrap:wrap}}
 </style>
-<header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 35</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
+<header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 40</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
 <main><nav id=navigation aria-label="Concept navigation">
 <button id=backOne onclick="goBack()"></button>
 <button id=overview onclick="openSky('all')"></button>
@@ -123,6 +127,7 @@ body:has(#dock[open]){overflow:hidden}
 <div id=lesson>
 <small id=core></small><h1 id=head></h1>
 <nav id=modes><button onclick="mode(0)">Scene</button><button onclick="mode(1)">Essence</button><button onclick="mode(2)">Transfer</button></nav>
+<nav id=route lang=ja aria-label="道のり" hidden></nav>
 <div id=places class=row></div>
 <svg id=pic xmlns="http://www.w3.org/2000/svg" tabindex="0" role=img aria-label="Interactive scene. Tap or press space to change it. Use left and right to scrub." viewBox="0 0 720 395"></svg>
 <p id=caption></p>

@@ -263,7 +263,12 @@ const map=[
   "Follow a request through a checkpoint.",
   "The request passed review.",
   "申請が【通りました】。"
- ]
+ ],
+ ["経過", "Elapsed time", "Three years of sunlight pass over the same station.", "Three years have passed since our last dinner together.", "前にみんなで食事をしてから、三年が【経ちました】。"],
+ ["通り道", "Passage along a route", "Watch the train enter the tunnel and emerge on the other side.", "Our train went through a tunnel on the way to dinner.", "店に向かう途中、電車がトンネルを【通りました】。"],
+ ["途中の段階", "Intermediate stages", "Follow the stops in order. Each is a step on the way.", "We finally held the year-end party after several rounds of scheduling.", "何度かの日程調整を【経て】、ようやく忘年会が開かれました。"],
+ ["到達点", "Endpoint", "Follow the route to the last station. Its windows light up.", "After talking it over, we came to the conclusion that we should book this restaurant.", "話し合いの結果、この店を予約するという結論に【至りました】。"],
+ ["間を置いて再び", "Again after a gap", "The same lantern glows twice, three years apart.", "I had Peking duck for the first time in three years.", "三年【ぶりに】北京ダックを食べました。"]
 ]
 
 
@@ -304,7 +309,12 @@ const study=[
  ["点（てん）と件（けん）", "What kind of thing are you counting?", "Use 点 for individual points and 件 for separate cases or requests. The same email can count as one inquiry and contain several points.", "One inquiry contains three points to confirm. Report both counts.", "一【件】の問い合わせに、確認事項が三【点】あります。", "Count the incoming message once with 件. Count the separate items inside it with 点."],
  ["出る（でる）", "A result becomes visible.", "結果が出る describes a result appearing. 結果を出す emphasizes achieving a result.", "Tell a coworker that an error appears only on the second attempt.", "二回目だけエラーが【出ます】。", "エラー is what appears, so it takes が. だけ restricts the symptom to the second attempt."],
  ["その都度（そのつど）", "A fresh response each time the event occurs.", "毎回 counts repeated occasions. その都度 connects an action to each occurrence as it arises.", "Say that the team updates the document whenever the specification changes.", "仕様が変わったら、【その都度】資料を更新します。", "The change is the trigger. その都度 asks for a separate update whenever it happens."],
- ["通る（とおる）", "Pass through a gate or satisfy a check.", "申請が通る describes successful approval. 申請する only tells us it was submitted. テストが通る works similarly.", "Tell your lead that all the tests finally passed.", "ようやくすべてのテストが【通りました】。", "すべてのテストが names what passed. ようやく conveys the effort or wait before success."]
+ ["通る（とおる）", "Pass through a gate or satisfy a check.", "申請が通る describes successful approval. 申請する only tells us it was submitted. テストが通る works similarly.", "Tell your lead that all the tests finally passed.", "ようやくすべてのテストが【通りました】。", "すべてのテストが names what passed. ようやく conveys the effort or wait before success."],
+ ["経つ（たつ）", "How long has it been?", "Time itself takes が. You can say 三年が経った even if you never meet again.", "Tell a colleague that six months have passed since the release.", "リリースから半年が【経ちました】。", "から sets the starting point. 半年 is the time that has passed."],
+ ["通る（とおる）", "Which way did we go?", "トンネルを names the space crossed. With 申請が通る, the checkpoint is a review.", "Explain that the program skips this branch when the field is empty.", "空欄の場合は、この分岐を【通りません】。", "The branch is a point on the execution path. を marks the route."],
+ ["経る（へる）", "What did it take to get here?", "を経て looks back at stages already completed. It also works for a stopover or a period of time.", "Explain that a change went live after review and testing.", "レビューとテストを【経て】、変更を本番に反映しました。", "The review and tests are steps leading to release. を経て fits a formal update."],
+ ["至る（いたる）", "Where did it all lead?", "に marks the endpoint. 結論に至る emphasizes the conclusion reached after some thought.", "Report that despite the investigation, you still could not identify the cause.", "調査しましたが、原因の特定には【至りませんでした】。", "には marks the goal that remained out of reach. This wording suits a written report."],
+ ["〜ぶり", "When was the last time?", "三年ぶりに means this happened before, then again after a three-year gap. Compare 三年後に, which only places an event three years later. 仕事ぶり describes how someone works.", "Say that you saw a colleague again after six months.", "半年【ぶりに】同僚に会いました。", "半年ぶりに会う means you met again. 半年ぶりの再会 puts the same interval before a noun."]
 ]
 const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i)=>[Math.floor(i/2),q,a,why]))
 
@@ -459,7 +469,12 @@ const comparisons = [
  [
   ['申請する', 'Submit the request. A decision may still be pending.', null, ['申請']],
   ['申請が通る', 'The request has been approved.', null, ['通る']]
- ]
+ ],
+ [["経る", "三年を経て looks back over the interval on the way to a result.", "JP-0291"], ["〜ぶり", "三年ぶりに brings an earlier event back into view.", "JP-0293"]],
+ [["経る", "京都を経て大阪へ gives Kyoto as a stop on a longer itinerary.", "JP-0291"], ["至る", "目的地に至る puts the destination in focus.", "JP-0292"]],
+ [["経つ", "三年が経つ measures the passage of time.", "JP-0289"], ["通る", "橋を通る names the path across the bridge.", "JP-0290"], ["至る", "結論に至る gives the outcome of the process.", "JP-0292"]],
+ [["経る", "協議を経て names the discussions along the way.", "JP-0291"], ["通る", "駅前を通る describes passing a point on the route.", "JP-0290"]],
+ [["経つ", "三年が経った tells you how much time passed. Will it happen again?", "JP-0289"], ["経る", "三年を経て leads into an outcome. It can be a first occurrence.", "JP-0291"]]
 ]
 
 export { cards, map, study, prompts, comparisons, LESSON_ID, plainLine, lessonJobs }
