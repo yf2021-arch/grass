@@ -1,5 +1,6 @@
+import { starArt } from './essence-stars.js'
 import { journeyArt } from './essence-journey.js'
-import { cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js'
+import { additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -137,6 +138,14 @@ function diagram(key,u){
 // Journey views reuse the original cards without replacing their concept tags.
 const journeyTerms = ['経つ','通る','経る','至る','〜ぶり']
 const journeyIds = journeyTerms.map((_, i) => 35 + i)
+// Keep the prior indices stable for saved flights. Each group also has a direct URL.
+const groups = [
+ ['視点を切り替える','Shift perspective','取掛出付通','perspective','#266259','1,3 2,1 3,3 4,1 5,3'],
+ ['要点をつかむ','Hear the main point','要指最肝押','focus','#8b482b','1,1 3,1 5,1 4,3 2,3'],
+ ['判断を伝える','Explain a decision','唯応可足案','decision','#52598c','1,1 1,3 3,1 5,3 5,1'],
+ ['「通」をたどる','Follow a path','目話介理筋','through','#6d5731','1,3 3,3 2,1 4,1 5,3'],
+ ['内と外','Inside and outside','囲覆包巻挟','inside','#945324','1,1 1,3 3,1 5,1 5,3']
+]
 const sectors=[
  ['話の要点を伝える','Frame a point',[0,5,13,6,26]],
  ['条件を説明する','Explain conditions',[1,23,2,4,3]],
@@ -145,9 +154,10 @@ const sectors=[
  ['変化を描く','Describe change',[11,19,20,21,30]],
  ['仕事を進める','Coordinate work',[16,33,27,7,34]],
  ['考えや感覚を表す','Express a judgment',[24,28,14,15,31]],
- ['道のり','The journey',journeyIds]
+ ['道のり','The journey',journeyIds,'journey'],
+ ...groups.map(([jp,en,glyphs,slug],k)=>[jp,en,Array.from(glyphs,(_,i)=>firstAddition+k*5+i),slug])
 ]
-const phrases=['あくまで','〜うちは','〜に応じて','下回る','あり得る','自体','ありつつ','引き継ぐ','束ねる','切り分ける','絞り込み','ずらす','実害','っていうか','味わい','軽微','前倒し','因果関係','照合する','遡る','引っかかる','切り替わる','〜からなる','〜を前提に','狙い','手がかり','その旨','バッチを走らせる','こだわり','防ぐ','見失う','点・件','結果が出る','その都度','申請が通る',...journeyTerms]
+const phrases=['あくまで','〜うちは','〜に応じて','下回る','あり得る','自体','ありつつ','引き継ぐ','束ねる','切り分ける','絞り込み','ずらす','実害','っていうか','味わい','軽微','前倒し','因果関係','照合する','遡る','引っかかる','切り替わる','〜からなる','〜を前提に','狙い','手がかり','その旨','バッチを走らせる','こだわり','防ぐ','見失う','点・件','結果が出る','その都度','申請が通る',...journeyTerms,...additions.map(s=>s.phrase)]
 const neighbors=[
  [5,13,3],[23,2,16],[1,23,15],[0,15,18],[23,25,12],
  [0,13,6],[5,1,13],[26,1,30],[9,22,10],[8,10,25],
@@ -156,7 +166,12 @@ const neighbors=[
  [19,29,21],[11,30,2],[8,9,17],[1,2,4],[28,27,12],
  [17,18,9],[13,7,5],[16,32,34],[24,14,15],[12,23,27],
  [7,21,25],[13,15,18],[10,27,12],[16,1,27],[27,36,23],
- [39,37,16],[37,38,34],[35,36,38],[37,36,19],[35,37,33]
+ [39,37,16],[37,38,34],[35,36,38],[37,36,19],[35,37,33],
+ [41,42,30],[43,40,20],[43,44,32],[41,42,21],[34,58,59],
+ [46,47,5],[45,49,48],[48,49,45],[47,46,49],[46,45,47],
+ [51,53,52],[50,52,2],[53,54,50],[52,54,50],[53,50,13],
+ [56,57,26],[57,59,55],[56,55,7],[59,44,17],[58,56,44],
+ [61,62,3],[60,62,64],[61,63,64],[62,64,60],[62,60,61]
 ]
 const sky=$('sky')
 let trail=[],home=null,quizStart=null,view='near'
@@ -166,9 +181,12 @@ const copy=(jp,en)=>ja?jp:en
 // carry the answer into the next recall prompt.
 let autoDeck=false
 $('deck').ontoggle=()=>{if(!$('deck').open)autoDeck=false}
-const state=()=>({c,j,m,u,idx,autoDeck,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
+let otherView=false
+const extra=()=>additions[c-firstAddition]
+const alternate=()=>m===1&&otherView?extra()?.other:null
+const state=()=>({c,j,m,u,idx,otherView,autoDeck,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
 function restore(s){
- c=s.c;j=s.j;m=s.m;mix=false
+ c=s.c;j=s.j;m=s.m;mix=false;otherView=!!s.otherView
  // Extra transfer prompts follow the map and can shift when new stars are added.
  idx=m===2?transferIndex():c
  render();pauseScene()
@@ -260,7 +278,7 @@ function star(n,detail=false){
 }
 // Five points per group. The same positions identify each concept in both views.
 // One stable Japanese mnemonic per concept, including when the UI is English.
-const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通時通経至再')
+const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通時通経至再'+groups.map(g=>g[2]).join(''))
 const figures=[
  ['#984326','1,3 1.5,1 4.5,1 5,3 3,3'],
  ['#27616c','1,3 2,1 3,3 4,1 5,3'],
@@ -269,7 +287,8 @@ const figures=[
  ['#8a5314','1,3 3,3 2,1 4.5,1 5,3'],
  ['#35578b','1,1 3,1 3,3 5,3 5,1'],
  ['#873d59','1,3 1,1 5,1 5,3 3,3'],
- ['#22655d','1,1 1,3 3,3 3,1 5,1']
+ ['#22655d','1,1 1,3 3,3 3,1 5,1'],
+ ...groups.map(g=>g.slice(4))
 ]
 function flyTo(id,button){
  const origin=button.getBoundingClientRect()
@@ -354,7 +373,11 @@ function paintSky(){
  $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set as base')
  $('pin').disabled=c===home.c
  if(all){
-  sectors.forEach((_,k)=>board.append(cluster(k)))
+  // Show the new modules together, then 道のり and the original atlas.
+  const first=sectors.length-groups.length
+  for(let k=first;k<sectors.length;k++)board.append(cluster(k))
+  board.append(cluster(first-1))
+  for(let k=0;k<first-1;k++)board.append(cluster(k))
   return
  }
  if(nearby){
@@ -379,9 +402,12 @@ function paintSky(){
 let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
 const termKey=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').replace(/^[〜~]+/,'')
-const journeyByTerm=new Map(journeyIds.map(n=>[termKey(phrases[n]),n]))
-const journeyFor=card=>journeyByTerm.get(termKey(card['表現']))
-const tagged=(r,k)=>journeyIds.includes(k) ? journeyFor(r)===k : String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
+const studyByTerm=new Map(journeyIds.map(n=>[termKey(phrases[n]),n]))
+additions.forEach((star,i)=>{
+ for(const term of star.terms)studyByTerm.set(termKey(term),firstAddition+i)
+})
+const specificStar=card=>studyByTerm.get(termKey(card['表現']))
+const tagged=(r,k)=>(k>=firstAddition||journeyIds.includes(k)) ? specificStar(r)===k : String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
 // Family exploration is read-only. Keep only card IDs and UI state in browser history.
 const dock=$('dock')
 let positions=[], stops=[], budget=80, wordHome=null
@@ -479,8 +505,8 @@ function paintWord(){
  $('pair').hidden=!isPair(card)
  $('pair').open=false
  $('pairLabel').textContent=copy('比較する','Compare')+' · 下回る / 上回る'
- const journey=journeyFor(card)
- const dest=journey!=null && journey!==c ? journey : map.findIndex((_,i)=>tagged(card,i))
+ const specific=specificStar(card)
+ const dest=specific!=null && specific!==c ? specific : map.findIndex((_,i)=>tagged(card,i))
  $('jumpWord').hidden=dest<0||dest===c
  if(dest>=0){
   $('jumpWord').textContent=nameOf(dest)+' →'
@@ -571,7 +597,8 @@ function links(){
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
  $('count').textContent=ja?'関連カード · '+list.length:'Related cards · '+list.length
- if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
+ if(!list.length && extra())box.textContent=copy('同期したカードにこの表現があれば、ここに表示されます。','When you sync a matching card it will appear here.')
+ else if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
  for(const r of list)box.append(cardButton(r))
  $('practicePair').hidden=c!==3||!library.some(isPair)
 }
@@ -595,14 +622,20 @@ function labels(){
  if(mix)return
  const names=ja?['場面','核となる意味','応用']:['Scene','Essence','Transfer']
  buttons('modes',c<3?names:names.slice(1),c<3?m:m-1,i=>mode(i+(c<3?0:1)))
- const journey=journeyIds.includes(c)
- $('route').hidden=!journey
- if(journey){
-  buttons('route',journeyIds.map(n=>cues[n]),journeyIds.indexOf(c),i=>visit(journeyIds[i]))
+ const group=sectors.find(row=>row[3]&&row[2].includes(c))
+ $('route').hidden=!group
+ if(group){
+  const ids=group[2]
+  $('route').setAttribute('aria-label',group[0])
+  $('route').style.setProperty('--group',figures[sectors.indexOf(group)][0])
+  buttons('route',ids.map(n=>cues[n]),ids.indexOf(c),i=>visit(ids[i]))
   Array.from($('route').children).forEach((b,i)=>{
-   b.setAttribute('aria-label',cues[journeyIds[i]]+' · '+nameOf(journeyIds[i]))
+   b.setAttribute('aria-label',cues[ids[i]]+' · '+nameOf(ids[i]))
   })
  }
+ $('switchView').hidden=m!==1||!extra()?.other
+ $('switchView').textContent=otherView ? copy('動作を見る','View action') :
+  c===firstAddition ? copy('可能性を見る','View possibility') : copy('結果を見る','View result')
  if(c<3)buttons('places',ja?[['日程','意見','費用'],['灯り','お茶','入館証'],['雨','会場','処理']][c]:cards.slice(c*3,c*3+3).map(x=>x[0]),j%3,place)
  $('advance').textContent=(ja?['次の場面 →','応用へ →','近くへ →']:['Next scene →','Transfer →','Nearby →'])[m]
  links()
@@ -610,9 +643,20 @@ function labels(){
 function draw(x){
  u=Math.max(0,Math.min(1,x))
  const point=journeyIds.indexOf(c)
+ if(extra()){
+  const i=c-firstAddition
+  $('pic').innerHTML=starArt(i,u,otherView,groups[Math.floor(i/5)][4])
+  return
+ }
  $('pic').innerHTML=point>=0?journeyArt(point,u):c<3?art(j,m===1,u):diagram(map[c][0],u)
 }
 function pauseScene(){cancelAnimationFrame(frame);frame=0;$('play').textContent='↻ Replay'}
+$('switchView').onclick=()=>{
+ const open=!$('answer').hidden
+ otherView=!otherView
+ render(true)
+ if(open)answer()
+}
 function play(){
  if(frame){pauseScene();voice.stop();return}
  if(!$('answer').hidden && autoSpeak)listen()
@@ -626,7 +670,7 @@ function play(){
  }
  frame=requestAnimationFrame(tick)
 }
-function concept(n){c=n;j=n*3;m=c<3?0:1;idx=c;mix=false;render()}
+function concept(n){otherView=false;c=n;j=n*3;m=c<3?0:1;idx=c;mix=false;render()}
 function transferIndex(){return c<3&&j%3!==0 ? map.length+c*2+(j%3)-1 : c}
 function mode(n){
  m=n
@@ -640,14 +684,14 @@ function render(sameConcept=false){
  pauseScene()
  $('lesson').hidden=false
  $('finish').hidden=true
- $('route').hidden=true
+ $('switchView').hidden=$('route').hidden=true
  $('navigation').hidden=$('modes').hidden=$('compare').hidden=$('deck').hidden=mix
  $('head').textContent=m===2?'Say it in Japanese.':m===0?sceneCues[c].head:study[c][1]
  $('places').hidden=m!==0
  $('answer').hidden=true
  $('reveal').textContent='Reveal Japanese'
  $('play').hidden=$('pic').hidden=m===2
- $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?sceneCues[c].caption:map[c][2]
+ $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?sceneCues[c].caption:alternate()?.[0]??map[c][2]
  $('caption').hidden=!$('caption').textContent
 
  $('rating').hidden=!mix
@@ -665,7 +709,7 @@ function render(sameConcept=false){
  }
 }
 function currentLine(){
- return m===0?cards[j][2]:m===1?map[c][4]:prompts[idx][2]
+ return m===0?cards[j][2]:m===1?alternate()?.[2]??map[c][4]:prompts[idx][2]
 }
 function listen(){
  voice.speak(plainLine(currentLine()))
@@ -678,7 +722,7 @@ function answer(userAction=true){
  $('ref').textContent=map[c][0]+' · '+map[c][1]
  $('word').textContent=study[c][0]
  $('sentence').innerHTML=line.replaceAll('【','<mark>').replaceAll('】','</mark>')
- $('meaning').textContent=m===0?cards[j][3]:m===1?map[c][3]:prompts[idx][3]
+ $('meaning').textContent=m===0?cards[j][3]:m===1?alternate()?.[1]??map[c][3]:prompts[idx][3]
  $('nuance').hidden=m!==1
  $('nuance').textContent=m===1?study[c][2]:''
  if(box.hidden){
@@ -759,7 +803,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()
 // Existing inline controls use these entry points.
 Object.assign(window,{toggleLang,quiz,goBack,openSky,goHome,skyMode,pin,mode,play,answer,advance,rate,startPair,wordBack,changeBudget})
 
-const initial=map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
+const groupLink=sectors.findIndex(group=>group[3]&&location.hash==='#'+group[3])
+const initial=location.hash==='#wrap'?firstAddition+22:map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
 concept(initial<0?1:initial)
 home=state()
 navLabels()
@@ -771,14 +816,14 @@ if([1,2].includes(history.state?.atlas)){
  home=history.state.home
  trail=history.state.trail
  restore(history.state.current)
-}else if(location.hash==='#map'||location.hash==='#journey'){
+}else if(location.hash==='#map'||groupLink>=0){
  choosingBase=true
  sky.onclose=()=>{
   if(!choosingBase)return
   choosingBase=false
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
  }
- openSky(location.hash==='#journey'?sectors.findIndex(row=>row[2]===journeyIds):'all')
+ openSky(groupLink>=0?groupLink:'all')
 }
 // No card content leaves the device. The built-in exercises work without a sync.
 store.getAll('cards').then(rows=>{

@@ -316,13 +316,202 @@ const study=[
  ["至る（いたる）", "Where did it all lead?", "に marks the endpoint. 結論に至る emphasizes the conclusion reached after some thought.", "Report that despite the investigation, you still could not identify the cause.", "調査しましたが、原因の特定には【至りませんでした】。", "には marks the goal that remained out of reach. This wording suits a written report."],
  ["〜ぶり", "When was the last time?", "三年ぶりに means this happened before, then again after a three-year gap. Compare 三年後に, which only places an event three years later. 仕事ぶり describes how someone works.", "Say that you saw a colleague again after six months.", "半年【ぶりに】同僚に会いました。", "半年ぶりに会う means you met again. 半年ぶりの再会 puts the same interval before a noun."]
 ]
+// Each additional star owns its local-card spellings, two exercises and contrasts.
+// A second point of view has its own English cue, meaning and spoken line.
+const additions = [
+ {
+  phrase: "取る・取れる",
+  terms: ["取ってくる", "値が取れる", "取る・取れるの使い分け", "バックアップを取る", "連絡が取れる", "ボタンが取れる", "疲れが取れる"],
+  core: ["値の取得", "Retrieve a value", "Use the key to fetch a value from the database.", "I retrieve the value using this key.", "このキーで設定値【を取ります】。"],
+  study: ["取る・取れる（とる・とれる）", "Can you get the value?", "Here 取れる expresses possibility. ボタンが取れる is different. A button comes off.", "Say that you finally managed to contact the person in charge.", "ようやく担当者と連絡が【取れました】。", "連絡が取れる means you can reach someone. ボタンが取れる means a button comes off."],
+  compare: [["かける・かかる", "Apply a lock or describe the lock you find.", null, ["かける・かかるの使い分け"]], ["出す・出る", "Cause an output or notice that it appears.", null, ["出す・出るの使い分け"]]],
+  other: ["The value is available with this key.", "I can retrieve the value using this key.", "このキーで設定値【が取れます】。"]
+ },
+ {
+  phrase: "かける・かかる",
+  terms: ["かける・かかるの使い分け", "ロックをかける・ロックがかかる", "時間をかける・時間がかかる", "負荷をかける・負荷がかかる", "電話をかける・電話がかかってくる"],
+  core: ["ロックの状態", "Lock a record", "Apply a lock to the highlighted row.", "We lock this row before updating it.", "更新前にこの行にロック【をかけます】。"],
+  study: ["かける・かかる", "Who put the lock there?", "をかける describes applying the lock. がかかっている describes the state you find.", "Say that the query puts a heavy load on the database.", "このクエリを実行すると、データベースに大きな負荷が【かかります】。", "The load falls on the database. 負荷をかける would put the action in focus."],
+  compare: [["付ける・付く", "A mark can remain after the action ends.", null, ["つける・つくの使い分け"]], ["取る・取れる", "取れる can express possibility as well as a change of state.", null, ["取ってくる"]]],
+  other: ["The row is already locked.", "The row is already locked.", "この行にはすでにロック【がかかっています】。"]
+ },
+ {
+  phrase: "出す・出る",
+  terms: ["出す・出るの使い分け", "エラーを出す・エラーが出る", "ログを出す・ログが出る", "検索結果を出す・検索結果が出る", "結論を出す・結論が出る"],
+  core: ["エラーの表示", "Display an error", "The system flags an empty field.", "The system displays an error here.", "ここでシステムがエラー【を出します】。"],
+  study: ["出す・出る（だす・でる）", "What appeared on screen?", "出す puts the system in charge of the output. 出る tells the user what appears.", "Tell the team that only the first log entry appears.", "最初のログしか【出ていません】。", "しか takes a negative form. The visible output is what matters."],
+  compare: [["付ける・付く", "Check whether the effect of an earlier action persists.", null, ["つける・つくの使い分け"]], ["通す・通る", "Describe whether a check succeeded.", null, ["通す・通るの使い分け"]]],
+  other: ["An error appears here.", "An error appears here.", "ここでエラー【が出ます】。"]
+ },
+ {
+  phrase: "付ける・付く",
+  terms: ["つける・つくの使い分け", "チェックを付ける・チェックが付く", "印を付ける・印が付く", "区別をつける・区別がつく", "身につける・身につく"],
+  core: ["印の有無", "Mark a checkbox", "Tick the box before leaving the screen.", "I ticked the box on the previous screen.", "前の画面でチェック【を付けました】。"],
+  study: ["付ける・付く（つける・つく）", "Did the check mark stay?", "The action happened, but the result did not persist. If the check was still there, you could say 戻ってもチェックが付いています。", "Say that you are gradually acquiring the habit of checking.", "確認する習慣が少しずつ【身についてきました】。", "身につける describes deliberate practice. 身につく describes the skill or habit becoming yours."],
+  compare: [["かける・かかる", "A lock, like a check mark, can stay in place.", null, ["かける・かかるの使い分け"]], ["出す・出る", "Distinguish the action from its visible output.", null, ["出す・出るの使い分け"]]],
+  other: ["After returning, the check mark is gone.", "When I return, the check mark is gone.", "戻ってみると、チェック【が付いていません】。"]
+ },
+ {
+  phrase: "通す・通る",
+  terms: ["通す・通るの使い分け", "入力チェックを通す・入力チェックを通る", "テストを通す・テストが通る", "処理を通す・処理が通る", "申請を通す・申請が通る"],
+  core: ["テストの成否", "Pass a test", "Get the test through the gate.", "I fixed the code to get the test to pass.", "テスト【を通す】ためにコードを修正しました。"],
+  study: ["通す・通る（とおす・とおる）", "Did it pass?", "通す focuses on getting something through a check. 通る reports the outcome.", "Tell a colleague that the application was approved yesterday.", "昨日、申請が【通りました】。", "The request made it through review. 申請を通す describes getting it approved."],
+  compare: [["筋が通る", "A line of reasoning can also hold together.", null, ["筋が通る"]], ["筋を通す", "Choose to follow proper procedure.", null, ["筋を通す"]]],
+  other: ["The test finally passes.", "The test finally passed.", "ようやくテスト【が通りました】。"]
+ },
+ {
+  phrase: "要は",
+  terms: ["要は、～"],
+  core: ["要約", "Sum it up", "Many details converge on a single conclusion.", "Sum up why the check disappears.", "【要は】、チェックの状態が保存されていないんです。"],
+  study: ["要は", "What does it all come down to?", "Gather several details into a single conclusion. After 要は, listen for the condensed point.", "Sum up the issue as a difference in processing order.", "【要は】、処理の順番が違うということです。", "A long explanation becomes one short diagnosis."],
+  compare: [["ここがポイントです", "Point to a specific detail.", null, ["ここがポイントです"]], ["一番大事なのは", "Rank one concern above the others.", null, ["一番大事なのは、～"]]]
+ },
+ {
+  phrase: "ここがポイントです",
+  terms: ["ここがポイントです"],
+  core: ["指し示す", "Point back", "Look back at the highlighted line.", "Tell the team that saving before leaving the screen is the key.", "画面を移動する前に状態を保存すること、【ここがポイントです】。"],
+  study: ["ここがポイントです", "Which detail was the point?", "ここ can point back to what was just said. Hold that phrase in memory.", "Point out that the check must happen before saving.", "保存する前に確認する。【ここがポイントです】。", "ここ points back to the timing you just mentioned."],
+  compare: [["要は", "Condense several details into one conclusion.", null, ["要は、～"]], ["ここで押さえておきたいのは", "Tell listeners what to retain next.", null, ["ここで押さえておきたいのは、～"]]]
+ },
+ {
+  phrase: "一番大事なのは",
+  terms: ["一番大事なのは、～"],
+  core: ["最優先", "Rank priorities", "One priority stands above the others.", "Say that keeping the user’s input is the top priority.", "【一番大事なのは】、入力内容を失わないことです。"],
+  study: ["一番大事なのは", "What matters most?", "The speaker ranks concerns. Listen for what comes after は.", "Tell the team that keeping existing features working matters most.", "【一番大事なのは】、既存の機能に影響を与えないことです。", "The phrase after は carries the highest priority."],
+  compare: [["〜が肝になります", "Identify what the outcome depends on.", null, ["～が肝になります"]], ["ここで押さえておきたいのは", "Select a point to remember.", null, ["ここで押さえておきたいのは、～"]]]
+ },
+ {
+  phrase: "〜が肝になります",
+  terms: ["～が肝になります"],
+  core: ["決め手", "Find the key", "One stone holds the arch together.", "Explain what makes the fix work. Focus on when to restore the state.", "チェックの状態を復元するタイミング【が肝になります】。"],
+  study: ["〜が肝になります", "What holds everything together?", "The noun phrase before が is the crucial part. Imagine the piece holding an arch together.", "Say that keeping the data consistent is critical to this migration.", "今回の移行では、データの整合性を保つこと【が肝になります】。", "The phrase before が names the critical condition for success."],
+  compare: [["一番大事なのは", "State the highest priority.", null, ["一番大事なのは、～"]], ["ここがポイントです", "Direct attention to the point you just made.", null, ["ここがポイントです"]]]
+ },
+ {
+  phrase: "ここで押さえておきたいのは",
+  terms: ["ここで押さえておきたいのは、～"],
+  core: ["押さえる点", "Keep in mind", "Mark the line you want to remember.", "Tell the team to remember what happens when the user returns.", "【ここで押さえておきたいのは】、元の画面に戻ったときの動きです。"],
+  study: ["ここで押さえておきたいのは", "What should we remember?", "The speaker is selecting something to retain. Wait for the specific point after は.", "Ask the team to remember what happens if the input is blank.", "【ここで押さえておきたいのは】、入力が空欄の場合の動きです。", "The phrase flags a point to retain during the next part of the discussion."],
+  compare: [["ここがポイントです", "Point back to something already said.", null, ["ここがポイントです"]], ["要は", "Restate the gist of the discussion.", null, ["要は、～"]]]
+ },
+ {
+  phrase: "一意に決まる",
+  terms: ["～で一意に決まる"],
+  core: ["一意性", "Unique result", "Two inputs lead to exactly one result.", "Explain that company code and fiscal year uniquely determine the rate.", "会社コードと年度で、適用する料率が【一意に決まります】。"],
+  study: ["一意に決まる", "Could there be a second answer?", "The inputs leave exactly one result. 決まる puts the result in focus.", "Explain that the combination uniquely determines the processing type.", "この組み合わせで、処理区分が【一意に決まります】。", "Exactly one result follows from the combination."],
+  compare: [["〜に応じて決める", "Select an option based on a condition.", null, ["～に応じて決める"]], ["〜だけで判定できる", "Check whether the evidence is sufficient.", null, ["～だけで判定できる"]]]
+ },
+ {
+  phrase: "〜に応じて決める",
+  terms: ["～に応じて決める"],
+  core: ["条件別の選択", "Choose by condition", "The selected input determines which path to take.", "Choose a rate based on the contract type.", "契約の種類【に応じて】、適用する料率を【決めます】。"],
+  study: ["〜に応じて決める", "What changes the choice?", "The selected input guides the choice. 決める puts the decision maker in focus.", "Choose a venue according to the number of people attending.", "参加人数【に応じて】会場を【決めます】。", "A different number of people can lead to a different choice."],
+  compare: [["一意に決まる", "Only one outcome fits the inputs.", null, ["～で一意に決まる"]], ["〜があれば決められる", "Check whether a decision is possible.", null, ["～があれば～を決められる"]]]
+ },
+ {
+  phrase: "〜があれば決められる",
+  terms: ["～があれば～を決められる"],
+  core: ["判断の可否", "Can we decide?", "Do the available inputs let us decide?", "Ask whether company code and fiscal year would let you determine the rate.", "会社コードと年度【があれば】、料率を【決められますか】。"],
+  study: ["〜があれば決められる", "Can we make a decision?", "Ask whether we can decide given these inputs. It leaves open how we decide.", "Ask whether a screenshot would let us decide on a fix.", "スクリーンショット【があれば】、修正方針を【決められますか】。", "The question asks whether a decision becomes possible with this evidence."],
+  compare: [["〜だけで判定できる", "Add だけ to rule out extra inputs.", null, ["～だけで判定できる"]], ["〜できるんじゃないですか", "Suggest that a decision is already possible.", null, ["～できるんじゃないですか"]]]
+ },
+ {
+  phrase: "〜だけで判定できる",
+  terms: ["～だけで判定できる"],
+  core: ["情報の十分さ", "Is it enough?", "Remove the third field. Are the first two enough?", "Ask whether those two fields alone are enough to identify the applicable rate.", "会社コードと年度【だけで】、どの料率を適用するか【判定できますか】。"],
+  study: ["〜だけで判定できる", "Do we need a third field?", "だけで isolates the available information. Would you need a third field?", "Ask whether the log alone tells us if processing succeeded.", "このログ【だけで】処理が成功したかどうか【判定できますか】。", "だけで excludes other evidence from the decision."],
+  compare: [["〜があれば決められる", "Ask what becomes possible with the inputs.", null, ["～があれば～を決められる"]], ["〜できるんじゃないですか", "Offer a tentative conclusion.", null, ["～できるんじゃないですか"]]]
+ },
+ {
+  phrase: "〜できるんじゃないですか",
+  terms: ["～できるんじゃないですか"],
+  core: ["控えめな提案", "Suggest a solution", "You think two fields will do. Invite a response.", "Suggest that the two fields alone might be enough to identify the rate.", "会社コードと年度だけで、どの料率を適用するか【判定できるんじゃないですか】。"],
+  study: ["〜できるんじゃないですか", "How would you float an idea?", "You are leaning toward yes. Depending on your tone, this can sound like a challenge.", "Suggest that changing the setting alone might solve the problem.", "設定を変えるだけで解決【できるんじゃないですか】。", "You are offering a possible solution. A gentle tone helps invite disagreement."],
+  compare: [["〜だけで判定できる", "Ask neutrally whether the fields suffice.", null, ["～だけで判定できる"]], ["一意に決まる", "State that there is exactly one result.", null, ["～で一意に決まる"]]]
+ },
+ {
+  phrase: "目を通す",
+  terms: ["～に目を通す"],
+  core: ["ひととおり読む", "Read through", "Let your eyes travel over the document.", "Ask someone to skim the test results before the review.", "レビューの前に、テスト結果に【目を通して】おいてもらえますか。"],
+  study: ["目を通す", "How closely should I read?", "Imagine your eyes travelling over the document. The expression suggests a read-through.", "Ask a colleague to look over the changes before the meeting.", "会議の前に、変更箇所に【目を通して】おいていただけますか。", "A quick read-through is enough unless a more detailed review is requested."],
+  compare: [["話を通す", "Get someone on board ahead of time.", null, ["～に話を通す"]], ["〜を通して伝える", "Send a message via an intermediary.", null, ["～を通して伝える"]]]
+ },
+ {
+  phrase: "話を通す",
+  terms: ["～に話を通す"],
+  core: ["事前の相談", "Consult first", "Get the lead on board before making a change.", "Tell your colleague you’ll consult the lead before changing the deadline.", "期限を変更する前に、リーダーに【話を通して】おきます。"],
+  study: ["話を通す", "Who needs to know first?", "Make sure the right person knows about the plan or is on board before proceeding.", "Tell your colleague you will consult the manager before changing the plan.", "計画を変更する前に、部長に【話を通して】おきます。", "The manager should hear about the plan before it goes ahead."],
+  compare: [["〜を通して伝える", "The person passes the message along.", null, ["～を通して伝える"]], ["筋を通す", "Respect the proper order of consultation.", null, ["筋を通す"]]]
+ },
+ {
+  phrase: "〜を通して伝える",
+  terms: ["～を通して伝える"],
+  core: ["仲介", "Go through someone", "A message reaches the client through the lead.", "Say that you sent the test results to the client through your lead.", "テスト結果は、【リーダーを通して】お客様に伝えました。"],
+  study: ["〜を通して伝える", "Who carries the message?", "Here the team lead is the route the message takes.", "Ask someone to send feedback through the contact person.", "担当者【を通して】ご意見をお伝えください。", "The contact person carries the message onward."],
+  compare: [["話を通す", "Consult someone in advance.", null, ["～に話を通す"]], ["目を通す", "Let your eyes pass over a document.", null, ["～に目を通す"]]]
+ },
+ {
+  phrase: "筋が通る",
+  terms: ["筋が通る"],
+  core: ["論理の一貫性", "Logical consistency", "Trace an unbroken line from cause to result.", "Say that the missing check makes sense if the screen is reset.", "画面が初期化されるのなら、チェックが消えるのも【筋が通ります】ね。"],
+  study: ["筋が通る", "Does the explanation hold together?", "The reasoning forms a continuous path from cause to result.", "Say that the new explanation makes sense.", "今の説明なら【筋が通ります】。", "The explanation is coherent from beginning to end."],
+  compare: [["筋を通す", "A person acts on a principle.", null, ["筋を通す"]], ["通す・通る", "A test or request passes a checkpoint.", null, ["通す・通るの使い分け"]]]
+ },
+ {
+  phrase: "筋を通す",
+  terms: ["筋を通す"],
+  core: ["手順と筋道", "Proper procedure", "Consult the right people in the right order.", "Explain why you consulted the person in charge before reporting to the lead.", "【筋を通す】ために、リーダーに報告する前に担当者に相談しました。"],
+  study: ["筋を通す", "Whom should we consult first?", "You deliberately follow a principle or the proper procedure. Here it means respecting the order of consultation.", "Explain why you want to speak to the person involved first.", "【筋を通す】ために、まず本人に話しておきたいです。", "You choose to do what is proper, even when a shortcut is possible."],
+  compare: [["筋が通る", "An explanation holds together logically.", null, ["筋が通る"]], ["話を通す", "Consult someone before acting.", null, ["～に話を通す"]]]
+ },
+ {
+  phrase: "囲う",
+  terms: ["囲う"],
+  core: ["周囲の区切り", "Fence in", "Draw a boundary around the garden. The sky stays open.", "Put up a fence around the garden.", "庭を柵で【囲いました】。"],
+  study: ["囲う（かこう）", "Where is the boundary?", "柵で names the barrier. The fence separates inside from outside while leaving the top open.", "Say that the work area was fenced off with rope.", "作業場所をロープで【囲いました】。", "The rope defines the perimeter. People can still see into the area."],
+  compare: [["覆う", "Cover the surface.", null, ["覆う"]], ["包む", "Bring an outer layer around the contents.", null, ["包む"]]]
+ },
+ {
+  phrase: "覆う",
+  terms: ["覆う"],
+  core: ["表面を覆う", "Cover", "Lay a cloth across the top of a dish.", "Cover the plate with a cloth.", "皿を布で【覆いました】。"],
+  study: ["覆う（おおう）", "What disappears from sight?", "Focus on the surface that disappears beneath the cloth. The same image works for snow covering a roof.", "Report that a dialog covers the entire screen.", "ダイアログが画面全体を【覆っています】。", "The dialog spreads across the surface and hides what is underneath."],
+  compare: [["囲う", "Mark out the perimeter.", null, ["囲う"]], ["包む", "Bring the edges around the contents.", null, ["包む"]]]
+ },
+ {
+  phrase: "包む",
+  terms: ["包む"],
+  core: ["包み込む", "Enclose", "Fold a thin pancake around the duck, cucumber and scallions.", "I wrapped the Peking duck and vegetables in a thin pancake and ate them.", "北京ダックと野菜を薄い皮で【包んで】食べました。"],
+  study: ["包む（つつむ）", "What ends up inside?", "中身を皮で包む puts the filling inside. With 〜に包まれる, imagine being inside the surrounding atmosphere.", "Describe the room filling with laughter at the year-end party.", "忘年会の会場は笑い声に【包まれました】。", "Imagine sitting inside the laughter. What surrounds the room takes に."],
+  compare: [["覆う", "The top surface is hidden.", null, ["覆う"]], ["巻く", "Follow the turning motion.", null, ["巻く"]], ["挟む", "Hold the filling between two sides.", null, ["挟む"]]]
+ },
+ {
+  phrase: "巻く",
+  terms: ["巻く"],
+  core: ["巻き付ける", "Wind around", "Follow a scarf as it winds around a neck.", "I wrapped a scarf around my neck.", "首にマフラーを【巻きました】。"],
+  study: ["巻く（まく）", "What does the strip turn around?", "首に names the center. Your attention follows the long strip as it turns around that center.", "Tell someone to wind tape around the cable.", "ケーブルにテープを【巻いて】ください。", "The cable is the center and the tape turns around it."],
+  compare: [["包む", "Focus on what ends up inside.", null, ["包む"]], ["挟む", "Press from two sides.", null, ["挟む"]]]
+ },
+ {
+  phrase: "挟む",
+  terms: ["挟む"],
+  core: ["両側から挟む", "Sandwich", "Bring two slices of bread together around the filling.", "Put ham between two slices of bread.", "パンにハムを【挟みました】。"],
+  study: ["挟む（はさむ）", "What lies between the two sides?", "Two sides hold something between them. You can also insert a break between two parts of a meeting.", "Suggest taking a short break before continuing.", "少し休憩を【挟んで】から、続きを話しましょう。", "The break sits between two stretches of conversation."],
+  compare: [["包む", "Fold the edges around the contents.", null, ["包む"]], ["囲う", "Set a boundary around an area.", null, ["囲う"]]]
+ }
+]
+const firstAddition = map.length
+for (const star of additions) {
+ map.push(star.core)
+ study.push(star.study)
+}
 const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i)=>[Math.floor(i/2),q,a,why]))
 
 // The sentence itself is the key. A corrected line can never play an older recording.
 const LESSON_ID = 'ES-atlas'
 const plainLine = line => line.replace(/[【】]/g, '').trim()
 function lessonJobs() {
- const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2])]
+ const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
@@ -477,4 +666,6 @@ const comparisons = [
  [["経つ", "三年が経った tells you how much time passed. Will it happen again?", "JP-0289"], ["経る", "三年を経て leads into an outcome. It can be a first occurrence.", "JP-0291"]]
 ]
 
-export { cards, map, study, prompts, comparisons, LESSON_ID, plainLine, lessonJobs }
+comparisons.push(...additions.map(star=>star.compare))
+
+export { additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine, lessonJobs }
