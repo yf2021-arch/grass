@@ -382,7 +382,7 @@ function navLabels(){
  $('backOne').textContent=copy('← 戻る','← Back')
  $('backOne').disabled=!trail.length
  $('homeStar').textContent='⌂ '+copy('拠点','Base')
- $('homeStar').title=nameOf(home?.c??c)
+ $('homeStar').title=atStop(wordHome?.id)?.['表現']||nameOf(home?.c??c)
  $('homeStar').setAttribute('aria-label',copy('拠点に戻る ','Return to base ')+$('homeStar').title)
 }
 function visit(n){
@@ -402,13 +402,15 @@ function goBack(to=trail.length-1){
 }
 function goHome(){
  if(sky.open)sky.close()
- if(home.c===c)return
+ if(home.c===c){returnWord();return}
  trail.push(state())
  if(trail.length>60)trail.shift()
  restore(home)
  window.scrollTo(0,0)
+ returnWord()
 }
 function pin(){
+ wordHome=null
  home=state()
  navLabels()
  paintSky()
@@ -450,7 +452,7 @@ function paintSky(){
  $('allTab').setAttribute('aria-pressed',all)
  $('nearTab').setAttribute('aria-pressed',!all)
  $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
- $('returnBase').textContent='⌂ '+nameOf(home.c)
+ $('returnBase').textContent='⌂ '+(atStop(wordHome?.id)?.['表現']||nameOf(home.c))
  $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set current as base')
  $('pin').disabled=c===home.c
  const path=$('trailBox')
@@ -499,18 +501,168 @@ let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=tru
 try{ja=localStorage.grassNav!=='en'}catch{}
 const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
 const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
+// Family exploration is read-only. Keep only card IDs and UI state in browser history.
+const dock=$('dock')
+let positions=[], stops=[], budget=80, wordHome=null
+function familyNames(card){
+ const tags=String(card['関連タグ']||'').split(/[,、]/).map(t=>t.trim())
+ const found=tags.filter(t=>/^家族[:：]/.test(t)).map(t=>t.slice(3).trim()).filter(Boolean)
+ if(found.length)return [...new Set(found)]
+ try{
+  const v=JSON.parse(card['イメージ図']||'{}')
+  return typeof v?.family==='string'&&v.family.trim()?[v.family.trim()]:[]
+ }catch{return []}
+}
+function atStop(id){return library.find(r=>r.ID===id)}
+function cardButton(card){
+ const b=document.createElement('button')
+ b.textContent=card['表現']
+ b.onclick=()=>openWord(card.ID)
+ return b
+}
+function openWord(id){
+ if(!atStop(id))return
+ if(!dock.open){
+  pauseScene()
+  stops=[]
+  positions=[]
+  budget=80
+ }
+ if(stops.at(-1)===id)return
+ if(stops.length)positions.push({value:budget,expanded:$('pair').open,scroll:dock.scrollTop})
+ stops.push(id)
+ positions=positions.slice(-59)
+ stops=stops.slice(-60)
+ paintWord()
+ if(!dock.open)dock.showModal()
+}
+function wordBack(index=stops.length-2){
+ if(stops.length<2){dock.close();return}
+ const saved=positions[index]
+ stops.length=index+1
+ positions.length=index
+ paintWord()
+ if(saved){
+  changeBudget(saved.value)
+  $('pair').open=saved.expanded
+  dock.scrollTop=saved.scroll
+ }
+}
+function paintWord(){
+ const card=atStop(stops.at(-1))
+ if(!card){dock.close();return}
+ $('wordBack').textContent=stops.length>1?'← '+atStop(stops.at(-2))['表現']:copy('← 場面','← Lesson')
+ $('wordBase').textContent=copy('⌂ 拠点','⌂ Base')
+ $('pinWord').textContent=wordHome?.id===card.ID?copy('拠点を解除','Unpin card'):copy('ここを拠点に','Pin card')
+ $('pinWord').onclick=()=>{
+  if(wordHome?.id===card.ID)wordHome=null
+  else{
+   home=state()
+   wordHome={id:card.ID,value:budget,expanded:$('pair').open}
+  }
+  navLabels()
+  const expanded=$('pair').open, value=budget
+  paintWord()
+  changeBudget(value)
+  $('pair').open=expanded
+ }
+ $('wordId').textContent=card.ID
+ $('wordTitle').textContent=card['表現']
+ $('reading').textContent=card['読み']||''
+ $('gloss').textContent=card['英語の意味']||card['英語の近似表現']||''
+ $('definition').textContent=card['日本語の意味']||''
+ $('example').textContent=card['自分の例文']||''
+ const box=$('relatives')
+ box.replaceChildren()
+ const names=familyNames(card)
+ for(const name of names){
+  const h=document.createElement('h3')
+  h.textContent=copy('家族 · ','Family · ')+name
+  const group=document.createElement('div')
+  const others=library.filter(r=>r.ID!==card.ID&&familyNames(r).includes(name))
+  others.sort((a,b)=>Number(isPair(b))-Number(isPair(a)))
+  for(const other of others)group.append(cardButton(other))
+  if(!others.length)group.textContent=copy('ほかの家族カードは未登録です。','No other local family cards.')
+  box.append(h,group)
+ }
+ if(!names.length)box.textContent=copy('家族タグなし','No family tag yet')
+ $('fullWord').href='./index.html?from=atlas#/card/'+encodeURIComponent(card.ID)
+ $('fullWord').textContent=copy('カードを開く ↗','Full card ↗')
+ $('fullWord').onclick=saveFlight
+ $('pair').hidden=!isPair(card)
+ $('pair').open=false
+ $('pairLabel').textContent=copy('比較する','Compare')+' · 下回る / 上回る'
+ const dest=map.findIndex((_,i)=>tagged(card,i))
+ $('jumpWord').hidden=dest<0||dest===c
+ if(dest>=0){
+  $('jumpWord').textContent=nameOf(dest)+' →'
+  $('jumpWord').onclick=()=>{dock.close();visit(dest)}
+ }
+ const path=$('wordTrail')
+ path.replaceChildren()
+ const start=Math.max(0,stops.length-5)
+ stops.slice(start,-1).forEach((id,i)=>{
+  const b=document.createElement('button')
+  b.textContent=atStop(id)['表現']+' ›'
+  b.onclick=()=>wordBack(start+i)
+  path.append(b)
+ })
+ changeBudget(card['表現']==='上回る'?120:card['表現']==='下回る'?80:budget)
+ dock.scrollTop=0
+}
+function isPair(r){return ['下回る','上回る'].includes(r['表現'])}
+function changeBudget(v){
+ budget=Math.max(50,Math.min(150,Math.round(Number(v))))
+ const verb=budget<100?'下回る':budget>100?'上回る':'一致する'
+ $('money').value=budget
+ $('expense').style.left=(budget-50)+'%'
+ $('expense').style.background=budget>100?'#ad5139':'#236d63'
+ $('yen').textContent='¥'+(budget*10000).toLocaleString('en-US')
+ $('result').textContent='支出は予算'+(budget===100?'と':'を')+verb+'。'
+ $('sense').textContent=budget<100?'Below budget':budget>100?'Above budget':'Exactly on budget'
+}
+$('money').oninput=e=>changeBudget(e.target.value)
+$('wordBase').onclick=()=>{dock.close();goHome()}
+function startPair(){
+ const first=library.find(r=>r['表現']==='下回る')||library.find(isPair)
+ if(first){
+  openWord(first.ID)
+  $('pair').open=true
+  $('pair').scrollIntoView({block:'nearest'})
+ }
+}
+function returnWord(){
+ if(!wordHome||!atStop(wordHome.id))return
+ openWord(wordHome.id)
+ changeBudget(wordHome.value)
+ $('pair').open=wordHome.expanded
+}
+function saveFlight(){
+ const current=mix?quizStart:state()
+ const word=dock.open?{ids:stops,positions,value:budget,expanded:$('pair').open,scroll:dock.scrollTop}:null
+ history.replaceState({atlas:2,current,home,trail,word,wordHome},'')
+}
+function resumeWord(word){
+ if(!word||dock.open||!Array.isArray(word.ids))return
+ stops=word.ids.filter(id=>atStop(id))
+ if(stops.length!==word.ids.length||!stops.length)return
+ positions=word.positions||[]
+ budget=word.value
+ paintWord()
+ changeBudget(word.value)
+ $('pair').open=word.expanded
+ dock.showModal()
+ dock.scrollTop=word.scroll
+}
+
 function links(){
  const box=$('local')
  box.replaceChildren()
  const list=library.filter(r=>tagged(r,c))
  $('count').textContent=ja?'関連カード · '+list.length:'My cards · '+list.length
  if(!list.length)box.textContent=ja?'「今日」で同期すると、概念タグの付いたカードがここに表示されます。':'Sync on Today to see cards tagged with this concept.'
- for(const r of list){
-  const link=document.createElement('a')
-  link.href='./index.html#/card/'+encodeURIComponent(r.ID)
-  link.textContent=r['表現']
-  box.append(link)
- }
+ for(const r of list)box.append(cardButton(r))
+ $('practicePair').hidden=c!==3||!library.some(isPair)
 }
 function toggleLang(){ja=!ja;try{localStorage.grassNav=ja?'ja':'en'}catch{}labels()}
 function buttons(key,names,active,fn){
@@ -571,6 +723,7 @@ function render(){
  $('compare').hidden=mix||c>=3
  $('compare').open=$('deck').open=false
  $('related').textContent=c<3?data[c][6]:''
+ $('practicePair').hidden=true
  labels()
  if(m!==2){draw(c===0?1:0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()}
 }
@@ -624,11 +777,10 @@ concept(initial<0?1:initial)
 home=state()
 navLabels()
 // Restore only navigation state on browser Back from a card. No vocabulary is persisted.
-window.addEventListener('pagehide',()=>{
- const current=mix?quizStart:state()
- history.replaceState({atlas:1,current,home,trail},'')
-})
-if(history.state?.atlas===1){
+window.addEventListener('pagehide',saveFlight)
+const savedWord=history.state?.word
+if([1,2].includes(history.state?.atlas)){
+ wordHome=history.state.wordHome||null
  home=history.state.home
  trail=history.state.trail
  restore(history.state.current)
@@ -636,5 +788,5 @@ if(history.state?.atlas===1){
 // No card content leaves the device. The built-in exercises work without a sync.
 import('./store.js').then(store=>store.getAll('cards')).then(rows=>{
  library=rows
- if(!mix){labels();if(sky.open)paintSky()}
+ if(!mix){labels();if(sky.open)paintSky();resumeWord(savedWord)}
 }).catch(()=>{ $('local').textContent='Local cards unavailable.' })
