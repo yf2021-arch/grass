@@ -1,5 +1,6 @@
 // Use exactly the PWA's conjugation rules, including personal vocabulary.
 import { BASE_WORDS, wordFromCard, formsFor, conj } from '../js/katsuyo.js';
+import { lessonJobs } from '../js/essence-lessons.js';
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 const seen = new Set();
@@ -10,4 +11,5 @@ const jobs = words.flatMap(w => formsFor(w).map(form => {
   return { id: `KT-${w.w}`, key: form, text: group ? w.w : conj(w, form),
     yomi: w.r ? (group ? w.r : conj({ ...w, w: w.r }, form)) : '' };
 }));
-process.stdout.write(JSON.stringify(jobs));
+// Same {id, key, text, yomi} format for both kinds of built-in practice.
+process.stdout.write(JSON.stringify([...jobs, ...lessonJobs()]));
