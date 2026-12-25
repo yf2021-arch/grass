@@ -418,13 +418,12 @@ function pin(){
 function openSky(v){
  view=v
  pauseScene()
- $('lookup').value=''
  paintSky()
  sky.showModal()
  sky.scrollTop=0
 }
 function skyMode(v){
- view=v;$('lookup').value='';paintSky();sky.scrollTop=0
+ view=v;paintSky();sky.scrollTop=0
 }
 function star(n,detail=false){
  const b=document.createElement('button')
@@ -444,36 +443,66 @@ function star(n,detail=false){
  b.setAttribute('aria-label',[nameOf(n),phrases[n],n===c?'Current':'',n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
  return b
 }
+// Five points per group. The same positions identify each concept in both views.
+const figures=[
+ ['#a04d32','12,41 42,14 96,16 128,42 67,55'],
+ ['#326b75','10,49 36,15 70,47 103,12 131,42'],
+ ['#665589','11,53 41,33 67,52 109,36 86,10'],
+ ['#597249','16,35 40,53 72,14 99,52 128,35'],
+ ['#97621b','11,55 35,45 62,42 87,20 128,12'],
+ ['#395c93','15,16 56,19 55,52 98,53 126,23'],
+ ['#91465f','12,39 70,11 125,38 69,56 12,17']
+]
+function glyph(k){
+ const [color,points]=figures[k]
+ const dots=points.split(' ').map((xy,i)=>{
+  const [x,y]=xy.split(',')
+  const id=sectors[k][2][i]
+  const active=id===c
+  return '<g transform="translate('+x+' '+y+')">'+
+    (active?'<circle r="10" fill="'+color+'" opacity=".14"/>':'')+
+    (id===home.c?'<circle r="8" stroke="'+color+'" fill="none"/>':'')+
+    (active?'<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" fill="'+color+'"/>':'<circle r="3.6" fill="'+color+'"/>')+'</g>'
+ }).join('')
+ return '<svg aria-hidden="true" viewBox="0 0 140 68"><polyline fill="none" stroke="'+color+'" stroke-width="1.4" opacity=".68" points="'+points+'"/>'+dots+'</svg>'
+}
+function chooseSector(k){
+ view=k
+ paintSky()
+ sky.scrollTop=0
+ $('allTab').focus({preventScroll:true})
+}
+function cluster(k){
+ const [jp,en,ids]=sectors[k]
+ const tile=document.createElement('button')
+ tile.className='cluster'+(ids.includes(c)?' selected':'')
+ tile.style.setProperty('--tone',figures[k][0])
+ const icon=document.createElement('span')
+ icon.innerHTML=glyph(k)
+ const label=document.createElement('strong')
+ label.textContent=copy(jp,en)
+ tile.append(icon,label)
+ tile.onclick=()=>chooseSector(k)
+ return tile
+}
 function paintSky(){
- const board=$('board'),all=view==='all'
+ const board=$('board'),all=view==='all',nearby=view==='near'
  board.replaceChildren()
- $('allTab').textContent=copy('全体 · 35','All · 35')
+ board.className=all?'atlas':nearby?'around':'inside'
+ $('allTab').textContent=(all?'':'‹ ')+copy('星座 · 7','Groups · 7')
  $('nearTab').textContent=copy('近くの概念','Nearby')
  $('allTab').setAttribute('aria-pressed',all)
- $('nearTab').setAttribute('aria-pressed',!all)
+ $('nearTab').setAttribute('aria-pressed',nearby)
  $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
  $('returnBase').textContent='⌂ '+(atStop(wordHome?.id)?.['表現']||nameOf(home.c))
- $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set current as base')
+ $('pin').hidden=!nearby
+ $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set as base')
  $('pin').disabled=c===home.c
- const path=$('trailBox')
- path.replaceChildren()
- path.hidden=!trail.length
- if(trail.length){
-  const tag=document.createElement('span')
-  tag.textContent=copy('足あと','Recent')
-  path.append(tag)
-  const first=Math.max(0,trail.length-3)
-  trail.slice(first).forEach((item,i)=>{
-   const button=document.createElement('button')
-   button.textContent=nameOf(item.c)+' ›'
-   button.onclick=()=>{sky.close();goBack(first+i)}
-   path.append(button)
-  })
+ if(all){
+  sectors.forEach((_,k)=>board.append(cluster(k)))
+  return
  }
- $('lookup').hidden=!all
- $('lookup').placeholder=copy('言いたいこと・表現・英語で検索','Find an idea, phrase or card')
- $('guide').textContent=all?copy('明るい星は現在地。⌂ は拠点です。','The bright star marks your place. ⌂ marks your base.'):copy('今の話から、次に何を伝えたいですか？','What do you want to say next?')
- if(!all){
+ if(nearby){
   const hub=document.createElement('div')
   hub.className='hub';hub.append(star(c))
   const routes=document.createElement('div')
@@ -482,21 +511,16 @@ function paintSky(){
   board.append(hub,routes)
   return
  }
- const query=$('lookup').value.trim().normalize('NFKC').toLowerCase()
- for(const [jp,en,keys] of sectors){
-  const visible=keys.filter(n=>!query||[jp,en,phrases[n],...map[n]].join(' ').normalize('NFKC').toLowerCase().includes(query)||library.some(r=>tagged(r,n)&&['表現','読み','英語の意味','関連タグ'].some(k=>String(r[k]||'').normalize('NFKC').toLowerCase().includes(query))))
-  if(!visible.length)continue
-  const group=document.createElement('section'),label=document.createElement('h3'),stars=document.createElement('div')
-  label.textContent=copy(jp,en)
-  group.className='sector'
-  stars.className='stars'
-  visible.forEach(n=>stars.append(star(n)))
-  group.append(label,stars);board.append(group)
- }
- if(!board.children.length)board.textContent=copy('該当なし。別の言葉で検索してください。','No matches. Try a different phrase.')
+ const [jp,en,ids]=sectors[view]
+ const heading=document.createElement('h3')
+ heading.textContent=copy(jp,en)
+ const icon=document.createElement('div')
+ icon.className='emblem'
+ icon.innerHTML=glyph(view)
+ board.style.setProperty('--tone',figures[view][0])
+ board.append(icon,heading)
+ ids.forEach(n=>board.append(star(n)))
 }
-$('lookup').oninput=paintSky
-
 let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
 const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
@@ -598,15 +622,6 @@ function paintWord(){
   $('jumpWord').textContent=nameOf(dest)+' →'
   $('jumpWord').onclick=()=>{dock.close();visit(dest)}
  }
- const path=$('wordTrail')
- path.replaceChildren()
- const start=Math.max(0,stops.length-5)
- stops.slice(start,-1).forEach((id,i)=>{
-  const b=document.createElement('button')
-  b.textContent=atStop(id)['表現']+' ›'
-  b.onclick=()=>wordBack(start+i)
-  path.append(b)
- })
  changeBudget(card['表現']==='上回る'?120:card['表現']==='下回る'?80:budget)
  dock.scrollTop=0
 }
@@ -717,7 +732,7 @@ function render(){
  $('play').hidden=$('pic').hidden=m===2
  $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:''
  $('caption').hidden=!$('caption').textContent
- $('tip').textContent=m===2?'Try a full sentence before revealing one possible answer.':'Tap or drag the picture'
+
  $('rating').hidden=!mix
  $('advance').hidden=mix
  $('compare').hidden=mix||c>=3
