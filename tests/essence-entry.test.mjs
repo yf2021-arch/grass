@@ -19,8 +19,15 @@ rows.push(
   {ID:'custom', 表現:'～うちに'},
   {ID:'a', 表現:'触れる'}, {ID:'b', 表現:'触れる'}
 )
+const journeyTerms=['経つ','通る','経る','至る','～ぶり']
+rows.push(...journeyTerms.map((表現,i)=>({
+  ID:'JP-0'+(289+i),表現,自分の例文:'例文です。',
+  関連タグ:'家族:道のり, 概念:'+['時間・順序','通過・承認','時間・順序','移動・経路','時間・順序'][i]+(i===1?', 家族:通す':'')
+})))
 const meta = {cardAudio:{files:{'JP-0252:ex':{name:'evidence'},'JP-0:ex':{name:'below'}, 'JP-1:ex':{name:'above'},
   'ES-atlas:実績が目標を下回りました。':{name:'core'}}}}
+meta.cardAudio.files['ES-atlas:三年ぶりに北京ダックを食べました。']={name:'duck'}
+meta.cardAudio.files['JP-0289:ex']={name:'elapsed'}
 const els={}, events={}, played=[]
 function node(){
   return {
@@ -170,7 +177,7 @@ answer()
 mode(2)
 assert(els.deck.open && !els.compare.open) // manual expansion survives
 const stars=()=>els.board.children.flatMap(group=>group.children[0].children)
-for(let i=0;i<35;i++){
+for(let i=0;i<40;i++){
   openSky('all')
   stars()[i].onclick()
   mode(1)
@@ -181,5 +188,57 @@ for(let i=0;i<35;i++){
   answer()
   assert(!els.compare.open && !els.deck.open)
 }
-console.log('All 35 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
+console.log('All 40 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
 console.log('Today, map entry, related and family examples, manual mode, rapid switching and cleanup passed')
+
+// Direct entry, local cards and jumps between the original concept and the journey.
+history.state=null
+location.hash='#journey'
+await import('../js/essence.js?journey')
+await flush()
+assert(els.sky.open && els.nearTab.hidden)
+assert.equal(els.board.children[1].textContent,'道のり')
+els.board.children.at(-1).onclick()
+assert.equal(els.homeStar.title,'間を置いて再び')
+assert.equal(els.route.children.map(b=>b.textContent).join(''),'時通経至再')
+answer()
+await flush()
+assert.equal(played.at(-1).url,'local-audio/duck')
+assert.equal(els.local.children.length,1)
+assert.equal(els.local.children[0].textContent,'～ぶり')
+compareTerms()[0].onclick()
+await flush()
+assert.equal(played.at(-1).url,'local-audio/elapsed')
+assert.equal(els.relatives.children[1].children.length,4)
+els.jumpWord.onclick()
+assert(played.at(-1).paused)
+assert.equal(els.near.textContent,'時 · 経過')
+goBack()
+assert(!els.answer.hidden && els.sentence.innerHTML.includes('北京ダック'))
+const frames=new Set()
+for(let i=0;i<5;i++){
+  els.route.children[i].onclick()
+  assert(!els.route.hidden)
+  assert.equal(els.local.children[0].textContent,journeyTerms[i])
+  assert(els.pic.innerHTML.includes('journeyFrame'))
+  frames.add(els.pic.innerHTML)
+  answer()
+  const example=els.sentence.innerHTML
+  mode(2)
+  answer()
+  assert.notEqual(els.sentence.innerHTML,example)
+  assert(els.pic.hidden)
+}
+assert.equal(frames.size,5)
+quiz()
+assert(els.route.hidden)
+quiz()
+assert(!els.route.hidden)
+els.route.children[1].onclick()
+els.local.children[0].onclick()
+assert.equal(els.jumpWord.textContent,'通過・承認 →')
+els.jumpWord.onclick()
+assert(els.route.hidden)
+goHome()
+assert.equal(els.near.textContent,'再 · 間を置いて再び')
+console.log('Journey links, view changes, family, Back, base, transfer and playback passed')
