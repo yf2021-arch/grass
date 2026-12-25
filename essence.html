@@ -7,59 +7,56 @@
 #navigation #near{background:#e0ebe4;color:#214d42;font-weight:600}
 #overview{border-color:#becfc6}
 button:disabled{opacity:.48;cursor:default}
-#sky{box-sizing:border-box;width:min(94vw,880px);max-height:92dvh;padding:0 20px 18px;border:0;border-radius:21px;background:radial-gradient(ellipse at 40% 10%,#254741,#142c30 74%);color:#f3f2e7;text-align:center;overscroll-behavior:contain}
-#sky::backdrop{background:#16242088}
+#sky{width:min(96vw,830px);max-height:95vh;max-height:95dvh;padding:0 16px 20px;isolation:isolate;border:1px solid #fff9;border-radius:20px;color:#354849;background:linear-gradient(#e4efee,#faf6eb 62%,#f4dfc7);overscroll-behavior:contain;text-align:center}
+#sky::backdrop{background:#282b303d}
 body:has(#sky[open]){overflow:hidden}
-#sky .bar{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#sky .top{position:sticky;top:0;z-index:2;background:#1c3a38;padding:6px 12px;margin:0 -20px}
-#skyTitle{font:20px Georgia,serif}
-#sky button{color:inherit}
-#sky button:focus-visible{outline:2px solid #f3ce8b}
-#sky button[aria-pressed=true]{background:#e2eddd;color:#183a33}
-#sky nav{margin:8px auto}
-#sky .bar button{padding:6px 9px;font-size:13px}
-#sky #returnBase{color:#ffdb98}
-#lookup{width:min(420px,100%);padding:9px 14px;background:#ffffff0e;color:white;font-size:16px;border-radius:18px;border:1px solid #ffffff40}
-#lookup::placeholder{color:#c4d4cb;font-size:14px}
-#guide{color:#c8d8cf;font-size:14px}
-.sector{border-top:1px solid #ffffff1f;padding:6px 0}
-.sector h3{font-size:13px;color:#add5c9;text-align:left;margin:0 4px;font-weight:500;letter-spacing:1px}
-.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
-#sky .star{position:relative;padding:6px 3px;min-width:0;border-radius:14px;line-height:1.4;overflow-wrap:anywhere}
-.star strong,.star span,.star em{display:block;font-style:normal}
-.star strong{font-size:14px;font-weight:500}
-.star span{font-size:12px;color:#b3c9c3}
-.star em{font:italic 16px/1.45 Georgia;color:#e1ebdf;margin-top:8px}
-.star:before{content:"";display:block;height:6px;width:6px;background:#c6dfd7;border-radius:50%;box-shadow:0 0 9px #c7f7d888;margin:4px auto 7px}
-.star.here{background:#d1e5d818}
-.star.here:before{background:#ffdf9a;box-shadow:0 0 10px 3px #f6b45782}
-.star.pinned strong:before{content:"⌂ ";color:#ffdb98}
-.hub .star{width:48%;padding:14px!important}
-.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:67px;background:center top/100% 68px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 68' preserveAspectRatio='none'%3E%3Cpath d='M100 67Q100 24 300 1V67M300 1Q500 24 500 67' fill='none' stroke='%2396b9b1'/%3E%3C/svg%3E")}
-.routes .star{background:#ffffff09;align-self:start}
-#board{margin-top:14px}
-@media(max-width:580px){
- #sky{padding:0 12px 16px}#sky .top{margin:0 -12px}
- .stars{grid-template-columns:repeat(3,1fr)}
- #sky .star strong{font-size:13px}#sky .bar button{font-size:12px;padding:5px}
- #skyTitle{font-size:16px}
- .routes{display:flex;flex-direction:column;gap:10px;border-left:1px solid #68908a;background:none;padding:12px 0 0 18px;margin-left:12px}
- .routes .star{width:100%;text-align:left;padding:10px 12px!important}
- .routes .star:before{position:absolute;left:-22px;top:13px}
+#sky .bar{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:3px 10px;margin:0 -16px;position:sticky;top:0;background:#e4efee;z-index:2}
+#skyTitle{font:18px Georgia,serif}
+#sky .bar button{font-size:13px;padding:7px 10px}
+#returnBase{max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sky nav{margin:0 auto 10px}
+#sky nav button{font-size:13px;padding:7px 16px}
+#sky button:focus-visible{outline:2px solid #a65331}
+#sky .vista{z-index:-1;width:100%;position:absolute;bottom:0;left:0;pointer-events:none}
+.atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:66px}
+.cluster{background:#fffaf2aa;padding:8px 3px 12px;border-radius:17px;min-height:112px;color:var(--tone)}
+.cluster svg,.emblem svg{display:block;width:100%;height:69px;margin:0 auto}
+.cluster strong{font-size:14px;font-weight:550}
+.cluster.selected,.cluster:hover{background:#fffdf7e8;border-color:var(--tone)}
+.inside,.around{padding:0 0 82px;max-width:610px;margin:auto}
+.inside h3{color:var(--tone);font-weight:500;margin:4px auto 10px}
+.star{background:#fffdf6bf;color:#304542;border-radius:14px;line-height:1.45}
+.star.here{border-color:var(--tone,#557773);background:#fffef9}
+.star.pinned strong:before{content:'⌂ ';color:#925026}
+.star strong{font-weight:550}
+.star span{color:#636961;font-size:13px}
+.star em{display:block;font:italic 16px/1.4 Georgia;margin-top:8px}
+.inside .star{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:6px;width:100%;padding:10px 14px;margin:5px auto;min-height:48px}
+.inside .star:before{content:'';background:var(--tone);border-radius:50%;width:6px;height:6px}
+.inside .star span{margin-left:auto;text-align:right}
+.around{padding-bottom:12px}
+.around .star span{display:block}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-top:42px;background:center top/100% 43px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 68' preserveAspectRatio='none'%3E%3Cpath d='M100 67Q100 24 300 1V67M300 1Q500 24 500 67' fill='none' stroke='%2386a099'/%3E%3C/svg%3E")}
+#sky #pin{margin-bottom:52px;background:#fffaf1aa}
+@media(max-width:680px){
+ #sky{padding:0 10px 10px}#sky .bar{margin:0 -10px}
+ .atlas{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:26px}
+ .cluster{min-height:88px;padding:3px 2px 7px}
+ .cluster svg{height:clamp(47px,8vh,68px)}
+ .cluster strong{font-size:13px}
+ .routes{grid-template-columns:1fr;gap:6px;background:none;padding-top:12px}
+ .routes .star{text-align:left}
  .routes .star em{margin-top:3px}
- .hub{text-align:left}
+ .routes .star span{display:inline;margin-left:8px}
+ #skyTitle{font-size:16px}
+ #sky .bar button{padding:6px}
 }
-#trailBox{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;color:#bfd6ce;font-size:12px}
-#trailBox button{font-size:12px;padding:6px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
-#sky #pin{margin-top:10px}
-@media(max-width:380px){#navigation button{font-size:12px;padding:6px}#sky .star strong{font-size:12px}}
 #dock{width:min(96vw,575px);max-height:88vh;max-height:88dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:#f9f7ef;color:#29473e;padding:0 22px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow-wrap:anywhere}
 #dock::backdrop{background:#13252188}
 body:has(#dock[open]){overflow:hidden}
 #dock .toolbar{position:sticky;top:0;z-index:3;background:#f9f7ef;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dce0d6}
 #dock button{padding:8px 11px}
 #wordBack{max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wordTrail button{color:#537265;font-size:12px}
 #wordTitle{font:26px/1.4 serif;margin-bottom:1px}
 #reading,#sense{font-size:14px;color:#63756e}
 #gloss{font:italic 18px Georgia;color:#944528}
@@ -88,14 +85,21 @@ body:has(#dock[open]){overflow:hidden}
 <dialog id=sky aria-labelledby=skyTitle>
 <div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
 <nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button></nav>
-<input type=search aria-label="Concept search" id=lookup autocomplete=off>
-<div id=trailBox></div><p id=guide></p><div id=board></div><button id=pin onclick="pin()"></button></dialog>
+<svg class="vista" viewBox="0 0 800 210" aria-hidden="true">
+<circle cx="697" cy="94" r="42" fill="#edbf8f"/>
+<ellipse cx="697" cy="94" rx="73" ry="11" fill="none" stroke="#fff8e9" stroke-width="3" transform="rotate(-18 697 94)"/>
+<circle cx="749" cy="32" r="5" fill="#a99e95"/>
+<path fill="#ebd2b6" d="M0 135Q80 92 254 135T586 148Q722 140 800 102V210H0Z"/>
+<path fill="#dab799" d="M0 167Q130 152 248 181Q368 211 568 166T800 151V210H0Z"/>
+<path fill="#bf8e70" opacity=".68" d="M0 177Q101 125 328 191T800 168V210H0Z"/>
+<path fill="#f3dfc5" d="M0 199Q160 182 307 201T656 186L800 168V210H0Z"/>
+</svg><div id=board></div><button id=pin onclick="pin()"></button></dialog>
 <div id=lesson>
 <small id=core></small><h1 id=head></h1>
 <nav id=modes><button onclick="mode(0)">Scene</button><button onclick="mode(1)">Essence</button><button onclick="mode(2)">Transfer</button></nav>
 <div id=places class=row></div>
 <svg id=pic xmlns="http://www.w3.org/2000/svg" tabindex="0" role=img aria-label="Interactive scene. Tap or press space to change it. Use left and right to scrub." viewBox="0 0 720 395"></svg>
-<p id=caption></p><p class=fine id=tip>Tap or drag the picture</p>
+<p id=caption></p>
 <div class=row><button id=play onclick="play()">Replay</button><button class=primary id=reveal onclick="answer()">Reveal Japanese</button><button id=advance onclick="advance()">Next →</button></div>
 <section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><p id=meaning></p><div id=rating class=row><button onclick="rate(0)">Again</button><button onclick="rate(1)">With help</button><button class=primary onclick="rate(2)">Unaided</button></div></section>
 <button id="practicePair" class="pairBtn" hidden onclick="startPair()">下回る ↔ 上回る</button>
@@ -105,7 +109,7 @@ body:has(#dock[open]){overflow:hidden}
   <button id="wordBase"></button>
   <button aria-label="Close preview" onclick="document.getElementById('dock').close()">✕</button>
  </div>
- <div id="wordTrail"></div>
+ 
  <small id="wordId"></small>
  <h2 id="wordTitle" lang="ja"></h2>
  <div id="reading" lang="ja"></div>
@@ -124,6 +128,6 @@ body:has(#dock[open]){overflow:hidden}
  <div id="relatives"></div>
  <div class="row"><button id="pinWord"></button><button id="jumpWord"></button><a id="fullWord"></a></div>
 </dialog>
-<details id=deck><summary id=count></summary><div id=local></div></details><details id=compare><summary>Explore related meanings</summary><p id=related></p><p>Try the same expression in a different setting. Which part of the meaning stays the same?</p></details></div>
+<details id=deck><summary id=count></summary><div id=local></div></details><details id=compare><summary>Explore related meanings</summary><p id=related></p></details></div>
 <section id=finish hidden></section></main>
 <script src="./js/essence.js"></script></html>
