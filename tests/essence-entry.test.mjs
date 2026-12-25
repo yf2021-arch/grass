@@ -177,7 +177,7 @@ answer()
 mode(2)
 assert(els.deck.open && !els.compare.open) // manual expansion survives
 const stars=()=>els.board.children.flatMap(group=>group.children[0].children)
-for(let i=0;i<40;i++){
+for(let i=0;i<65;i++){
   openSky('all')
   stars()[i].onclick()
   mode(1)
@@ -188,7 +188,7 @@ for(let i=0;i<40;i++){
   answer()
   assert(!els.compare.open && !els.deck.open)
 }
-console.log('All 40 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
+console.log('All 65 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
 console.log('Today, map entry, related and family examples, manual mode, rapid switching and cleanup passed')
 
 // Direct entry, local cards and jumps between the original concept and the journey.
@@ -242,3 +242,88 @@ assert(els.route.hidden)
 goHome()
 assert.equal(els.near.textContent,'再 · 間を置いて再び')
 console.log('Journey links, view changes, family, Back, base, transfer and playback passed')
+
+
+const {additions, firstAddition, map, prompts, comparisons, plainLine}=await import('../js/essence-lessons.js')
+const {starArt}=await import('../js/essence-stars.js')
+assert(source('../sw.js').includes("'./js/essence-stars.js'"))
+assert.equal(map.length,65)
+assert.equal(comparisons.length,map.length)
+assert.equal(additions.length,25)
+assert.equal(new Set(additions.slice(0,20).flatMap(s=>s.terms)).size,42)
+for(const [i,starData] of additions.entries()){
+ const id=firstAddition+i
+ assert.notEqual(plainLine(map[id][4]),plainLine(prompts[id][2]))
+ for(const other of starData.other?[false,true]:[false]){
+  const frames=new Set()
+  for(const u of [0,.25,.5,.75,1]){
+   const svg=starArt(i,u,other,'#266259')
+   assert(!/NaN|undefined|Infinity/.test(svg))
+   frames.add(svg)
+  }
+  assert(frames.size>1,starData.phrase)
+ }
+}
+// Simulate a synced deck with both the old concept and the new exact spellings.
+for(const [k,term] of additions.slice(0,20).flatMap(s=>s.terms).entries()){
+ rows.push({ID:'term-'+k,表現:term,関連タグ:'概念:操作・実行'})
+}
+rows.push({ID:'JP-0185',表現:'包む',関連タグ:'家族:枠, 概念:境界・基準'},
+          {ID:'JP-0182',表現:'覆う',関連タグ:'家族:枠, 概念:境界・基準'})
+meta.cardAudio.files['ES-atlas:戻ってみると、チェックが付いていません。']={name:'lost-check'}
+const slugs=['perspective','focus','decision','through','inside']
+const symbols=['取掛出付通','要指最肝押','唯応可足案','目話介理筋','囲覆包巻挟']
+for(const [g,slug] of slugs.entries()){
+ history.state=null
+ location.hash='#'+slug
+ await import('../js/essence.js?test='+slug)
+ await flush()
+ assert(els.sky.open)
+ els.board.children[2].onclick()
+ assert.equal(els.route.children.map(b=>b.textContent).join(''),symbols[g])
+ for(let k=0;k<5;k++){
+  els.route.children[k].onclick()
+  const item=additions[g*5+k]
+  assert.equal(els.near.textContent,symbols[g][k]+' · '+item.core[0])
+  if(g!==4)assert.deepEqual(els.local.children.map(b=>b.textContent),item.terms)
+  if(g!==0){assert(els.switchView.hidden);continue}
+  assert(!els.switchView.hidden)
+  answer()
+  const first=els.sentence.innerHTML
+  els.switchView.onclick()
+  assert(!els.answer.hidden)
+  assert.notEqual(els.sentence.innerHTML,first)
+  await flush()
+  if(k===3){
+   assert.equal(played.at(-1).url,'local-audio/lost-check')
+   els.route.children[2].onclick()
+   goBack()
+   assert(els.sentence.innerHTML.includes('付いていません'))
+  }
+  mode(2)
+  assert(els.switchView.hidden&&els.answer.hidden)
+  mode(1)
+ }
+}
+history.state=null
+location.hash='#wrap'
+await import('../js/essence.js?test=wrap')
+await flush()
+assert.equal(els.near.textContent,'包 · 包み込む')
+assert(els.pic.innerHTML.includes('dough'))
+answer()
+assert(els.sentence.innerHTML.includes('北京ダック'))
+els.local.children[0].onclick()
+assert.equal(els.fullWord.textContent,'JP-0185')
+els.relatives.children[1].children[0].onclick()
+assert.equal(els.jumpWord.textContent,'表面を覆う →')
+els.jumpWord.onclick()
+goBack()
+mode(2)
+answer()
+assert(els.sentence.innerHTML.includes('笑い声'))
+openSky('all')
+assert.equal(els.board.children.length,13)
+assert.equal(stars().length,65)
+assert.equal(els.board.children[0].children[1].textContent,'視点を切り替える ›')
+console.log('Five group links, 42 card matches, variation audio, 150 frames and wrap transfer passed')

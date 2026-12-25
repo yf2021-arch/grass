@@ -2,15 +2,15 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createLessonVoice } from '../js/essence-audio.js'
-import { cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
+import { additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
 
 const jobs = lessonJobs()
 const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
 const pack = JSON.parse(execFileSync(process.execPath, [exporter], { input: '[]' }))
 assert.deepEqual(pack.filter(job => job.id === LESSON_ID), jobs)
 assert(pack.some(job => job.id.startsWith('KT-')))
-const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2])]
-assert.equal(lines.length, 95)
+const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2]), ...additions.filter(s=>s.other).map(s=>s.other[2])]
+assert.equal(lines.length, 150)
 assert.equal(jobs.length, new Set(lines.map(plainLine)).size)
 for (const line of lines) {
   assert(jobs.some(job => job.key === plainLine(line) && job.key === job.text && !/[【】]/.test(job.text)))
