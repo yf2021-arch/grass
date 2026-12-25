@@ -53,6 +53,30 @@ body:has(#sky[open]){overflow:hidden}
 #trailBox button{font-size:12px;padding:6px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
 #sky #pin{margin-top:10px}
 @media(max-width:380px){#navigation button{font-size:12px;padding:6px}#sky .star strong{font-size:12px}}
+#dock{width:min(96vw,575px);max-height:88vh;max-height:88dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:#f9f7ef;color:#29473e;padding:0 22px max(18px,env(safe-area-inset-bottom));overscroll-behavior:contain;overflow-wrap:anywhere}
+#dock::backdrop{background:#13252188}
+body:has(#dock[open]){overflow:hidden}
+#dock .toolbar{position:sticky;top:0;z-index:3;background:#f9f7ef;display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dce0d6}
+#dock button{padding:8px 11px}
+#wordBack{max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wordTrail button{color:#537265;font-size:12px}
+#wordTitle{font:26px/1.4 serif;margin-bottom:1px}
+#reading,#sense{font-size:14px;color:#63756e}
+#gloss{font:italic 18px Georgia;color:#944528}
+#example{padding:10px;background:#eeede4;font-family:serif}
+#relatives h3{font-size:14px;color:#527466}
+#relatives button,#local button,.pairBtn{background:#e4ede7;margin:3px}
+#dock .row{flex-wrap:wrap}#fullWord{background:#29473e;color:white;padding:10px 18px;border-radius:24px}
+#pair{border-block:1px solid #dde1da}
+#pair summary{text-align:center;font-weight:600}
+.scale{text-align:center;margin:16px auto 0;max-width:320px}
+.track{position:relative;margin:24px 10px 18px;height:3px;background:#bbccc4}
+.track:before{position:absolute;content:"";left:50%;top:-14px;height:31px;border-left:2px solid #927147}
+#expense{position:absolute;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%}
+#yen{font:24px Georgia}
+#money{width:100%;height:38px;accent-color:#335b4e}
+#result{font-size:20px}
+@media(min-width:690px){#dock{margin:auto;border-radius:22px}}
 </style>
 <header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 35</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
 <main><nav id=navigation aria-label="Concept navigation">
@@ -74,6 +98,32 @@ body:has(#sky[open]){overflow:hidden}
 <p id=caption></p><p class=fine id=tip>Tap or drag the picture</p>
 <div class=row><button id=play onclick="play()">Replay</button><button class=primary id=reveal onclick="answer()">Reveal Japanese</button><button id=advance onclick="advance()">Next →</button></div>
 <section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><p id=meaning></p><div id=rating class=row><button onclick="rate(0)">Again</button><button onclick="rate(1)">With help</button><button class=primary onclick="rate(2)">Unaided</button></div></section>
+<button id="practicePair" class="pairBtn" hidden onclick="startPair()">下回る ↔ 上回る</button>
+<dialog id="dock" aria-labelledby="wordTitle">
+ <div class="toolbar">
+  <button id="wordBack" onclick="wordBack()"></button>
+  <button id="wordBase"></button>
+  <button aria-label="Close preview" onclick="document.getElementById('dock').close()">✕</button>
+ </div>
+ <div id="wordTrail"></div>
+ <small id="wordId"></small>
+ <h2 id="wordTitle" lang="ja"></h2>
+ <div id="reading" lang="ja"></div>
+ <p id="gloss"></p><p id="definition" lang="ja"></p><p id="example" lang="ja"></p>
+ <details id="pair" hidden>
+  <summary id="pairLabel"></summary>
+  <div class="scale">
+   <small>予算 · ¥1,000,000</small>
+   <div class="track"><i id="expense"></i></div>
+   <output id="yen" for="money"></output>
+   <div class="row"><button onclick="changeBudget(80)">−20%</button><button onclick="changeBudget(100)">＝</button><button onclick="changeBudget(120)">+20%</button></div>
+   <input type="range" id="money" aria-label="支出（万円）" min="50" max="150" step="1">
+   <p id="result" lang="ja" aria-live="polite"></p><div id="sense"></div>
+  </div>
+ </details>
+ <div id="relatives"></div>
+ <div class="row"><button id="pinWord"></button><button id="jumpWord"></button><a id="fullWord"></a></div>
+</dialog>
 <details id=deck><summary id=count></summary><div id=local></div></details><details id=compare><summary>Explore related meanings</summary><p id=related></p><p>Try the same expression in a different setting. Which part of the meaning stays the same?</p></details></div>
 <section id=finish hidden></section></main>
 <script src="./js/essence.js"></script></html>
