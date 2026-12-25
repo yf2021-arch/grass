@@ -1,6 +1,6 @@
-import { starArt } from './essence-stars.js'
+import { starArt } from './essence-stars.js?v=1.37.1'
 import { journeyArt } from './essence-journey.js'
-import { additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js'
+import { additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.37.1'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -803,28 +803,44 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()
 // Existing inline controls use these entry points.
 Object.assign(window,{toggleLang,quiz,goBack,openSky,goHome,skyMode,pin,mode,play,answer,advance,rate,startPair,wordBack,changeBudget})
 
-const groupLink=sectors.findIndex(group=>group[3]&&location.hash==='#'+group[3])
-const initial=location.hash==='#wrap'?firstAddition+22:map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
-concept(initial<0?1:initial)
-home=state()
-navLabels()
-// Restore only navigation state on browser Back from a card. No vocabulary is persisted.
+// A direct link must also work when the atlas is already open in the same tab.
+function startFromLink(){
+ const groupLink=sectors.findIndex(group=>group[3]&&location.hash==='#'+group[3])
+ const key=new URLSearchParams(location.hash.slice(1)).get('concept')
+ const initial=location.hash==='#wrap'?specificStar({表現:'包む'}):map.findIndex(d=>d[0]===key)
+ stopAudio()
+ choosingBase=false
+ if(dock.open)dock.close()
+ if(sky.open)sky.close()
+ trail=[]
+ wordHome=null
+ concept(initial<0?1:initial)
+ home=state()
+ navLabels()
+ window.scrollTo(0,0)
+ if(location.hash==='#map'||groupLink>=0){
+  choosingBase=true
+  openSky(groupLink>=0?groupLink:'all')
+ }
+}
+sky.onclose=()=>{
+ if(sky.open||!choosingBase)return
+ choosingBase=false
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
+}
+// Preserve the drill and card stack on browser Back. Explicit reloads of a
+// shared link should start at its destination, even after a cached old release.
 window.addEventListener('pagehide',saveFlight)
-const savedWord=history.state?.word
-if([1,2].includes(history.state?.atlas)){
+let savedWord=null
+window.addEventListener('hashchange',()=>{savedWord=null;startFromLink()})
+const reloadingLink=location.hash && performance.getEntriesByType('navigation')[0]?.type==='reload'
+if(!reloadingLink && [1,2].includes(history.state?.atlas)){
+ savedWord=history.state.word
  wordHome=history.state.wordHome||null
  home=history.state.home
  trail=history.state.trail
  restore(history.state.current)
-}else if(location.hash==='#map'||groupLink>=0){
- choosingBase=true
- sky.onclose=()=>{
-  if(!choosingBase)return
-  choosingBase=false
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()
- }
- openSky(groupLink>=0?groupLink:'all')
-}
+}else startFromLink()
 // No card content leaves the device. The built-in exercises work without a sync.
 store.getAll('cards').then(rows=>{
  library=rows
