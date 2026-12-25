@@ -342,11 +342,163 @@ const map=[
  ]
 ]
 
-const picker=$('concepts')
-let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true,previous=1
+// Curated by communicative intent. Indices refer to the built-in concept map.
+// Each node has a stable address, an example phrase and three study links.
+const sectors=[
+ ['話の要点を伝える','Frame a point',[0,5,13,6,26]],
+ ['条件を説明する','Explain conditions',[1,23,2,4,3]],
+ ['問題を調べる','Investigate',[25,17,18,12,29]],
+ ['情報を整理する','Organize information',[22,8,9,10,32]],
+ ['変化を描く','Describe change',[11,19,20,21,30]],
+ ['仕事を進める','Coordinate work',[16,33,27,7,34]],
+ ['考えや感覚を表す','Express a judgment',[24,28,14,15,31]]
+]
+const phrases=['あくまで','〜うちは','〜に応じて','下回る','あり得る','自体','ありつつ','引き継ぐ','束ねる','切り分ける','絞り込み','ずらす','実害','っていうか','味わい','軽微','前倒し','因果関係','照合する','遡る','引っかかる','切り替わる','〜からなる','〜を前提に','狙い','手がかり','その旨','バッチを走らせる','こだわり','防ぐ','見失う','点・件','結果が出る','その都度','申請が通る']
+const neighbors=[
+ [5,13,3],[23,2,16],[1,23,15],[0,15,18],[23,25,12],
+ [0,13,6],[5,1,13],[26,1,30],[9,22,10],[8,10,25],
+ [9,0,32],[19,16,21],[17,29,15],[5,0,26],[28,15,20],
+ [3,2,14],[1,11,33],[25,12,4],[9,3,25],[11,25,20],
+ [19,29,21],[11,30,2],[8,9,17],[1,2,4],[28,27,12],
+ [17,18,9],[13,7,5],[16,32,34],[24,14,15],[12,23,27],
+ [7,21,25],[13,15,18],[10,27,12],[16,1,27],[27,26,23]
+]
+const sky=$('sky')
+let trail=[],home=null,quizStart=null,view='near'
+const nameOf=n=>map[n][ja?0:1]
+const copy=(jp,en)=>ja?jp:en
+const state=()=>({c,j,m,u,idx,open:!$('answer').hidden,deck:$('deck').open,compare:$('compare').open})
+function restore(s){
+ c=s.c;j=s.j;m=s.m;idx=s.idx;mix=false;render();pauseScene()
+ if(m!==2)draw(s.u)
+ if(s.open)answer()
+ $('deck').open=s.deck;$('compare').open=s.compare
+}
+function navLabels(){
+ if(mix)return
+ $('overview').textContent=copy('星図','Map')
+ $('near').textContent='✧ '+nameOf(c)
+ $('near').title=copy('近くの概念','Nearby concepts')
+ $('backOne').textContent=copy('← 戻る','← Back')
+ $('backOne').disabled=!trail.length
+ $('homeStar').textContent='⌂ '+copy('拠点','Base')
+ $('homeStar').title=nameOf(home?.c??c)
+ $('homeStar').setAttribute('aria-label',copy('拠点に戻る ','Return to base ')+$('homeStar').title)
+}
+function visit(n){
+ if(sky.open)sky.close()
+ if(n===c)return
+ const last=state()
+ if(c===home.c)home=last
+ trail.push(last)
+ if(trail.length>60)trail.shift()
+ concept(n)
+ window.scrollTo(0,0)
+}
+function goBack(to=trail.length-1){
+ if(!trail.length)return
+ if(c===home.c)home=state()
+ restore(trail.splice(to)[0])
+}
+function goHome(){
+ if(sky.open)sky.close()
+ if(home.c===c)return
+ trail.push(state())
+ if(trail.length>60)trail.shift()
+ restore(home)
+ window.scrollTo(0,0)
+}
+function pin(){
+ home=state()
+ navLabels()
+ paintSky()
+}
+function openSky(v){
+ view=v
+ pauseScene()
+ $('lookup').value=''
+ paintSky()
+ sky.showModal()
+ sky.scrollTop=0
+}
+function skyMode(v){
+ view=v;$('lookup').value='';paintSky();sky.scrollTop=0
+}
+function star(n,detail=false){
+ const b=document.createElement('button')
+ b.className='star'+(n===c?' here':'')+(n===home.c?' pinned':'')
+ const title=document.createElement('strong'),line=document.createElement('span')
+ title.textContent=nameOf(n)
+ const size=library.filter(r=>tagged(r,n)).length
+ line.textContent=phrases[n]+(size?' · '+size:'')
+ b.append(title,line)
+ if(detail){
+  const hint=document.createElement('em')
+  hint.textContent=map[n][3]
+  b.append(hint)
+ }
+ b.onclick=()=>visit(n)
+ b.title=map[n][2]
+ b.setAttribute('aria-label',[nameOf(n),phrases[n],n===c?'Current':'',n===home.c?'Base':'',detail?map[n][3]:''].join(' '))
+ return b
+}
+function paintSky(){
+ const board=$('board'),all=view==='all'
+ board.replaceChildren()
+ $('allTab').textContent=copy('全体 · 35','All · 35')
+ $('nearTab').textContent=copy('近くの概念','Nearby')
+ $('allTab').setAttribute('aria-pressed',all)
+ $('nearTab').setAttribute('aria-pressed',!all)
+ $('skyTitle').textContent=copy('意味の星図','Meaning atlas')
+ $('returnBase').textContent='⌂ '+nameOf(home.c)
+ $('pin').textContent=c===home.c?copy('現在の拠点','Current base'):copy('ここを拠点に','Set current as base')
+ $('pin').disabled=c===home.c
+ const path=$('trailBox')
+ path.replaceChildren()
+ path.hidden=!trail.length
+ if(trail.length){
+  const tag=document.createElement('span')
+  tag.textContent=copy('足あと','Recent')
+  path.append(tag)
+  const first=Math.max(0,trail.length-3)
+  trail.slice(first).forEach((item,i)=>{
+   const button=document.createElement('button')
+   button.textContent=nameOf(item.c)+' ›'
+   button.onclick=()=>{sky.close();goBack(first+i)}
+   path.append(button)
+  })
+ }
+ $('lookup').hidden=!all
+ $('lookup').placeholder=copy('言いたいこと・表現・英語で検索','Find an idea, phrase or card')
+ $('guide').textContent=all?copy('明るい星は現在地。⌂ は拠点です。','The bright star marks your place. ⌂ marks your base.'):copy('今の話から、次に何を伝えたいですか？','What do you want to say next?')
+ if(!all){
+  const hub=document.createElement('div')
+  hub.className='hub';hub.append(star(c))
+  const routes=document.createElement('div')
+  routes.className='routes'
+  for(const n of neighbors[c])routes.append(star(n,true))
+  board.append(hub,routes)
+  return
+ }
+ const query=$('lookup').value.trim().normalize('NFKC').toLowerCase()
+ for(const [jp,en,keys] of sectors){
+  const visible=keys.filter(n=>!query||[jp,en,phrases[n],...map[n]].join(' ').normalize('NFKC').toLowerCase().includes(query)||library.some(r=>tagged(r,n)&&['表現','読み','英語の意味','関連タグ'].some(k=>String(r[k]||'').normalize('NFKC').toLowerCase().includes(query))))
+  if(!visible.length)continue
+  const group=document.createElement('section'),label=document.createElement('h3'),stars=document.createElement('div')
+  label.textContent=copy(jp,en)
+  group.className='sector'
+  stars.className='stars'
+  visible.forEach(n=>stars.append(star(n)))
+  group.append(label,stars);board.append(group)
+ }
+ if(!board.children.length)board.textContent=copy('該当なし。別の言葉で検索してください。','No matches. Try a different phrase.')
+}
+$('lookup').oninput=paintSky
+
+let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
 const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
-const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim()==='概念:'+map[k][0])
+const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
 function links(){
  const box=$('local')
  box.replaceChildren()
@@ -375,14 +527,13 @@ function buttons(key,names,active,fn){
 function labels(){
  $('lang').textContent=ja?'EN':'日本語'
  $('mix').textContent=mix?(ja?'戻る':'Exit'):(ja?'ランダム練習':'Shuffle recall')
- picker.replaceChildren(...map.map((d,i)=>new Option((ja?d[0]:d[1])+'  ·  '+library.filter(r=>tagged(r,i)).length,i)))
- picker.value=c
+ navLabels()
  $('core').textContent=mix?'Recall · '+(scores.length+1)+' / 6':(ja?map[c][1]:map[c][0])
  if(mix)return
  const names=ja?['場面','核となる意味','応用']:['Scene','Essence','Transfer']
  buttons('modes',c<3?names:names.slice(1),c<3?m:m-1,i=>mode(i+(c<3?0:1)))
  if(c<3)buttons('places',ja?[['日程','意見','費用'],['灯り','お茶','入館証'],['雨','会場','処理']][c]:cards.slice(c*3,c*3+3).map(x=>x[0]),j%3,place)
- $('advance').textContent=(ja?['次の場面 →','応用へ →','次の概念 →']:['Next scene →','Transfer →','Next concept →'])[m]
+ $('advance').textContent=(ja?['次の場面 →','応用へ →','近くへ →']:['Next scene →','Transfer →','Nearby →'])[m]
  links()
 }
 function draw(x){u=Math.max(0,Math.min(1,x));$('pic').innerHTML=c<3?art(j,m===1,u):diagram(map[c][0],u)}
@@ -434,10 +585,11 @@ function answer(){
  $('meaning').textContent=m===0?cards[j][3]:m===1?prompts[idx][1]:map[c][2]
  if(!box.hidden)box.scrollIntoView({block:'nearest'})
 }
-function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else concept((c+1)%map.length)}
+function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
 function quiz(){
- if(mix){concept(previous);return}
- previous=c;mix=true;scores=[]
+ if(mix){restore(quizStart);return}
+ quizStart=state()
+ mix=true;scores=[]
  const pool=map.map((_,i)=>i)
  queue=Array.from({length:6},()=>{
   const key=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
@@ -456,11 +608,11 @@ function rate(n){
  queue.forEach((q,i)=>{
   const key=prompts[q][0],b=document.createElement('button')
   b.textContent=map[key][ja?0:1]+' · '+['Again','With help','Unaided'][scores[i]]
-  b.onclick=()=>concept(key)
+  b.onclick=()=>{restore(quizStart);visit(key)}
   $('finish').append(b)
  })
 }
-picker.onchange=()=>concept(Number(picker.value))
+
 let svg=$('pic'),x0,v0
 svg.onpointerdown=e=>{pauseScene();x0=e.clientX;v0=u;svg.setPointerCapture(e.pointerId)}
 svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))draw(v0+2*(e.clientX-x0)/svg.getBoundingClientRect().width)}
@@ -469,8 +621,20 @@ svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Enter',' '].includes(e.key)){e.p
 
 const initial=map.findIndex(d=>d[0]===new URLSearchParams(location.hash.slice(1)).get('concept'))
 concept(initial<0?1:initial)
+home=state()
+navLabels()
+// Restore only navigation state on browser Back from a card. No vocabulary is persisted.
+window.addEventListener('pagehide',()=>{
+ const current=mix?quizStart:state()
+ history.replaceState({atlas:1,current,home,trail},'')
+})
+if(history.state?.atlas===1){
+ home=history.state.home
+ trail=history.state.trail
+ restore(history.state.current)
+}
 // No card content leaves the device. The built-in exercises work without a sync.
 import('./store.js').then(store=>store.getAll('cards')).then(rows=>{
  library=rows
- if(!mix)labels()
+ if(!mix){labels();if(sky.open)paintSky()}
 }).catch(()=>{ $('local').textContent='Local cards unavailable.' })
