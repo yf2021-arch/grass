@@ -377,7 +377,7 @@ function restore(s){
 function navLabels(){
  if(mix)return
  $('overview').textContent=copy('星図','Map')
- $('near').textContent='✧ '+nameOf(c)
+ $('near').textContent=cues[c]+' · '+nameOf(c)
  $('near').title=copy('近くの概念','Nearby concepts')
  $('backOne').textContent=copy('← 戻る','← Back')
  $('backOne').disabled=!trail.length
@@ -429,7 +429,7 @@ function star(n,detail=false){
  const b=document.createElement('button')
  b.className='star'+(n===c?' here':'')+(n===home.c?' pinned':'')
  const title=document.createElement('strong'),line=document.createElement('span')
- title.textContent=nameOf(n)
+ title.textContent=cues[n]+' · '+nameOf(n)
  const size=library.filter(r=>tagged(r,n)).length
  line.textContent=phrases[n]+(size?' · '+size:'')
  b.append(title,line)
@@ -444,27 +444,45 @@ function star(n,detail=false){
  return b
 }
 // Five points per group. The same positions identify each concept in both views.
+// One stable Japanese mnemonic per concept, including when the UI is English.
+const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通')
 const figures=[
- ['#a04d32','12,41 42,14 96,16 128,42 67,55'],
- ['#326b75','10,49 36,15 70,47 103,12 131,42'],
- ['#665589','11,53 41,33 67,52 109,36 86,10'],
- ['#597249','16,35 40,53 72,14 99,52 128,35'],
- ['#97621b','11,55 35,45 62,42 87,20 128,12'],
- ['#395c93','15,16 56,19 55,52 98,53 126,23'],
- ['#91465f','12,39 70,11 125,38 69,56 12,17']
+ ['#984326','1,3 1.5,1 4.5,1 5,3 3,3'],
+ ['#27616c','1,3 2,1 3,3 4,1 5,3'],
+ ['#655285','1,3 1,1 3,3 5,3 4,1'],
+ ['#506935','1,1 2,3 3,1 4,3 5,1'],
+ ['#8a5314','1,3 3,3 2,1 4.5,1 5,3'],
+ ['#35578b','1,1 3,1 3,3 5,3 5,1'],
+ ['#873d59','1,3 1,1 5,1 5,3 3,3']
 ]
+function flyTo(id,button){
+ const origin=button.getBoundingClientRect()
+ const tone=figures[sectors.findIndex(s=>s[2].includes(id))][0]
+ visit(id)
+ const target=$('near')
+ target.focus({preventScroll:true})
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches || !target.animate)return
+ const end=target.getBoundingClientRect()
+ const token=document.createElement('span')
+ token.className='flyingCue'
+ token.textContent=cues[id]
+ token.style.color=tone
+ token.style.left=origin.left+origin.width/2-18+'px'
+ token.style.top=origin.top+origin.height/2-18+'px'
+ document.body.append(token)
+ const x=end.left+end.width/2-origin.left-origin.width/2
+ const y=end.top+end.height/2-origin.top-origin.height/2
+ const flight=token.animate([{transform:'scale(1)'},{transform:'translate('+x+'px,'+y+'px) scale(.7)',opacity:0}],{duration:390,easing:'cubic-bezier(.2,.65,.35,1)'})
+ flight.onfinish=flight.oncancel=()=>token.remove()
+}
 function glyph(k){
  const [color,points]=figures[k]
- const dots=points.split(' ').map((xy,i)=>{
+ const symbols=points.split(' ').map((xy,i)=>{
   const [x,y]=xy.split(',')
   const id=sectors[k][2][i]
-  const active=id===c
-  return '<g transform="translate('+x+' '+y+')">'+
-    (active?'<circle r="10" fill="'+color+'" opacity=".14"/>':'')+
-    (id===home.c?'<circle r="8" stroke="'+color+'" fill="none"/>':'')+
-    (active?'<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" fill="'+color+'"/>':'<circle r="3.6" fill="'+color+'"/>')+'</g>'
+  return '<circle cx="'+x+'" cy="'+y+'" r="'+(id===c?'.31':'.17')+'" fill="'+color+'"/>'
  }).join('')
- return '<svg aria-hidden="true" viewBox="0 0 140 68"><polyline fill="none" stroke="'+color+'" stroke-width="1.4" opacity=".68" points="'+points+'"/>'+dots+'</svg>'
+ return '<svg aria-hidden="true" viewBox="0 0 6 4"><polyline fill="none" stroke="'+color+'" stroke-width=".05" points="'+points+'"/>'+symbols+'</svg>'
 }
 function chooseSector(k){
  view=k
@@ -474,15 +492,35 @@ function chooseSector(k){
 }
 function cluster(k){
  const [jp,en,ids]=sectors[k]
- const tile=document.createElement('button')
+ const [color,points]=figures[k]
+ const tile=document.createElement('section')
  tile.className='cluster'+(ids.includes(c)?' selected':'')
- tile.style.setProperty('--tone',figures[k][0])
- const icon=document.createElement('span')
- icon.innerHTML=glyph(k)
- const label=document.createElement('strong')
- label.textContent=copy(jp,en)
- tile.append(icon,label)
- tile.onclick=()=>chooseSector(k)
+ tile.style.setProperty('--tone',color)
+ const field=document.createElement('div')
+ field.className='starfield'
+ field.innerHTML='<svg aria-hidden="true" viewBox="0 0 6 4" preserveAspectRatio="none"><polyline fill="none" stroke="'+color+'" stroke-width=".045" opacity=".5" points="'+points+'"/></svg>'
+ points.split(' ').forEach((xy,i)=>{
+  const [x,y]=xy.split(',').map(Number), id=ids[i]
+  const b=document.createElement('button')
+  b.className='cue'+(id===c?' activeCue':'')+(id===home.c?' baseCue':'')
+  b.style.left=(x/6*100)+'%'
+  b.style.top=(y/4*100)+'%'
+  b.style.setProperty('--roll',[-5,2,-2,4,-3][i]+'deg')
+  b.title=nameOf(id)+' · '+phrases[id]
+  b.setAttribute('aria-label',cues[id]+' · '+b.title+(id===home.c?' · '+copy('拠点','Base'):''))
+  if(id===c)b.setAttribute('aria-current','true')
+  b.lang='ja'
+  const mark=document.createElement('span')
+  mark.textContent=cues[id]
+  b.append(mark)
+  b.onclick=()=>flyTo(id,b)
+  field.append(b)
+ })
+ const label=document.createElement('button')
+ label.className='sectorName'
+ label.textContent=copy(jp,en)+' ›'
+ label.onclick=()=>chooseSector(k)
+ tile.append(field,label)
  return tile
 }
 function paintSky(){
