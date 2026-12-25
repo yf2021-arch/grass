@@ -1087,8 +1087,8 @@ function cardAudioStatus() {
   const msg = S.ui.caMsg ? `<p class="msg ${S.ui.caMsg.ok ? 'ok' : 'err'}">${esc(S.ui.caMsg.text)}</p>` : '';
   if (!h) return `<div class="kv"><span>音声</span><b>未読み込み</b></div>${msg}`;
   const allIds = [...new Set(Object.keys(h.files || {}).map(k => k.slice(0, k.lastIndexOf(':'))))];
-  const ids = allIds.filter(id => !/^SP-/.test(id));          // 話すチャンク（SP-xxxx）はカードではないので別に数える
-  const spoken = allIds.length - ids.length;
+  const ids = allIds.filter(id => !/^(SP-|KT-|ES-atlas$)/.test(id));
+  const spoken = allIds.filter(id => id.startsWith('SP-')).length;
   const matched = ids.map(id => byId(id)).filter(Boolean);
   const missing = ids.length - matched.length;
   const when = h.loadedAt ? timeLabel(h.loadedAt) : '';
@@ -1102,6 +1102,8 @@ function cardAudioStatus() {
     <div class="kv"><span>音声</span><b>${ids.length}枚・${cardAudio.count()}個</b></div>
     <div class="kv"><span>このスマホのカードと一致</span><b>${matched.length} / ${ids.length}枚</b></div>
     ${spoken ? `<div class="kv"><span>話すの自分の文</span><b>${spoken}個</b></div>` : ''}
+    ${h.drill ? `<div class="kv"><span>活用ドリル</span><b>${esc(String(h.drill))}個</b></div>` : ''}
+    ${h.lessons ? `<div class="kv"><span>星図の例文</span><b>${esc(String(h.lessons))}個</b></div>` : ''}
     ${missing ? `<p class="msg err">${missing}枚は、このスマホのカードに見つかりません（ID が違うか、まだ同期していないカードです）。同期してから開き直してください。</p>` : ''}
     <div class="kv"><span>声</span><b>${esc(h.speaker?.name || '—')}${h.speaker?.style ? ` / ${esc(h.speaker.style)}` : ''}</b></div>
     <div class="kv"><span>読み込み</span><b>${esc(when)}</b></div>
