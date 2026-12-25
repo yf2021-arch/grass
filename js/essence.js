@@ -460,7 +460,8 @@ function paintWord(){
  }
  if(!names.length)box.textContent=copy('家族タグなし','No family tag yet')
  $('fullWord').href='./index.html?from=atlas#/card/'+encodeURIComponent(card.ID)
- $('fullWord').textContent=copy('カードを開く ↗','Full card ↗')
+ $('fullWord').textContent=card.ID
+ $('fullWord').setAttribute('aria-label',copy(card.ID+' のカードを開く','Open full card '+card.ID))
  $('fullWord').onclick=saveFlight
  $('pair').hidden=!isPair(card)
  $('pair').open=false
