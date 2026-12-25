@@ -84,9 +84,7 @@ body:has(#dock[open]){overflow:hidden}
 #word{font-size:clamp(18px,4vw,24px);overflow-wrap:anywhere}#meaning{max-width:34em;margin-inline:auto}
 .voice{gap:14px;margin:4px auto;flex-wrap:wrap}
 .voice button{background:#e4ede7;min-width:100px}
-.voice label{display:flex;align-items:center;gap:5px;font-size:14px;min-height:44px;cursor:pointer}
-.voice input{accent-color:#29473e;width:17px;height:17px}
-#voiceStatus{font-size:14px;color:#775138}
+#voiceStatus,#exampleStatus{font-size:14px;color:#775138}
 </style>
 <header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 35</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
 <main><nav id=navigation aria-label="Concept navigation">
@@ -114,7 +112,7 @@ body:has(#dock[open]){overflow:hidden}
 <svg id=pic xmlns="http://www.w3.org/2000/svg" tabindex="0" role=img aria-label="Interactive scene. Tap or press space to change it. Use left and right to scrub." viewBox="0 0 720 395"></svg>
 <p id=caption></p>
 <div class=row><button id=play onclick="play()">Replay</button><button class=primary id=reveal onclick="answer()">Reveal Japanese</button><button id=advance onclick="advance()">Next →</button></div>
-<section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><div class="row voice"><button type=button id=listen>▶ Listen</button><label><input id=autoSpeak type=checkbox checked> Auto on reveal</label></div>
+<section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><div class="row voice"><button type=button id=listen>▶ Listen</button></div>
 <p id=voiceStatus role=status hidden></p><p id=meaning></p><p id=nuance hidden></p><div id=rating class=row><button onclick="rate(0)">Again</button><button onclick="rate(1)">With help</button><button class=primary onclick="rate(2)">Unaided</button></div></section>
 <button id="practicePair" class="pairBtn" hidden onclick="startPair()">下回る ↔ 上回る</button>
 <dialog id="dock" aria-labelledby="wordTitle">
@@ -127,7 +125,11 @@ body:has(#dock[open]){overflow:hidden}
  <small id="wordId"></small>
  <h2 id="wordTitle" lang="ja"></h2>
  <div id="reading" lang="ja"></div>
- <p id="gloss"></p><p id="definition" lang="ja"></p><p id="example" lang="ja"></p>
+ <p id="gloss"></p><p id="definition" lang="ja"></p><div id="exampleBlock" hidden>
+  <p id="example" lang="ja"></p>
+  <div class="row voice"><button type="button" id="listenExample">▶ Listen</button></div>
+  <p id="exampleStatus" role="status" hidden></p>
+ </div>
  <details id="pair" hidden>
   <summary id="pairLabel"></summary>
   <div class="scale">
