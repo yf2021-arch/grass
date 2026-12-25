@@ -14,12 +14,13 @@ const cards=[
 ['Room','Pick a room to fit the group.','参加人数【に応じて】、会場の広さを【決めます】。','The number of people guides the choice of room.'],
 ['Batch','Select a processing method based on record count.','データ件数【に応じて】、処理方法を【決めます】。','These processing choices illustrate a dependency. They are not performance recommendations.']]
 const tests=[
-['You’re sharing a possible cause in a bug review. Make clear it is only a hypothesis.','これは【あくまで】仮説です。'],
-['You give a sample implementation. Avoid implying that everyone must follow it.','これは【あくまで】実装例の一つです。'],
-['As long as human judgment is needed, you’ll do the final check yourself.','人の判断が必要な【うちは】、最後の確認は自分でします。'],
-['Tell the team to hold off on retrying while the cause remains unknown.','原因が分からない【うちは】、再実行は控えましょう。'],
-['Decide the order of fixes according to the impact of each bug.','不具合の影響度【に応じて】、対応の順番を【決めます】。'],
-['Choose the length of a lesson to suit the learner’s concentration.','学習者の集中力【に応じて】、授業の長さを【決めます】。']]
+ ["You’re sharing a possible cause in a bug review. Make clear it is only a hypothesis.", "これは【あくまで】仮説です。", "仮説 keeps the proposed cause tentative until someone verifies it."],
+ ["You give a sample implementation. Avoid implying that everyone must follow it.", "これは【あくまで】実装例の一つです。", "一つ leaves room for other implementations. あくまで sets the limit on the example."],
+ ["As long as human judgment is needed, you’ll do the final check yourself.", "人の判断が必要な【うちは】、最後の確認は自分でします。", "必要な marks a state. The speaker promises to check throughout the period of need."],
+ ["Tell the team to hold off on retrying while the cause remains unknown.", "原因が分からない【うちは】、再実行は控えましょう。", "分からない describes the continuing uncertainty. 控えましょう recommends restraint while it lasts."],
+ ["Decide the order of fixes according to the impact of each bug.", "不具合の影響度【に応じて】、対応の順番を【決めます】。", "影響度 is the input. The order of fixes is what changes."],
+ ["Choose the length of a lesson to suit the learner’s concentration.", "学習者の集中力【に応じて】、授業の長さを【決めます】。", "The lesson length adapts to the learner. に応じて identifies what guides that choice."]
+]
 const ink='#304b44',red='#b45131',gold='#dfaa50',blue='#41768b',pale='#d8e2db',paper='#fffdf7'
 const C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',R=(x,y,w,h,c,r=10)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',P=(d,c,w=3,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-linecap="round"/>',T=(x,y,t,c=ink,n=23)=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+n+'" font-family="Georgia,serif">'+t+'</text>',N=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join(''),G=(s,a)=>'<g opacity="'+a+'">'+s+'</g>'
 const base="<defs>\n<linearGradient id=\"glaze\"><stop stop-color=\"#777e76\"/><stop offset=\".14\" stop-color=\"#a7ada0\"/><stop offset=\".39\" stop-color=\"#d5d7cb\"/><stop offset=\".68\" stop-color=\"#b7beb2\"/><stop offset=\"1\" stop-color=\"#68776f\"/></linearGradient>\n<linearGradient id=\"tea\" x2=\".2\" y2=\"1\"><stop stop-color=\"#834729\"/><stop offset=\"1\" stop-color=\"#d89741\"/></linearGradient>\n<linearGradient id=\"mist\" x2=\"0\" y2=\"1\"><stop stop-color=\"#f8f6ef\"/><stop offset=\".55\" stop-color=\"#f8f6ef\" stop-opacity=\".07\"/><stop offset=\"1\" stop-color=\"#f8f6ef\"/></linearGradient>\n<radialGradient id=\"shadow\"><stop stop-color=\"#28332d\" stop-opacity=\".26\"/><stop offset=\"1\" stop-color=\"#28332d\" stop-opacity=\"0\"/></radialGradient>\n<clipPath id=\"window\"><circle cx=\"360\" cy=\"171\" r=\"155\"/></clipPath>\n<clipPath id=\"clay\"><path d=\"M245 236 Q250 325 304 339 Q360 352 416 339 Q470 325 475 236Z\"/></clipPath>\n<filter id=\"soft\"><feGaussianBlur stdDeviation=\"3\"/></filter>\n</defs><defs><radialGradient id=\"lit\"><stop stop-color=\"#ffda8f\"/><stop offset=\"1\" stop-color=\"#ffd593\" stop-opacity=\"0\"/></radialGradient></defs>",lamp="<g id=\"lamp\">\n<circle cx=\"360\" cy=\"194\" r=\"183\" fill=\"#344347\"/>\n<g id=\"glow\"><circle cx=\"353\" cy=\"213\" r=\"174\" fill=\"url(#lit)\"/></g>\n<g fill=\"#223333\"><path d=\"M283 231L278 117H268L293 86H347L372 117H362L357 231Z\"/><rect x=\"272\" y=\"228\" width=\"97\" height=\"10\" rx=\"4\"/></g>\n<path d=\"M303 85C289 44 351 44 337 85\" fill=\"none\" stroke=\"#223333\" stroke-width=\"5\"/>\n<path id=\"glass\" fill=\"#ffd388\" d=\"M287 124H353L348 220H292Z\"/>\n<path id=\"flame\" fill=\"#fffad4\" d=\"M320 212Q299 209 322 162Q344 209 320 212\"/>\n<path d=\"M287 147H353M290 199H350M320 122V221\" stroke=\"#283636\" stroke-width=\"3\" opacity=\".6\"/>\n<g transform=\"translate(0 10)\"><path d=\"M278 294L310 240Q355 227 398 251Q430 229 477 241L510 295Q450 289 398 312Q344 288 278 294\" fill=\"#242f33\"/>\n<path id=\"page\" d=\"M278 286L310 235Q355 222 398 246Q430 224 477 236L510 287Q450 280 398 304Q344 280 278 286\" fill=\"#f4e6c4\"/>\n<path d=\"M398 246V304\" stroke=\"#6e6755\"/>\n<g id=\"ink\" stroke=\"#887857\" fill=\"none\" stroke-width=\"3\"><path d=\"M315 246Q353 239 385 256M310 258Q350 251 385 268M303 270Q350 263 380 279M411 255Q446 240 473 246M411 267Q443 254 481 258M411 279Q440 267 462 269\"/></g></g></g>\n",tea="<g id=\"mountains\" clip-path=\"url(#window)\">\n<rect width=\"720\" height=\"360\" fill=\"#eaeae1\"/>\n<circle cx=\"444\" cy=\"98\" r=\"23\" fill=\"#e2caaf\"/>\n<path fill=\"#c9d0c8\" d=\"M160 196L229 132 262 141 316 91 340 98 361 82 455 160 514 128 562 170V330H160Z\"/>\n<path fill=\"#a7b6ad\" d=\"M177 118Q217 115 289 173L332 160 383 175 460 138 545 185V330H177Z\"/>\n<path fill=\"#788e85\" d=\"M190 235Q238 160 340 202Q412 212 533 159V350H190Z\"/>\n<rect width=\"720\" height=\"340\" fill=\"url(#mist)\"/></g>\n<ellipse cx=\"370\" cy=\"351\" rx=\"248\" ry=\"23\" fill=\"url(#shadow)\"/>\n<g id=\"cup\"><ellipse cx=\"360\" cy=\"349\" rx=\"66\" ry=\"7\" fill=\"#43504a\" opacity=\".4\"/>\n<rect x=\"308\" y=\"330\" width=\"104\" height=\"21\" rx=\"8\" fill=\"#66746a\"/>\n<g clip-path=\"url(#clay)\"><rect x=\"240\" y=\"225\" width=\"240\" height=\"128\" fill=\"url(#glaze)\"/>\n<g id=\"grain\" fill=\"#383a2b\" opacity=\".25\"></g>\n<path d=\"M235 248Q335 285 481 250 M240 252Q335 289 481 254 M240 301Q340 335 474 300\" fill=\"none\" stroke=\"#fff\" opacity=\".19\"/>\n<path visibility=\"hidden\" d=\"M238 248Q351 285 482 248\" stroke=\"#a24a27\" fill=\"none\"/>\n</g>\n<ellipse cx=\"360\" cy=\"236\" rx=\"115\" ry=\"19\" fill=\"#e4e4d5\" stroke=\"#839084\"/>\n<ellipse cx=\"360\" cy=\"236\" rx=\"108\" ry=\"15\" fill=\"#778176\"/>\n<g id=\"drink\"><ellipse cx=\"360\" cy=\"239\" rx=\"105\" ry=\"12\" fill=\"url(#tea)\"/><path d=\"M278 239Q297 244 337 245\" fill=\"none\" stroke=\"#fff4cd\" stroke-width=\"2\"/></g></g>\n"
@@ -58,37 +59,61 @@ function diagram(key,u){
  const node=(x,y,label)=>C(x,y,46,pale)+T(x,y+9,label,ink,28)
  const fade=(s)=>G(s,Math.max(0,Math.min(1,u*3-1)))
  switch(key){
- case '境界・基準':return rail+mark+dot(x,198,26,x<360?ink:red)
+ case '境界・基準':{
+  // A change over time and a comparison against a target are independent.
+  const value=70+Math.round(10*u),top=305-2*value
+  return trail(108,305,607,305,'#b9c7bf',3)+trail(108,105,607,105,red,4)+T(360,84,'Target  100',red,29)
+   +R(186,165,114,140,pale,4)+T(243,209,'70',ink,32)+T(243,346,'Yesterday',ink,26)
+   +R(420,top,114,305-top,blue,4)+T(477,top+44,String(value),paper,32)+T(477,346,'Today',ink,26)
+   +P('M556 107V'+top+'m-7 0h14m-14 '+(105-top)+'h14',red,3)+T(593,(top+105)/2+9,String(100-value),red,26)
+ }
  case '可能性・予測':return trail(150,198,300,198)+group(3,(i,d)=>trail(300,198,545,198+d*102,i===0?blue:pale)+dot(545,198+d*102,16,i===0?blue:pale))+dot(x,198-Math.max(0,x-300)*.41)
  case '焦点':return group(5,(i,d)=>G(dot(360+95*d,198,26,i===2?red:ink),d?1-.91*u:1))
- case '対比・並存':return trail(156,160,564,160)+trail(156,248,564,248)+dot(x,160,23,blue)+dot(720-x,248,23,red)
- case '移転・継承':return node(156,248,'A')+node(564,248,'B')+R(x-12,155-88*Math.sin(Math.PI*u),24,68,red)
+ case '対比・並存':return T(360,99,'Concern',red,29)+P('M360 125l-25 45h50Z',red,4)+T(360,164,'!',red,26)+rail+dot(x,198,15,blue)+T(360,268,'Work continues',ink,27)
+ case '移転・継承':return node(156,248,'A')+node(564,248,'B')+R(x-51,151-88*Math.sin(Math.PI*u),102,46,blue)+T(x,182-88*Math.sin(Math.PI*u),'Task',paper)
  case '集約':return group(6,(i,d)=>R(352+d*(19+58*a),116+a*45*Math.sin(i*5),16,164,ink))+G(R(293,189,134,19,red),u**4)
  case '分離・区別':return group(3,(i,d)=>R(310+d*(100+56*u),125,100,146,[ink,blue,gold][i],4))
  case '選別':return N(24,i=>G(dot(220+i%6*56,113+Math.floor(i/6)*56,15,i%5?ink:red),i%5?1-u:1))
- case '位置・配置':return R(187,110,230,74,ink)+R(252+170*u,198,230,74,gold)+trail(417,84,417,303,red,2)
+ case '位置・配置':return R(152,110,230,74,ink)+T(267,158,'14:00',paper,31)+R(152+176*u,198,230,74,blue)+T(267+176*u,246,u<.5?'14:00':'14:30',paper,31)+trail(152,84,152,303,red,2)
  case '結果・影響':return R(183,120,275,150,ink)+N(5,i=>dot(225+i*48+(i===4?145*u:0),196+(i===4?100*u*u:0),19,gold))
  case '言い直し':return node(220,190,'A')+trail(172,226,172+96*Math.min(1,u*2),226-73*Math.min(1,u*2),red)+fade(T(360,202,'→',ink,40)+node(500,190,'B'))
  case '感覚・印象':return N(3,i=>{let r=12+125*u-i*26;return r>0?G('<circle cx="360" cy="198" r="'+r+'" fill="none" stroke="'+blue+'" stroke-width="6"/>',1-.85*u+i*.1):''})
- case '数量・程度':return R(145,172,430,52,pale)+R(145,172,40+390*u,52,blue)
- case '時間・順序':return rail+mark+group(3,(i,d)=>node(360+d*165,195,String(i+1)))+dot(x,273,12,red)
- case 'つながり':return dot(190,190,31)+dot(530,190,31)+P('M220 190Q360 '+(420-230*u)+' 500 190',blue,5)
+ case '数量・程度':return R(145,172,430,52,pale)+R(145,172,12+23*u,52,blue)+T(159,269,'Small')+T(553,269,'Large')
+ case '時間・順序':return trail(212,212,508,212)+node(212,212,'7')+node(508,212,'14')+T(360,311,'Day of the month')+R(449-296*u,90,118,56,blue)+T(508-296*u,127,'Release',paper,26)
+ case 'つながり':return node(168,198,'A')+node(552,198,'B')+trail(224,198,224+262*u,198,blue)+fade(P('M467 183l21 15 -21 15',blue,4)+T(360,151,'Cause?',ink,32))
  case '一致・照合':return N(4,i=>tile(225+90*i,130)+G(tile(225+90*i+(i===2?24*u:0),265-135*u,i===2?red:blue),.75))
- case '移動・経路':return P('M160 275Q360 -62 560 275',pale,8)+dot(x,275-674*u*a,23)
- case '接触・力':return dot(175+Math.min(u,.5)*290,198,40)+dot(400+Math.max(0,u-.5)*290,198,40,blue)
- case '状態変化':return R(255,93,210,210,u<.5?blue:ink,105*u)
+ case '移動・経路':return P('M160 275Q360 -62 560 275',pale,8)+N(5,i=>dot(160+100*i,275-674*i/4*(1-i/4),10,pale))+dot(720-x,275-674*u*a,23)+T(160,335,'First log')+T(560,335,'Latest log')
+ case '接触・力':{
+  // The lead fits through the cable hole. The plug stops against the underside.
+  const lift=Math.min(1,u/.62),pull=Math.max(0,(u-.62)/.38)
+  const tip=304-111*lift,slack=1-pull,left=195-80*lift-56*pull
+  const wire='M'+left+' 69 C'+(left+73)+' '+(69+83*slack)+' 320 '+(69-44*slack)+' 338 131 V'+tip
+  return R(188,190,26,156,'#bf9e7d',4)+R(521,190,26,156,'#bf9e7d',4)
+   +R(151,151,173,42,'#d3ac82',4)+R(352,151,242,42,'#d3ac82',4)
+   +P('M155 157H320M356 157H590','#efd1ac',7)
+   +R(403,55,138,85,ink,6)+R(410,62,124,71,'#d8e3e0',3)+R(384,140,175,11,'#82928d',4)
+   +P('M430 86h27m-27 14h70m-70 14h46','#90aead',5)
+   +P(wire,ink,12)+P('M'+(left+25)+' 42h-42l12 -10m-12 10l12 10',blue,4)
+   +R(309,tip,58,44,ink,6)+R(318,tip+44,40,30,'#9caaa9',2)
+   +R(324,tip+54,8,6,ink,1)+R(344,tip+54,8,6,ink,1)+R(316,tip+28,44,6,blue,2)
+   +G(P('M288 204l-13 7m18 7l-9 12m106 -26l13 7m-18 7l9 12',red,4),pull)
+ }
+ case '状態変化':return R(196,82,328,209,ink)+R(208,94,304,185,paper)+R(350,289,20,31,ink)+R(284,316,152,9,ink)+G(T(360,197,'Screen A',blue,34),a)+G(T(360,197,'Screen B',ink,34),u)
  case '構造・役割':return group(3,(i,d)=>R(301+d*62*a,172+d*(56+41*a),118,52,[ink,blue,gold][i]))
  case '条件・前提':return mark+rail+dot(Math.min(x,326)+Math.max(0,u-.65)*600,198,20,blue)+G(R(350,160,20,76,'#f8f6ef',0),u>.6?1:0)
  case '意図・判断':return group(2,(i,d)=>G(node(508,198+d*178,i?'B':'A'),i?a+.12:1))+trail(173,198,173+280*u,198-75*u,blue)
  case '理解・推論':return node(180,198,'1')+node(540,198,'3')+G(node(360,198,'?'),a)+G(node(360,198,'2'),u)
  case '伝達・対話':return node(136,198,'A')+node(584,198,'B')+R(175+304*u,134-52*Math.sin(u*Math.PI),66,43,blue)+trail(178+304*u,137-52*Math.sin(u*Math.PI),208+304*u,159-52*Math.sin(u*Math.PI),paper,2)+trail(238+304*u,137-52*Math.sin(u*Math.PI),208+304*u,159-52*Math.sin(u*Math.PI),paper,2)
- case '操作・実行':return R(232,142,256,112,u>.5?ink:pale,56)+dot(290+140*u,198,46,paper)
- case '評価・態度':return group(4,(i,d)=>trail(184,128+i*47,536,128+i*47,i===2?red:ink,i===2?20-17*u:4))
- case '抑制・防止':return mark+dot(150+180*(1-a*a),198,27,blue)
- case '取得・喪失':return R(232,130,256,136,pale)+dot(x,198,22,ink)
- case '表現の使い分け':return node(223,193,'A')+node(497,193,'B')+dot(223+274*u,276,11,red)
+ case '操作・実行':return R(232,142,256,112,u>.5?ink:pale,56)+dot(290+140*u,198,46,paper)+T(360,307,u>.5?'Running':'Ready',ink,28)
+ case '評価・態度':return N(4,i=>{
+  const y=128+i*47
+  return trail(184,y,536+(i===2?45*a:0),y,i===2?red:ink,i===2?6:4)
+ })+trail(536,100,536,306,pale,2)
+ case '抑制・防止':return mark+dot(486,198,27,pale)+T(486,274,'First')+T(239,274,'Duplicate')+dot(150+180*(1-a*a),198,27,blue)
+ case '取得・喪失':return dot(206+194*u,198,20,red)+N(5,i=>R(300+i*40,126+(i%3)*20,43,158,pale,6))+P('M112 198Q145 152 178 198Q145 244 112 198Z',ink,4)+dot(143+8*u,198,10)
+ case '表現の使い分け':return T(193,103,'One point',ink,28)+R(124,144,138,132,pale)+dot(193,210,16,blue)+T(477,103,'Two inquiries',ink,28)+N(2,i=>G(R(348+144*i,157,116,100,blue)+P('M'+(360+144*i)+' 170l46 37 46 -37',paper,4),Math.min(1,.22+Math.max(0,2*u-i))))
  case '出力・表示':return R(202,86,316,218,ink)+N(5,i=>R(240,128+i*32,Math.max(0,Math.min(1,u*5-i))*(230-18*i),10,paper))
- case '反復':return group(5,(i,d)=>dot(360+d*100,198,16,x>=360+d*100?blue:pale))+dot(x,142-46*Math.abs(Math.sin(4*Math.PI*u)),15,red)
+ case '反復':return group(5,(i,d)=>dot(360+d*100,198,16,x>=360+d*100?blue:pale))+dot(x,142-46*Math.abs(Math.sin(4*Math.PI*u)),15,red)+N(5,i=>G(P('M'+(146+i*100)+' 254l10 10 20 -22',blue,5),u>=i/4?1:0))
  case '通過・承認':return R(345,70,30,84,ink)+R(345,242,30,84,ink)+dot(x,198,27,blue)+fade(T(493,123,'✓',ink,40))
  default:throw Error('Unknown concept')
  }
@@ -119,8 +144,8 @@ const map=[
  [
   "境界・基準",
   "Threshold",
-  "Watch a value cross a fixed mark.",
-  "The value fell below the target.",
+  "Yesterday was 70. Today is higher. Does that mean we met the target?",
+  "Actual performance was below target.",
   "実績が目標を【下回りました】。"
  ],
  [
@@ -140,14 +165,14 @@ const map=[
  [
   "対比・並存",
   "Contrast",
-  "Hold two facts in view at once.",
+  "The concern stays in place. Does the work stop?",
   "Despite some concerns, work is progressing.",
-  "懸念は【ありつつ】も、作業は進んでいます。"
+  "懸念は【ありつつも】、作業は進んでいます。"
  ],
  [
   "移転・継承",
   "Handover",
-  "Follow the same object into new hands.",
+  "Who has the task at the end?",
   "I’ll take over the investigation.",
   "調査は私が【引き継ぎます】。"
  ],
@@ -175,14 +200,14 @@ const map=[
  [
   "位置・配置",
   "Position",
-  "Move a marker against a fixed background.",
-  "Move the meeting back half an hour.",
+  "The top bar stays in place. Watch the start of the lower one.",
+  "Move the meeting 30 minutes later.",
   "会議を30分後ろに【ずらします】。"
  ],
  [
   "結果・影響",
   "Impact",
-  "Look for the change left behind.",
+  "One coin leaves the wallet. What has actually changed?",
   "Has anyone suffered actual harm?",
   "利用者に【実害】は出ていますか。"
  ],
@@ -203,63 +228,63 @@ const map=[
  [
   "数量・程度",
   "Scale",
-  "Turn the dial and watch the amount change.",
+  "Look at the size of the difference against the whole scale.",
   "The difference is minor.",
   "差は【軽微】です。"
  ],
  [
   "時間・順序",
   "Timing",
-  "Place the event before or after a turning point.",
+  "Follow the release date from the 14th to the 7th.",
   "Bring the release forward by a week.",
   "公開を一週間【前倒し】します。"
  ],
  [
   "つながり",
   "Connection",
-  "Trace a thread between two things.",
+  "A came first. Did it cause B?",
   "Are these events causally linked?",
   "この二つに【因果関係】はありますか。"
  ],
  [
   "一致・照合",
   "Matching",
-  "Overlay two records and spot the difference.",
+  "Which field fails to line up?",
   "Reconcile the records against the ledger.",
   "台帳とデータを【照合します】。"
  ],
  [
   "移動・経路",
   "Path",
-  "Follow an object along its route.",
+  "Start with the latest log and work backward.",
   "Trace the logs back to the source.",
   "ログを【遡って】原因を探します。"
  ],
  [
   "接触・力",
   "Contact",
-  "Watch what happens when surfaces meet.",
-  "The cable caught on the desk.",
+  "Watch the plug under the desk. What stops moving when you pull?",
+  "The cable got caught on the desk.",
   "ケーブルが机に【引っかかりました】。"
  ],
  [
   "状態変化",
   "Change",
-  "Compare the same thing before and after.",
+  "The display changes without anyone flipping a switch.",
   "The screen changes automatically.",
   "画面が自動で【切り替わります】。"
  ],
  [
   "構造・役割",
   "Structure",
-  "See how a part fits into the whole.",
+  "How many pieces make up the whole?",
   "The system consists of three parts.",
   "このシステムは三つの部分【からなります】。"
  ],
  [
   "条件・前提",
   "Preconditions",
-  "Identify what must hold first.",
+  "What must happen before the dot can pass?",
   "We assume that the data is correct.",
   "データが正しいこと【を前提にします】。"
  ],
@@ -273,49 +298,49 @@ const map=[
  [
   "理解・推論",
   "Reasoning",
-  "Use a clue to fill in a missing step.",
+  "Which piece makes the sequence clear?",
   "We finally found a clue.",
   "ようやく【手がかり】が見つかりました。"
  ],
  [
   "伝達・対話",
   "Communication",
-  "Follow a message from speaker to listener.",
+  "What does B need to hear from A?",
   "Please let the team know that.",
   "チームに【その旨】を伝えてください。"
  ],
  [
   "操作・実行",
   "Action",
-  "Picture the step that gets the job done.",
+  "One switch starts the job.",
   "Run the batch tonight.",
   "今夜、【バッチを走らせます】。"
  ],
  [
   "評価・態度",
   "Evaluation",
-  "Notice the standard behind a judgment.",
+  "Watch the one line the artisan keeps adjusting.",
   "The artisan cares about every detail.",
   "細部に職人の【こだわり】を感じます。"
  ],
  [
   "抑制・防止",
   "Restraint",
-  "Stop an action before it goes too far.",
+  "Watch where the second attempt stops.",
   "Prevent duplicate submissions.",
   "二重送信を【防ぎます】。"
  ],
  [
   "取得・喪失",
   "Gain and loss",
-  "See what enters or leaves your hands.",
+  "The object is still there. Can you keep it in sight?",
   "I lost sight of the goal.",
   "目的を【見失いました】。"
  ],
  [
   "表現の使い分け",
   "Usage",
-  "Swap the wording and notice the nuance.",
+  "Count the point separately from the incoming messages.",
   "We raised one point and received two inquiries.",
   "指摘は一【点】、問い合わせは二【件】です。"
  ],
@@ -329,7 +354,7 @@ const map=[
  [
   "反復",
   "Repetition",
-  "Repeat the action each time the event occurs.",
+  "Each arrival calls for another check.",
   "Please check each time.",
   "【その都度】確認してください。"
  ],
@@ -338,7 +363,7 @@ const map=[
   "Passage",
   "Follow a request through a checkpoint.",
   "The request passed review.",
-  "【申請が通りました】。"
+  "申請が【通りました】。"
  ]
 ]
 
@@ -561,7 +586,46 @@ function paintSky(){
 }
 let library=[],c=1,j=3,m=0,u=0,frame=0,idx=0,mix=false,queue=[],scores=[],ja=true
 try{ja=localStorage.grassNav!=='en'}catch{}
-const prompts=map.map((d,i)=>[i,d[3],d[4]]).concat(tests.map(([q,a],i)=>[Math.floor(i/2),q,a]))
+// Lessons follow map order. Keep the visual example separate from production practice.
+// [expression, core image, usage, new situation, model answer, why it works]
+const study=[
+ ["あくまで", "Limit how far a claim goes.", "Here the speaker sets a boundary on the claim. 私個人の意見 names whose view it is. あくまで blocks the inference that everyone agrees.", "Tell the team that the sample data is for testing only.", "このデータは【あくまで】テスト用です。", "テスト用 limits the intended use. あくまで heads off the assumption that the data is suitable for production."],
+ ["〜うちは", "While this state lasts, the statement holds.", "A continuing state defines the window. 明るいうちは読める describes an ability that lasts. 明るいうちに読む places one action inside that window.", "You can still make changes while the form is a draft.", "下書きの【うちは】、まだ修正できます。", "下書き is a noun, so it takes の before うちは. The chance to edit lasts as long as the draft state does."],
+ ["〜に応じて決める", "A different input leads to a different choice.", "The noun before に is the factor you respond to. The choice comes before を決める. Ask yourself which one changes first.", "Choose how much detail to give based on the listener’s experience.", "相手の経験【に応じて】、どこまで説明するかを【決めます】。", "相手の経験 is the input. どこまで説明するか is the decision, expressed as an embedded question."],
+ ["下回る（したまわる）", "The result stays below a reference point.", "In A が B を下回る, compare A with B. 下がる describes a decrease over time. Here 80 is higher than yesterday’s 70, yet still 20 short of the target.", "The goal was 2 seconds. The response took just 1.5 seconds. Report the good news using the goal as your reference.", "応答時間は1.5秒で、目標の2秒を【下回りました】。", "The comparison is 1.5 < 2. A shorter response time is good here. The benchmark alone tells you which verb to use."],
+ ["あり得る（ありえる・ありうる）", "One possible path is enough.", "あり得る leaves a possibility open. It says nothing about how likely it is. In polite speech use あり得ます（ありえます）.", "A teammate thinks duplicate submissions are impossible. Explain that they can happen if the connection is unstable.", "通信が不安定な場合は、二重送信も【あり得ます】。", "も adds duplicate submission to the possible outcomes. あり得ます leaves the actual probability open."],
+ ["自体（じたい）", "Focus on the thing itself.", "Attach 自体 to the noun you are isolating. は can contrast that one component with its surroundings.", "The file itself is fine. The problem is how we read it.", "ファイル【自体】には問題ありません。読み込み方に問題があります。", "自体 isolates the file. には contrasts it with the way it is read."],
+ ["ありつつも", "Two facts coexist despite a tension.", "The first fact remains true. も signals that the second fact runs against what someone might expect from the first.", "You had some doubts but still decided to accept the role.", "迷いは【ありつつも】、引き受けることにしました。", "The doubts were still there at the moment of acceptance. ありつつも keeps both facts in the sentence."],
+ ["引き継ぐ（ひきつぐ）", "The work stays the same as responsibility changes hands.", "Use から for the person you take over from, に for the next owner. 引き続き tells us the work continues without specifying a handover.", "Tell a colleague you took over monthly reporting from your predecessor.", "前任者から月次報告の業務を【引き継ぎました】。", "前任者から gives the source. The subject is the new owner of the work."],
+ ["束ねる（たばねる）", "Many things held together as one.", "束ねる suggests something holding the parts together. 集める only brings them to one place. A leader can hold a team together too.", "Say that she leads a team of ten engineers.", "彼女は10人のエンジニアを【束ねています】。", "The engineers form one team under her leadership. The image of a bundle carries over to people."],
+ ["切り分ける（きりわける）", "Separate possibilities so you can test them independently.", "In debugging, identify which side to investigate. You can start 切り分け before you know the cause or its fix.", "Suggest isolating whether the fault is in the screen or the server.", "画面側の問題か、サーバー側の問題か、まず【切り分けましょう】。", "The two か phrases give alternatives to test. ましょう invites your teammate to start investigating with you."],
+ ["絞り込み（しぼりこみ）", "Apply a condition to narrow the candidates.", "絞り込み is the noun. With 絞り込む, use で for the filter and に for the number of items left.", "Tell the team you narrowed the candidates down to three.", "候補を3件に【絞り込みました】。", "に marks the size of the remaining set. 3件に means down to three, while 3件を would identify three items to filter."],
+ ["ずらす", "Move something relative to its original position.", "A person intentionally moves the object, so use をずらす. When reporting that the positions are off, say 位置がずれる.", "Ask someone to move the chart slightly to the left.", "グラフを少し左に【ずらしてください】。", "左に gives the direction. を marks the chart as the object you want the other person to move."],
+ ["実害（じつがい）", "Check what was actually lost.", "An error may create risk. 実害 asks whether harm has already occurred. 実害はない rules out harm. 実害は未確認 leaves room for later evidence.", "Only the amount displayed was wrong. No actual loss has been confirmed so far.", "金額の表示に誤りがありましたが、現時点では【実害】は確認されていません。", "現時点では limits the report to what you know now. 確認されていません leaves the investigation open."],
+ ["っていうか", "Replace your first wording with a closer one.", "In AっていうかB, keep A provisional and listen for B. なんというか can come before any wording when you are still searching.", "You called a task difficult. Correct yourself and say it is time-consuming.", "難しい【っていうか】、時間がかかるんです。", "The second description corrects the first. In a formal report, 難しいというより、時間がかかります would sound more natural."],
+ ["味わい（あじわい）", "Several impressions form one distinctive character.", "味わい is the quality you appreciate as impressions build up. 余韻 is what lingers afterward.", "Say that a handwritten letter has a special charm.", "手書きの手紙には独特の【味わい】があります。", "手書き gives the letter its distinctive quality. 味わい works here even without a physical taste."],
+ ["軽微（けいび）", "A small effect on a much larger scale.", "軽微 is a formal judgment that the extent is slight. It still allows for some impact.", "Report that the delay had only a minor effect on operations.", "遅延による業務への影響は【軽微】でした。", "業務への影響 names what you measured. 軽微でした makes a restrained assessment of its size."],
+ ["前倒し（まえだおし）", "Shift the same event to an earlier time.", "Move the event left on a timeline. 早める is general. 前倒し implies an existing plan. 後ろ倒し moves it later.", "Ask whether the review can move from Friday to Wednesday.", "レビューを金曜から水曜に【前倒し】できますか。", "金曜から is the original slot. 水曜に is the new one. The event itself stays the same."],
+ ["因果関係（いんがかんけい）", "Does one event actually cause the other?", "相関 means two things vary together. 因果関係 requires a causal link. One event happening first is insufficient.", "Explain that a causal link between the release and the outage has yet to be established.", "リリースと障害の【因果関係】はまだ確認できていません。", "まだ確認できていません leaves causation open. Saying 関係ありません would rule out a connection."],
+ ["照合する（しょうごうする）", "Compare records to find matches and differences.", "A と B を照合する describes the checking process. 一致する describes a possible result of that check.", "Ask a colleague to check the invoice against the order.", "請求書と注文書を【照合してください】。", "The two documents are the inputs to the check. This request leaves the outcome open."],
+ ["遡る（さかのぼる）", "Trace a path back toward its source.", "Start at the newest point and move backward. まで marks how far you go. This works for both time and physical routes.", "Say you checked records going back three months.", "3か月前まで【遡って】記録を確認しました。", "Start from now and follow the records backward. 3か月前まで sets the limit of the search."],
+ ["引っかかる（ひっかかる）", "Something catches and interrupts smooth movement.", "A が B に引っかかる. が marks what gets caught. に marks the obstacle. 触れる describes contact alone. Here the plug stays caught as you pull.", "The figures match, but one detail in the explanation still bothers you. Say so in a meeting.", "数字は合っていますが、説明の中で一点だけ【引っかかる】ところがあります。", "Think of the plug stopping the cable. One detail stops you from fully accepting the explanation. 一点だけ softens the objection by narrowing it to one issue."],
+ ["切り替わる（きりかわる）", "One state gives way to another.", "In 画面が切り替わる, the screen changes. When you perform the switch yourself, use を切り替える.", "Tell a user that the display will automatically switch to English.", "表示が自動的に英語に【切り替わります】。", "表示が puts the display in focus. 自動的に makes clear that no user action is required."],
+ ["〜からなる", "Name the parts that make up a whole.", "Start with the whole. The list before から names its components. In a noun phrase, 三章からなる報告書 means a report consisting of three chapters.", "Describe a committee made up of representatives from four departments.", "四つの部署の代表者【からなる】委員会です。", "The phrase ending in からなる modifies 委員会. The representatives are its members."],
+ ["〜を前提にする", "A plan rests on an assumption.", "The assumption is what the plan relies on. It may still need confirmation. Compare に応じて, where a change calls for a different choice.", "Explain that your estimate assumes the current API will stay unchanged.", "現行のAPIを変更しないこと【を前提に】見積もりました。", "こと turns the unchanged API into an assumption. を前提に connects it to the estimate."],
+ ["狙い（ねらい）", "Identify the intended effect.", "狙い asks what the person wants to achieve. 結果 is what actually happens. They may differ.", "Explain that the change aims to prevent typing mistakes.", "今回の変更の【狙い】は入力ミスを防ぐことです。", "The change is the means. 入力ミスを防ぐこと names the intended outcome."],
+ ["手がかり（てがかり）", "Use one clue to fill in a missing step.", "A 手がかり gives you somewhere to start. It may suggest an explanation without proving it.", "Say you used a timestamp as a clue to investigate the cause.", "タイムスタンプを【手がかり】に原因を調べました。", "The timestamp directs your search. を手がかりに explains how you used it."],
+ ["その旨（そのむね）", "Pass along the point just mentioned.", "その旨 compresses a message you have already stated. Listeners need a clear antecedent. It is common in formal requests.", "The delivery date changed. Tell the customer that you already informed accounting of that fact.", "納期が変更になりましたので、経理部にも【その旨】を伝えました。", "その旨 points back to the change in delivery date. The listener can recover the whole message from that short phrase."],
+ ["バッチを走らせる", "Start a process and let it run.", "The operator starts the job with を走らせる. バッチが走っている describes the job while it is running.", "Ask the team to run the batch again after correcting the data.", "データを修正した後、もう一度【バッチを走らせてください】。", "修正した後 sets the order of operations. もう一度 asks for a rerun."],
+ ["こだわり", "A personal standard directs attention to a detail.", "The same attention can express pride or become excessive. Listen for whether the speaker values the result or worries about the cost.", "Say that insisting too much on details delayed the release.", "細部への【こだわり】が強すぎて、公開が遅れました。", "強すぎて turns attention to detail into a criticism and connects it to the delay."],
+ ["防ぐ（ふせぐ）", "Stop an unwanted outcome before it occurs.", "The unwanted event takes を. If it already happened, use 再発を防ぐ for preventing it from happening again.", "Explain why you added the check after the incident.", "再発を【防ぐ】ために、チェックを追加しました。", "再発 names the future event you want to prevent. ために connects that purpose to the new check."],
+ ["見失う（みうしなう）", "Lose sight of something you were tracking.", "The object still exists. You lose track of it. A goal or the main point of an explanation can disappear from attention too.", "Say that focusing on details made you lose sight of the main issue.", "細かい点に気を取られて、論点を【見失いました】。", "The details took over your attention. 論点 is the thing you had been following."],
+ ["点（てん）と件（けん）", "What kind of thing are you counting?", "Use 点 for individual points and 件 for separate cases or requests. The same email can count as one inquiry and contain several points.", "One inquiry contains three points to confirm. Report both counts.", "一【件】の問い合わせに、確認事項が三【点】あります。", "Count the incoming message once with 件. Count the separate items inside it with 点."],
+ ["出る（でる）", "A result becomes visible.", "結果が出る describes a result appearing. 結果を出す emphasizes achieving a result.", "Tell a coworker that an error appears only on the second attempt.", "二回目だけエラーが【出ます】。", "エラー is what appears, so it takes が. だけ restricts the symptom to the second attempt."],
+ ["その都度（そのつど）", "A fresh response each time the event occurs.", "毎回 counts repeated occasions. その都度 connects an action to each occurrence as it arises.", "Say that the team updates the document whenever the specification changes.", "仕様が変わったら、【その都度】資料を更新します。", "The change is the trigger. その都度 asks for a separate update whenever it happens."],
+ ["通る（とおる）", "Pass through a gate or satisfy a check.", "申請が通る describes successful approval. 申請する only tells us it was submitted. テストが通る works similarly.", "Tell your lead that all the tests finally passed.", "ようやくすべてのテストが【通りました】。", "すべてのテストが names what passed. ようやく conveys the effort or wait before success."]
+]
+const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i)=>[Math.floor(i/2),q,a,why]))
 const tagged=(r,k)=>String(r['関連タグ']||'').split(/[,、]/).some(t=>t.trim().replace(/^概念：/,'概念:')==='概念:'+map[k][0])
 // Family exploration is read-only. Keep only card IDs and UI state in browser history.
 const dock=$('dock')
@@ -756,19 +820,24 @@ function play(){
  frame=requestAnimationFrame(tick)
 }
 function concept(n){c=n;j=n*3;m=c<3?0:1;idx=c;mix=false;render()}
-function mode(n){m=n;idx=c<3&&n===2?map.length+c*2+(j%2):c;render()}
+function mode(n){
+ m=n
+ // With three scene choices, give each one a different transfer problem.
+ idx=m===2&&c<3&&j%3!==0 ? map.length+c*2+(j%3)-1 : c
+ render()
+}
 function place(n){j=c*3+n;render()}
 function render(){
  pauseScene()
  $('lesson').hidden=false
  $('finish').hidden=true
  $('navigation').hidden=$('modes').hidden=$('compare').hidden=$('deck').hidden=mix
- $('head').textContent=mix?'Say it in Japanese.':c<3?data[c][2]:map[c][2]
+ $('head').textContent=m===2?'Say it in Japanese.':m===0?data[c][2]:study[c][1]
  $('places').hidden=m!==0
  $('answer').hidden=true
  $('reveal').textContent='Reveal Japanese'
  $('play').hidden=$('pic').hidden=m===2
- $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:''
+ $('caption').textContent=m===2?prompts[idx][1]:m===0?cards[j][1]:c<3?data[c][5]:map[c][2]
  $('caption').hidden=!$('caption').textContent
 
  $('rating').hidden=!mix
@@ -778,17 +847,24 @@ function render(){
  $('related').textContent=c<3?data[c][6]:''
  $('practicePair').hidden=true
  labels()
- if(m!==2){draw(c===0?1:0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play()}
+ if(m!==2){
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('pic').setAttribute('aria-label',$('caption').textContent+' Use left and right to compare the two ends.')
+  draw(still && c!==1 ? 1 : 0)
+  if(!still)play()
+ }
 }
 function answer(){
  const box=$('answer')
  box.hidden=!box.hidden
  $('reveal').textContent=box.hidden?'Reveal Japanese':'Hide Japanese'
- const line=m===0?cards[j][2]:prompts[idx][2]
+ const line=m===0?cards[j][2]:m===1?map[c][4]:prompts[idx][2]
  $('ref').textContent=map[c][0]+' · '+map[c][1]
- $('word').textContent=c<3?data[c][3]:''
+ $('word').textContent=study[c][0]
  $('sentence').innerHTML=line.replaceAll('【','<mark>').replaceAll('】','</mark>')
- $('meaning').textContent=m===0?cards[j][3]:m===1?prompts[idx][1]:map[c][2]
+ $('meaning').textContent=m===0?cards[j][3]:m===1?map[c][3]:prompts[idx][3]
+ $('nuance').hidden=m!==1
+ $('nuance').textContent=m===1?study[c][2]:''
  if(!box.hidden)box.scrollIntoView({block:'nearest'})
 }
 function advance(){if(m===0)place((j+1)%3);else if(m===1)mode(2);else openSky('near')}
