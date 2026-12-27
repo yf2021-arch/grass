@@ -498,6 +498,24 @@ const additions = [
   core: ["両側から挟む", "Sandwich", "Bring two slices of bread together around the filling.", "Put ham between two slices of bread.", "パンにハムを【挟みました】。"],
   study: ["挟む（はさむ）", "What lies between the two sides?", "Two sides hold something between them. You can also insert a break between two parts of a meeting.", "Suggest taking a short break before continuing.", "少し休憩を【挟んで】から、続きを話しましょう。", "The break sits between two stretches of conversation."],
   compare: [["包む", "Fold the edges around the contents.", null, ["包む"]], ["囲う", "Set a boundary around an area.", null, ["囲う"]]]
+ },
+ {
+  phrase: "とどめる", motif: "limit", terms: ["とどめる","留める（とどめる）","にとどめる","〜にとどめる"],
+  core: ["範囲内に収める","Keep within","Draw a boundary around the work you intend to do.","Keep the changes to a minimum.","修正は必要最小限に【とどめます】。"],
+  study: ["とどめる","Where will you draw the line?","A person sets the limit in 被害を最小限にとどめる. Compare 被害が小規模にとどまる, which describes the outcome.","Tell the team you’ll only investigate the cause today.","今日は原因の調査に【とどめます】。","に marks the point you choose to stop at."],
+  compare: [["とどまる","The impact stays local: 影響は一部にとどまった。"],["とどめる","Someone contains it: 影響を一部にとどめた。"]]
+ },
+ {
+  phrase: "滞る", motif: "queue", terms: ["滞る","とどこおる"],
+  core: ["流れの停滞","Stalled flow","Watch the queue build up at one narrow passage.","Approvals are piling up.","承認作業が【滞っています】。"],
+  study: ["滞る（とどこおる）","Where does the flow slow down?","A process that should move along smoothly gets held up. Work may still be getting through.","Explain that testing is held up because the data is late.","データの到着が遅れて、テストが【滞っています】。","が marks the process that is falling behind."],
+  compare: [["遅れる","Something runs late against a schedule."],["滞る","Progress is held up along the way."]]
+ },
+ {
+  phrase: "せっかく", motif: "mountain", terms: ["せっかく","折角","せっかくの","せっかくだし","せっかく〜のに"],
+  core: ["機会を生かす","A precious chance","You made the trip. What would make it worthwhile?","We came all this way. Let’s take a photo.","【せっかく】ここまで来たんだし、写真でも撮ろう。"],
+  study: ["せっかく","What would you hate to waste?","A rare opportunity, someone’s effort or a kindness matters to you. The ending tells us how things turn out.","Decline a kind invitation because you already have plans.","【せっかく】誘ってくれたのに、その日は予定があるんだ。","のに lets the other person hear your regret."],
+  compare: [["せっかく","Value the opportunity or effort."],["どうせなら","Given that we’re doing it anyway, choose the better option."]]
  }
 ]
 const firstAddition = map.length
@@ -510,8 +528,112 @@ const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i
 // The sentence itself is the key. A corrected line can never play an older recording.
 const LESSON_ID = 'ES-atlas'
 const plainLine = line => line.replace(/[【】]/g, '').trim()
+// One entry per existing star, independent of its position in the sky.
+// [English cue, visual motif, situation, marked answer, note after reveal]
+export const imagination = {
+ '遡る': {
+  title:'Against the current',
+  scenes:[
+   ['Salmon','river','Follow a salmon back toward its spawning grounds.','サケが産卵のために川を【遡ります】。','さかのぼる · 川を marks the path. The fish is a memory cue.'],
+   ['Logs','logs','The error is older than today’s batch. Tell your lead what you’ll check.','先週までログを【遡って】確認してみます。','まで gives the oldest point you plan to check.'],
+   ['Origin','timeline','The festival began four centuries ago. Trace its roots.','この祭りの起源は四百年前に【遡ります】。','に points to the origin itself.'],
+   ['Flashback','timeline','Take your listener back to the night before the release.','話はリリース前夜に【遡ります】。','話は…に遡る opens a flashback.'],
+   ['First sign','warning','Ask a teammate to go back as far as the first warning.','最初の警告が出た時点まで【遡って】みてください。','A point in a sequence works just as well as a date.']
+  ]
+ },
+ 'とどめる': {
+  title:'Set a limit, keep a memory',
+  scenes:[
+   ['Damage','fire','A small fire breaks out. Describe how the team limited the damage.','初期消火で被害を最小限に【とどめました】。','Think of a firebreak. The team deliberately limited the spread.'],
+   ['Patch','limit','Suggest keeping this release to a temporary fix.','今回は暫定対応に【とどめましょう】。','The temporary fix sets the limit. A permanent fix can follow later.'],
+   ['Memory','memory','You want to keep this view long after you leave.','この景色を記憶に【とどめて】おきたい。','Here, what you keep is a memory. The image of a boundary becomes a way of retaining it.'],
+   ['Advice','memoryNote','A mentor shares a lesson you want to carry with you.','先生の言葉を心に【とどめて】おきます。','心に suggests taking the words to heart.'],
+   ['Meeting','note','There’s one minute left. Say you’ll just give an overview.','今日は概要の説明に【とどめます】。','に marks how far the explanation will go.']
+  ]
+ },
+ '滞る': {
+  title:'A flow gets held up',
+  scenes:[
+   ['Water','queue','Fallen leaves collect in a channel. The water barely moves.','落ち葉で水の流れが【滞っています】。','とどこおる · Picture something that should be moving.'],
+   ['Review','logs','Three changes are waiting. Explain why the release is late.','レビューが【滞っていて】、リリースが遅れています。','The review process stalls. The release misses its date.'],
+   ['Supplies','queue','Heavy snow cuts off deliveries to the village.','大雪で物資の輸送が【滞りました】。','The interrupted flow can be goods in transit.'],
+   ['Rent','rent','The landlord hasn’t received the rent for two months.','家賃の支払いが二か月も【滞っています】。','Regular payments can fall into arrears.'],
+   ['All clear','pulse','Report that the migration went smoothly.','移行作業は【滞りなく】完了しました。','滞りなく（とどこおりなく）is a useful formal way to report smooth completion.']
+  ]
+ },
+ '包む': {
+  title:'What surrounds you?',
+  scenes:[
+   ['Gift','gift','Wrap a birthday gift in blue paper.','誕生日のプレゼントを青い紙で【包みました】。','つつむ · The gift takes を. The material takes で.'],
+   ['Fog','fog','At dawn, the whole town disappears into mist.','夜明けの町は霧に【包まれていました】。','From inside the scene, the mist surrounds you.'],
+   ['Silence','night','The last train leaves. Silence settles over the station.','終電が出ると、駅は静寂に【包まれました】。','Even the absence of sound can fill a space.'],
+   ['Mystery','mountain','No one can explain how this lake formed.','この湖の成り立ちは謎に【包まれています】。','The mystery hides the facts like fog hides the town.'],
+   ['Tact','pill','Ask a friend to soften a blunt remark.','もう少しオブラートに【包んで】言ってくれない？','Imagine wrapping bitter medicine in a thin edible film. This is a casual request.']
+  ]
+ },
+ 'せっかく': {
+  title:'A chance worth taking',
+  scenes:[
+   ['The trip','mountain','You came all this way. Suggest a dip in the hot spring.','【せっかく】ここまで来たんだし、温泉にでも入ろうよ。','Close to 来都来了. でも makes this an easygoing suggestion.'],
+   ['Fog','fog','You finally made it to the viewpoint. Fuji is nowhere in sight.','【せっかく】来たのに、富士山が全然見えない。','のに turns the effort into disappointment.'],
+   ['Punchline','camera','“Let’s take a picture anyway.” “Of what?” Wait a beat…','「【せっかく】だし、写真でも撮ろうよ」「何を？」「霧を。」','The pause sets up a mountain photo. The fog that ruined it becomes the subject.'],
+   ['Invitation','note','Politely decline an offer you appreciate.','【せっかく】のお誘いですが、今回は失礼します。','Acknowledge the kindness before declining.'],
+   ['Review','logs','You already built a test environment. Suggest trying a failure case too.','【せっかく】テスト環境を作ったんだから、異常系も試してみよう。','んだから turns earlier effort into a reason to act.']
+  ]
+ },
+ 'あくまで': {
+  title:'Draw the line',
+  scenes:[
+   ['Estimate','limit','A client takes the rough estimate as the final bill. Clarify.','この金額は【あくまで】概算です。','Limit the status of the figure. The amount itself stays the same.'],
+   ['Cause','logs','The logs suggest a cause. It still needs verification.','これは【あくまで】仮説です。','The claim goes no further than a hypothesis.'],
+   ['Opinion','note','Give your view without speaking for the whole team.','これは【あくまで】私個人の意見です。','The boundary is who you represent.'],
+   ['Example','limit','Show a sample implementation without making it mandatory.','【あくまで】実装例の一つです。','Leave room for alternatives.'],
+   ['Resolve','mountain','Despite the objections, she stood by her plan.','彼女は【あくまで】自分の案を貫きました。','Here the line holds firm. With 貫く, the emphasis shifts to persistence.']
+  ]
+ },
+ 'その都度': {
+  title:'Each time it happens',
+  scenes:[
+   ['Bell','bell','Whenever the bell rings, the dog runs to the door.','ベルが鳴ると、犬は【その都度】玄関に走っていきます。','そのつど · Pair each ring with one response.'],
+   ['Issues','pulse','Ask a new teammate to report problems as they arise.','問題が見つかったら、【その都度】報告してください。','This rules out waiting to send one final summary.'],
+   ['Expenses','receipt','Do you need a receipt for each purchase?','買い物をしたら、【その都度】領収書をもらう必要がありますか。','Each purchase is a fresh occasion to ask for a receipt.'],
+   ['Lookup','pulse','You look up unfamiliar words as you encounter them.','知らない言葉が出てきたら、【その都度】調べています。','No fixed interval. An unfamiliar word triggers the lookup.'],
+   ['Batch','bundle','Suggest sending a single daily summary instead.','【その都度】送らずに、一日分をまとめて送りましょう。','The negative breaks the one-event, one-response pattern.']
+  ]
+ },
+ '束ねる': {
+  title:'Many become one',
+  scenes:[
+   ['Stems','flowers','Tie the flowers together with a ribbon.','花をリボンで【束ねました】。','たばねる · Separate stems become a single bunch.'],
+   ['Cables','cables','Ask someone to tidy the cables under the desk.','机の下のケーブルを【束ねて】もらえますか。','The individual cables stay distinct inside the bundle.'],
+   ['Hair','bundle','Before cooking, she ties her hair back.','料理を始める前に、髪を後ろで【束ねました】。','The strands gather at one point.'],
+   ['Requests','note','Group similar requests into one proposal.','似た要望を【束ねて】、一つの案にまとめました。','First gather the requests, then shape a proposal.'],
+   ['Team','bundle','Describe a leader who brings three teams together.','彼は三つの開発チームを【束ねています】。','The tie becomes leadership. The teams still have their own identities.']
+  ]
+ }
+}
+
+// Crossings use phrase keys, so a link never depends on a second copy of a lesson.
+// [source, destination, kind in Japanese / English, reason in Japanese / English]
+export const crossings = [
+ ['遡る','滞る','イメージ','Image','流れに逆らう・流れが鈍る','Go upstream or get held up'],
+ ['遡る','とどめる','調査','Work','どこまで調べ、どこで止める？','How far back? Where to stop?'],
+ ['遡る','その都度','時間','Time','後から追う・その場で対応','Look back or act each time'],
+ ['滞る','とどめる','対比','Contrast','進まない・意図的に抑える','A delay or a deliberate limit'],
+ ['滞る','束ねる','仕事','Work','滞った依頼を一つに','Group pending requests'],
+ ['とどめる','あくまで','限定','Scope','行動の限度・発言の範囲','Limit an action or a claim'],
+ ['とどめる','包む','イメージ','Image','内に保つ・外から囲む','Keep in or surround'],
+ ['あくまで','せっかく','会話','Dialogue','範囲を守る・機会を生かす','Stick to scope or do more'],
+ ['あくまで','遡る','調査','Work','仮説から過去の記録へ','Check a hypothesis against old logs'],
+ ['せっかく','包む','場面','Scene','霧の中の富士山','A trip to misty Fuji'],
+ ['せっかく','その都度','機会','Occasion','貴重な一度・毎回','A special chance or every time'],
+ ['その都度','束ねる','対比','Contrast','一件ずつ・一つにまとめる','One by one or as a group'],
+ ['束ねる','包む','動作','Action','花束を作って紙で包む','Tie the stems, then wrap them']
+]
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
+ for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 

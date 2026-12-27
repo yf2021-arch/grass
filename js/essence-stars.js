@@ -103,3 +103,83 @@ export function starArt(index,u,other,tone){
  const wash=['#dcece5','#f2e3d4','#e5e6f3','#eee6d2','#f0dfc8'][Math.floor(index/5)]
  return '<svg x="0" y="0" width="720" height="395" viewBox="0 -64 580 324">'+image(index,u,other,tone,wash)+'</svg>'
 }
+
+// Interactive concept diagrams for Imagine. Only built-in keys select artwork.
+export function sceneArt(key,u){
+ const ink='#234e50', warm='#bd5636', teal='#478681', white='#fffaf0', sun='#eeb660'
+ const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const dot=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`
+ const box=(x,y,w,h,col,r=6)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="${r}"/>`
+ const line=(d,color,width=4,fill='none')=>`<path d="${d}" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${width}" fill="${fill}"/>`
+ const place=(x,y,art,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle})">${art}</g>`
+ const gradient='<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#c1deda"/><stop offset="1" stop-color="#ffdfb2"/></linearGradient><clipPath id="panorama"><rect x="8" y="6" width="704" height="382" rx="42"/></clipPath></defs>'
+ const night=key==='night'
+ const sky=box(0,0,720,395,night?'#244756':'url(#dusk)')+dot(537,94,49,night?white:'#ffcd7d')
+ const hills=line('M0 180L110 110L190 158L290 101L350 150L490 110L580 160L720 106V395H0Z','none',0,'#90b8ad')
+ const fuji=line('M90 253Q226 202 321 68H399Q485 204 640 253Z','none',0,'#597c8c')+
+   line('M260 146Q292 111 321 68H399L456 146L395 119L407 145L361 115L333 145L330 118Z','none',0,white)
+ const water=box(0,247,720,154,'#629797')+seq(16,i=>box((i*113+u*60)%780-65,263+i%5*26,52,4,'#b7d8c9'))
+ const trees=seq(9,i=>place(i*91,243,line('M-46 0L0 -88L46 0Z','none',0,ink),0))
+ const card=box(55,42,610,311,white,26)
+ const check=(x,y)=>place(x,y,line('M-18 0l13 14 26 -33',teal,8))
+ function picture(){
+  switch(key){
+   case 'river': {
+    const fish=line('M-78 0Q-11 -43 56 -4L91 -30L85 0L91 30L56 5Q-10 45 -78 0Z',ink,4,'#d67c58')+
+      line('M-73 4Q-20 10 53 0Q-15 41 -73 4','none',0,'#ffdfb2')+
+      line('M-19 -20L11 -40L23 -17M-42 -13Q-31 0 -42 14',ink,4)+dot(-56,-6,5,ink)
+    return sky+hills+trees+water+seq(5,i=>dot(270+17*i,253-18*Math.sin(i),3+i,white))+
+      place(576-425*u,303-163*Math.sin(u*Math.PI),fish,40*Math.cos(u*Math.PI))+
+      line('M469 351h118l-16 -12m16 12 -16 12',white,5)
+   }
+   case 'fog':case 'mountain':case 'night':
+    return sky+(night?seq(15,i=>dot(i*57,45+i*47%136,2,white)):'')+fuji+water+
+     (key==='fog'?`<g opacity="${.15+.85*u}">`+seq(7,i=>box((i%2?140:-380)+(i%2?-220:220)*u,39+34*i,910,48,'#f8f6ef',24))+'</g>':'')+
+     line('M0 273Q134 304 274 395H0ZM720 294Q580 305 439 395H720Z','none',0,ink)
+   case 'gift':
+    return sky+box(226,136,268,180,'#61919e')+box(209,125,302,40,'#386779')+
+     box(346,125,28,191,'#f9c379')+place(360,124,line('M0 0C-130 -86 -88 -113 0 0C89 -116 124 -81 0 0',warm,13),25*(1-u))+
+     line('M40 328H680',ink,3)
+   case 'warning':case 'logs':case 'note':case 'rent':case 'receipt':case 'memoryNote': {
+    const reverse=key==='logs'||key==='warning'
+    const row=Math.round(4*(reverse?1-u:u))
+    const sheet=card+seq(5,i=>box(84,62+55*i,552,51,i===row?'#ffdfb2':'#e7efe8')+
+      dot(121,87+i*55,9,i===row?warm:teal)+box(155,81+i*55,129+i*53%190,12,ink)+
+      (i===row?check(593,87+i*55):box(507,81+i*55,86,12,'#a0b9ae')))
+    if(key==='memoryNote')return sheet+line('M460 42v142l41 -38 41 38V42Z','none',0,warm)
+    if(key==='logs'||key==='note')return sheet
+    return sheet+dot(542,267,57,ink)+`<text x="542" y="292" text-anchor="middle" font-size="72" fill="${white}">${key==='warning'?'!':key==='rent'?'…':'¥'}</text>`
+   }
+   case 'fire':return sky+line('M0 316H720',ink,8)+seq(4,i=>place(106+i*92,312,
+    line('M0 0Q-61 -41 -19 -96L-10 -71Q24 -95 4 -173Q97 -52 0 0Z',warm,4,'#d46d43')+
+    line('M0 0Q-31 -26 5 -82Q42 -23 0 0Z',sun,3,sun),6*Math.sin(u*8+i)))+
+    box(448,242-180*u,20,76+180*u,ink)+place(566,317,line('M-62 0V-83H62V0Z',ink,4,white)+line('M-76 -83L0 -146L76 -83Z',ink,5,teal)+box(-14,-54,28,54,ink))
+   case 'flowers':return sky+seq(5,i=>place(360,254,line('M0 103V-134',teal,7)+
+    seq(6,k=>place(0,-136,dot(0,-24,18,i%2?white:'#c66751'),k*60))+dot(0,-136,17,sun),(i-2)*(25-8*u)))+
+    box(326,245,68,23,warm)
+   case 'memory':case 'camera':return sky+fuji+water+
+    (key==='camera'?box(0,0,720,395,'rgba(248,246,239,'+(.3+.61*u)+')'):'')+
+    place(360,196,seq(4,i=>place(i%2?167:-167,i<2?-132:132,line(`M${i%2?-45:45} 0H0V${i<2?45:-45}`,ink,8)))+
+      (key==='camera'?dot(0,0,45,teal)+dot(0,0,39,white)+dot(0,0,7,warm):''),key==='memory'?9*(1-u):0)
+   case 'bell':return sky+place(360,191,dot(0,-113,20,ink)+dot(0,94,26,warm)+
+    line('M-107 94C-48 70 -127 -97 0 -97C127 -97 48 70 107 94Z',ink,7,sun),Math.sin(4*Math.PI*u)*14)+
+    seq(3,i=>line(`M${502+32*i} 124q49 63 0 126`,teal,7))
+   case 'pill':return sky+place(360,194,box(-111,-47,222,94,white,48)+
+    line('M0 -47H-65A47 47 0 0 0 -65 47H0Z','none',0,warm)+
+    box(-223+56*u,-126+44*u,446-112*u,252-88*u,'#ffffff80',52)+
+    line('M-139 0H139',white,4),-20)
+   case 'timeline':return card+line('M115 197H607',teal)+seq(6,i=>dot(115+i*98,197,11,ink))+
+    place(605-490*u,197,dot(0,0,24,warm)+line('M0 -42v-40m-61 0H0m-61 0 18 -15m-18 15 18 15',warm,7))
+   case 'limit':return card+seq(5,i=>box(96,89+i*46,Math.min(468-i*34,234+290*(1-u)),24,i?teal:ink))+
+    line('M330 66V327',warm,6)+dot(330,67,10,warm)
+   case 'queue':return card+line('M87 128H472L511 170H640M87 269H472L511 227H640',ink,7)+
+    seq(8,i=>dot(103+i*39+u*66,176+i%2*44,22,i===7?warm:teal))+dot(545+60*u,198,18,sun)
+   case 'pulse':return card+seq(4,i=>place(156+i*136,172,dot(0,-43,27,ink)+line('M0 0v32',teal)+
+     (u*4>=i?dot(0,90,28,'#d1e6d6')+check(0,90):dot(0,90,10,'#d3dfd8'))))
+   case 'cables':case 'bundle':return card+seq(5,i=>line(`M113 ${89+54*i}C295 ${89+54*i} 323 ${197+(i-2)*9} 435 ${197+(i-2)*9}H613`,[ink,teal,warm,sun,ink][i],8))+
+    box(419,140+26*u,28,114-52*u,'#9a4d37')+(key==='cables'?box(583,154,43,86,ink)+box(626,178,28,39,teal):'')
+   default:throw Error('Missing concept diagram: '+key)
+  }
+ }
+ return gradient+'<g clip-path="url(#panorama)">'+picture()+'</g>'
+}
