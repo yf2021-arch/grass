@@ -1,17 +1,9 @@
 // Grass — 画面と操作
 // 画面：#/today 今日・#/review 復習・#/done 完了・#/inbox 受信箱・#/speak 話す・#/drill 話す練習・#/search 検索・#/card/ID 詳細・#/family/名前 語の家族・#/settings 設定
 
-import { createRepro } from './repro.js';
 import * as store from './store.js';
 import * as srs from './srs.js';
 import { syncNow, testConnection, cleanUrl, cleanToken } from './sync.js';
-import { demoCards } from './demo.js';
-import { parseVisual, visualHtml } from './visual.js';
-import { createSpeak } from './speak.js';
-import { createBjt } from './bjt.js';
-import { createKatsuyo, wordFromCard, conj, masuStem } from './katsuyo.js';
-import { createWalk } from './walk.js';
-import { createRaw } from './raw.js';
 import { sourceHtml } from './source.js';
 import { createCardAudio } from './cardaudio.js';
 import { parseFuri, furiHtml, furiToggle, initFuri } from './furi.js';
@@ -114,13 +106,12 @@ const ICON = {
 /* ============================== データの読み込み ============================== */
 
 async function loadAll() {
-  const [cards, settings, intervals, sync, outbox, log, daily] = await Promise.all([
+  const [cards, settings, intervals, sync, outbox, daily] = await Promise.all([
     store.getAll('cards'),
     store.get('meta', 'settings'),
     store.get('meta', 'intervals'),
     store.get('meta', 'sync'),
     store.count('outbox'),
-    store.getAll('log'),
     store.get('meta', 'daily'),
   ]);
   S.cards = cards;
@@ -128,8 +119,6 @@ async function loadAll() {
   S.intervals = Array.isArray(intervals) && intervals.length ? intervals : srs.DEFAULT_INTERVALS;
   S.sync = sync || null;
   S.outbox = outbox;
-  const since = srs.addDays(srs.todayStr(), -6);
-  S.log = log.filter(e => e.date >= since);
   const today = srs.todayStr();
   S.daily = daily && daily.date === today ? daily : { date: today, newDone: 0 };
 }
@@ -163,13 +152,13 @@ function scheduleSync(delay = 2500) {
 }
 
 async function runSync() {
-  if (!configured() || S.settings.demo || S.syncing) return;
+  if (!started || !configured() || S.settings.demo || S.syncing) return;
   S.syncing = true;
   refreshSyncBits();
   await syncNow(S.settings);
   S.syncing = false;
   await loadAll();
-  await speak.reloadMine();
+  if (loading.has('speak')) await ensure('speak').then(() => speak.reloadMine()).catch(console.warn);
   const r = route().name;
   if (r === 'review') refreshSyncBits();   // 復習中は画面を作り直さない
   else render();
@@ -212,29 +201,112 @@ function nav(current) {
 }
 
 const cardAudio = createCardAudio({ store });
-const speak = createSpeak({ app, esc, go, nav, store, todayStr: srs.todayStr, addDays: srs.addDays, ICON, cardAudio });
-const repro = createRepro({ app, speak, esc });
-const raw = createRaw({ app, esc, nav, store, go, startChunks: ids => speak.startWith(ids), chunkSay: id => speak.chunkSay(id), getSettings: () => S.settings });
-const bjt = createBjt({ app, esc, go, nav, store, todayStr: srs.todayStr, ICON, audio: { has: speak.hasClip, play: speak.playClip, stop: speak.stopClip }, extraBackup: [raw], canStudyAudio: () => !walk.active() });
-const katsuyo = createKatsuyo({ app, esc, nav, store, todayStr: srs.todayStr, ICON, cards: () => S.cards, say: speak.say, canSay: speak.canSay, cardAudio });
-const walk = createWalk({
-  app, esc, nav, store, todayStr: srs.todayStr, ICON, cardAudio,
-  cards: () => S.cards, isDue: c => srs.isDue(c), clipUrl: speak.clipUrl, chunks: speak.chunks, quizItems: bjt.walkItems,
-});
+// A cold Today launch has no dependency on any practice deck or audio index.
+// One promise per module also deduplicates a quick tap during preparation.
+let speak, raw, bjt, walk, katsuyo, repro, parseVisual, visualHtml, wordFromCard, conj, masuStem;
+let started = false, screenRevision = 0, readyAt = 0;
+const loading = new Map(), ready = new Set();
+const loaders = {
+  audio: () => cardAudio.load(),
+  visuals: async () => {
+    const [mod] = await Promise.all([import('./visual.js'), loadVisuals()]);
+    ({parseVisual, visualHtml} = mod);
+  },
+  writing: async () => { ({wordFromCard, conj, masuStem} = await import('./katsuyo.js')); },
+  speak: async () => {
+    const [{ createSpeak }] = await Promise.all([import('./speak.js'), ensure('audio')]);
+    speak = createSpeak({ app, esc, go, nav, store, todayStr: srs.todayStr, addDays: srs.addDays, ICON, cardAudio });
+    await speak.load();
+    Object.assign(actions, speak.actions);
+  },
+  raw: async () => {
+    const { createRaw } = await import('./raw.js');
+    raw = createRaw({ app, esc, nav, store, go, startChunks: ids => speak.startWith(ids), chunkSay: id => speak.chunkSay(id), getSettings: () => S.settings });
+    await raw.load();
+    Object.assign(actions, raw.actions);
+  },
+  bjt: async () => {
+    const [{ createBjt }] = await Promise.all([import('./bjt.js'), ensure('speak'), ensure('raw')]);
+    bjt = createBjt({ app, esc, go, nav, store, todayStr: srs.todayStr, ICON, audio: { has: speak.hasClip, play: speak.playClip, stop: speak.stopClip }, extraBackup: [raw], canStudyAudio: () => !walk?.active() });
+    await bjt.load();
+    Object.assign(actions, bjt.actions);
+  },
+  walk: async () => {
+    const [{ createWalk }] = await Promise.all([import('./walk.js'), ensure('bjt')]);
+    walk = createWalk({
+      app, esc, nav, store, todayStr: srs.todayStr, ICON, cardAudio,
+      cards: () => S.cards, isDue: c => srs.isDue(c), clipUrl: speak.clipUrl, chunks: speak.chunks, quizItems: bjt.walkItems,
+    });
+    await walk.load();
+    Object.assign(actions, walk.actions);
+  },
+  katsuyo: async () => {
+    const [{ createKatsuyo }] = await Promise.all([import('./katsuyo.js'), ensure('speak')]);
+    katsuyo = createKatsuyo({ app, esc, nav, store, todayStr: srs.todayStr, ICON, cards: () => S.cards, say: speak.say, canSay: speak.canSay, cardAudio });
+    await katsuyo.load();
+    Object.assign(actions, katsuyo.actions);
+  },
+  repro: async () => {
+    const [{ createRepro }] = await Promise.all([import('./repro.js'), ensure('speak')]);
+    repro = createRepro({ app, speak, esc });
+
+  },
+};
+function ensure(key) {
+  if (!loading.has(key)) {
+    const task = loaders[key]().then(() => ready.add(key)).catch(error => {
+      loading.delete(key);
+      throw error;
+    });
+    loading.set(key, task);
+  }
+  return loading.get(key);
+}
+const dependencies = new Map([
+  ['review',['audio','visuals']], ['family',['visuals']], ['card',['audio','visuals']],
+  ['settings',['audio']], ['speak',['speak']], ['drill',['speak']],
+  ['walk',['walk']], ['bjt',['bjt']], ['raw',['raw','speak']],
+  ['katsuyo',['katsuyo']], ['repro',['repro']],
+]);
+function afterPaint(fn) {
+  requestAnimationFrame(() => setTimeout(fn, 0));
+}
 
 /** カードの音声ボタン（その音声がこのスマホにあるときだけ出す） */
 const playBtn = (id, key, extra = '') => cardAudio.has(id, key)
   ? `<button class="mini quiet play ${extra}" data-act="ca-play" data-id="${esc(id)}" data-k="${esc(key)}" aria-label="読み上げる">${ICON.speaker}</button>`
   : '';
 
-function render() {
+async function render() {
+  if (!started) return;
+  const revision = ++screenRevision;
   const r = route();
-  if (r.name !== 'bjt') bjt.leaveLearning();
-  if (r.name !== 'drill') speak.releaseMic();          // 練習の外ではマイクを閉じる（「戻る」で抜けたときも）
-  if (r.name !== 'repro') repro.leave();
-  const screens = { repro: repro.render, today: renderToday, review: renderReview, done: renderDone, inbox: renderInbox, speak: speak.renderSpeak, drill: speak.renderDrill, bjt: bjt.renderBjt, katsuyo: katsuyo.render, walk: walk.render, raw: raw.render, search: renderSearch, card: renderDetail, family: renderFamily, settings: renderSettings };
+  if (r.name !== 'bjt') bjt?.leaveLearning();
+  if (r.name !== 'drill') speak?.releaseMic();          // 練習の外ではマイクを閉じる（「戻る」で抜けたときも）
+  if (r.name !== 'repro') repro?.leave();
+  const needs = dependencies.get(r.name) || [];
+  const pending = needs.filter(key => !ready.has(key));
+  if (r.name === 'review' && S.session?.writing && !ready.has('writing')) pending.push('writing');
+  if (pending.length) {
+    const hint = setTimeout(() => {
+      if (revision === screenRevision) app.innerHTML = '<div class="empty" role="status">準備中…</div>' + nav(r.name);
+    }, 150);
+    try {
+      await Promise.all(pending.map(ensure));
+    } catch (err) {
+      if (revision === screenRevision) app.innerHTML = '<div class="empty">読み込めませんでした。<button data-act="retry-screen">再試行</button></div>' + nav(r.name);
+      console.warn(err);
+      return;
+    } finally { clearTimeout(hint); }
+    if (revision !== screenRevision || r.name !== route().name) return;
+  }
+  const screens = { repro: repro?.render, today: renderToday, review: renderReview, done: renderDone, inbox: renderInbox, speak: speak?.renderSpeak, drill: speak?.renderDrill, bjt: bjt?.renderBjt, katsuyo: katsuyo?.render, walk: walk?.render, raw: raw?.render, search: renderSearch, card: renderDetail, family: renderFamily, settings: renderSettings };
   (screens[r.name] || renderToday)(r.arg);
   refreshSyncBits();
+  if (!readyAt) {
+    readyAt = Math.round(performance.now());
+    performance.mark('grass-screen-ready');
+  }
 }
 
 /* ============================== 今日 ============================== */
@@ -260,14 +332,53 @@ function weekBars() {
   return days;
 }
 
+function weeklyBarsHtml() {
+  return weekBars().map(d => {
+    const h = d.n === 0 ? 4 : Math.min(48, 8 + d.n * 3);
+    return `<div class="bar-col"><div class="bar-wrap"><div class="bar ${d.n ? '' : 'zero'}" style="height:${h}px"></div></div><span>${d.label}</span></div>`;
+  }).join('');
+
+}
+// Update secondary counters in place, without replacing the focused button.
+async function refreshTodayStats() {
+  const revision = screenRevision;
+  if (route().name !== 'today') return;
+  const today = srs.todayStr();
+  const put = (id, text, html = false) => {
+    const el = document.getElementById(id);
+    if (el && revision === screenRevision) el[html ? 'innerHTML' : 'textContent'] = text;
+  };
+  store.recentLog(srs.addDays(today,-6)).then(rows => {
+    if (revision !== screenRevision) return;
+    S.log = rows;
+    put('week-total', '復習 ' + rows.length + ' · 職場で使えた ' + rows.filter(e => e.used).length);
+    put('week-bars', weeklyBarsHtml(), true);
+  }).catch(console.warn);
+  const count = (key, id, format) => store.get('meta', key).then(data => put(id, format(data || []))).catch(console.warn);
+  count('stuck','stuck-count', list => {
+    const n = list.filter(e => !e.sent).length;
+    return n ? ' ' + n + '件' : '';
+  });
+  count('speakLog','speak-count',list => '今日 ' + list.filter(e => e.date === today).length + '問');
+  count('walkLog','walk-count',list => {
+    const n = Math.round(list.filter(e => e.date === today).reduce((s,e) => s + e.ms,0)/60000);
+    return n ? '今日 ' + n + '分' : '';
+  });
+  count('katsuyo','katsuyo-count',data => data.days?.[today] ? '今日 ' + data.days[today] + '問' : '');
+  count('bjtMistakes','bjt-count',list => {
+    const n = list.filter(e => !e.reviewedAt && e.date < today).length;
+    return n ? '見直し ' + n + '件' : '';
+  });
+  ensure('raw').then(() => put('raw-count', raw.count() ? raw.doneCount() + '/' + raw.count() : '')).catch(console.warn);
+}
+
 function renderToday() {
   const now = new Date();
   const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日（${WEEK[now.getDay()]}）`;
   const inboxCount = S.cards.filter(c => c['状態'] === '受信箱').length;
   const p = sessionPreview();
   const total = p.queue.length;
-  const reviews = S.log.length;
-  const usedWeek = S.log.filter(e => e.used).length;
+  afterPaint(refreshTodayStats);
 
   const atlasLaunch = `
     <a class="primary atlas-launch" href="./essence.html#map">
@@ -313,11 +424,6 @@ function renderToday() {
       </section>`;
   }
 
-  const bars = weekBars().map(d => {
-    const h = d.n === 0 ? 4 : Math.min(48, 8 + d.n * 3);
-    return `<div class="bar-col"><div class="bar-wrap"><div class="bar ${d.n ? '' : 'zero'}" style="height:${h}px"></div></div><span>${d.label}</span></div>`;
-  }).join('');
-
   app.innerHTML = `
     <div class="screen">
       <div class="scroll">
@@ -334,16 +440,16 @@ function renderToday() {
             <span class="n">${inboxCount}枚 ${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/speak">
-            <span class="t"><b>話す練習</b><span>場面から言う・読んで顔を上げる・詰まりメモ${speak.openCount() ? ` ${speak.openCount()}件` : ''}</span></span>
-            <span class="n">今日 ${speak.todayCount()}問 ${ICON.chevron}</span>
+            <span class="t"><b>話す練習</b><span>場面から言う・読んで顔を上げる・詰まりメモ<span id="stuck-count"></span></span></span>
+            <span class="n"><span id="speak-count"></span> ${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/raw">
             <span class="t"><b>生の日本語</b><span>本物の素材の短い場面：字幕なしで聞く → 要点 → 確かめる</span></span>
-            <span class="n">${raw.count() ? `${raw.doneCount()}/${raw.count()}` : ''} ${ICON.chevron}</span>
+            <span class="n"><span id="raw-count"></span> ${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/walk">
-            <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk.active() ? '（再生中）' : ''}</span></span>
-            <span class="n">${walk.todayMin() ? `今日 ${walk.todayMin()}分` : ''} ${ICON.chevron}</span>
+            <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk?.active() ? '（再生中）' : ''}</span></span>
+            <span class="n"><span id="walk-count"></span> ${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/repro">
             <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
@@ -351,15 +457,15 @@ function renderToday() {
           </a>
           <a class="row-link" href="#/katsuyo">
             <span class="t"><b>活用ドリル</b><span>て・た・ない形・形容詞・受け身・使役・可能形・〜んです・〜ば〜ほど を10問ずつ。図で覚えるルールつき</span></span>
-            <span class="n">${katsuyo.todayCount() ? `今日 ${katsuyo.todayCount()}問` : ''} ${ICON.chevron}</span>
+            <span class="n"><span id="katsuyo-count"></span> ${ICON.chevron}</span>
           </a>
           <a class="row-link" href="#/bjt">
-            <span class="t"><b>BJT 対策</b><span>J2 基礎学習・練習問題・結果の記録・間違いノート${bjt.timerRunning() ? '（計測中）' : ''}</span></span>
-            <span class="n">${bjt.dueCount() ? `見直し ${bjt.dueCount()}件` : ''} ${ICON.chevron}</span>
+            <span class="t"><b>BJT 対策</b><span>J2 基礎学習・練習問題・結果の記録・間違いノート${bjt?.timerRunning() ? '（計測中）' : ''}</span></span>
+            <span class="n"><span id="bjt-count"></span> ${ICON.chevron}</span>
           </a>
           <section class="week" aria-label="今週の記録">
-            <div class="week-head"><h2>今週の記録</h2><span>復習 ${reviews} · 職場で使えた ${usedWeek}</span></div>
-            <div class="bars">${bars}</div>
+            <div class="week-head"><h2>今週の記録</h2><span id="week-total"></span></div>
+            <div id="week-bars" class="bars">${weeklyBarsHtml()}</div>
           </section>
         </main>
       </div>
@@ -1083,6 +1189,7 @@ function renderSettings() {
             <button class="outline quiet" data-act="${S.settings.demo ? 'demo-off' : 'demo-on'}">${S.settings.demo ? 'デモを終了' : 'デモデータで試す'}</button>
           </div>
         </section>
+        <p class="small" style="text-align:center">起動 → 初期画面 ${readyAt || Math.round(performance.now())} ms</p>
         <p class="small" id="grass-version" style="text-align:center">Grass</p>
       </main>
       ${nav('settings')}
@@ -1205,6 +1312,7 @@ const actions = {
     render();
   },
   'demo-on': async () => {
+    const { demoCards } = await import('./demo.js');
     await store.replaceCards(demoCards());
     await Promise.all([store.clear('outbox'), store.clear('log')]);
     await saveSettings({ demo: true });
@@ -1220,7 +1328,8 @@ const actions = {
     go('#/today');
   },
 };
-Object.assign(actions, speak.actions, bjt.actions, katsuyo.actions, walk.actions, raw.actions, {
+Object.assign(actions, {
+  'retry-screen': () => render(),
   'ca-play': async el => {
     const ok = await cardAudio.play(el.dataset.id, el.dataset.k);
     const ss = S.session;
@@ -1335,7 +1444,7 @@ function setupBackToExit() {
       return;
     }
     lastBack = Date.now();
-    toast(walk.active() ? 'もう一度「戻る」で終了します（散歩モードも止まります）' : 'もう一度「戻る」で終了します');
+    toast(walk?.active() ? 'もう一度「戻る」で終了します（散歩モードも止まります）' : 'もう一度「戻る」で終了します');
     history.pushState({ grassTrap: true }, '', '#/today');
     if (route().name !== 'today') render();
   });
@@ -1353,19 +1462,29 @@ document.addEventListener('visibilitychange', () => {
 
 (async function boot() {
   try {
-    await Promise.all([loadAll(), loadVisuals(), speak.load(), cardAudio.load(), bjt.load(), katsuyo.load(), walk.load(), raw.load()]);
+    await loadAll();
+    performance.mark('grass-local-ready');
+    const query = new URLSearchParams(location.search);
+    if (['url','text','title'].some(k => query.has(k))) {
+      await ensure('raw');
+      raw.takeShare();
+    }
+    started = true;
   } catch (e) {
     app.innerHTML = `<div class="empty"><h2>データを開けません</h2><p>${esc(e.message)}</p></div>`;
     return;
   }
-  raw.takeShare();                                     // YouTube アプリの「共有 → Grass」で開かれたとき
   const r = route().name;
   if (r === 'review' || r === 'done') location.replace('#/today');
   if (r === 'drill') location.replace('#/speak');
   // 星図からのカード詳細では、戻る操作で直接プレビューへ戻す。
   if (r !== 'card' || new URLSearchParams(location.search).get('from') !== 'atlas') setupBackToExit();
-  render();
-  if (configured() && !S.settings.demo) runSync();
+  await render();
+  afterPaint(() => {
+    const fonts = document.getElementById('grass-fonts');
+    if (fonts) fonts.media = 'all';
+    if (configured() && !S.settings.demo) runSync();
+  });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.addEventListener('message', e => {
       if (e.source !== navigator.serviceWorker.controller || e.data?.type !== 'grass:version') return;
@@ -1376,7 +1495,7 @@ document.addEventListener('visibilitychange', () => {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (document.getElementById('grass-version')) requestVersion();
-      if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk.active()) return;   // 復習・練習の途中では再読み込みしない
+      if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk?.active()) return;   // 復習・練習の途中では再読み込みしない
       reloaded = true;
       location.reload();
     });
