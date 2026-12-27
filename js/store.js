@@ -79,9 +79,32 @@ export async function deleteKeys(store, keys) {
   return done(tx);
 }
 
+// The log is append-only with auto-increment keys. Keep a small rolling projection
+// without a DB version change (older open tabs can continue using version 1).
+export async function recentLog(since) {
+  const db = await open();
+  const tx = db.transaction(['log','meta'], 'readwrite');
+  const log = tx.objectStore('log'), meta = tx.objectStore('meta');
+  const [snapshot, count] = await Promise.all([result(meta.get('recentLog')), result(log.count())]);
+  const cached = snapshot && snapshot.since <= since && snapshot.count <= count ? snapshot : null;
+  if (cached && cached.count === count && cached.since === since) return cached.rows;
+  const range = cached?.last ? IDBKeyRange.lowerBound(cached.last, true) : undefined;
+  let [added, tail] = await Promise.all([result(log.getAll(range)), result(log.openKeyCursor(null,'prev'))]);
+  let prior = cached?.rows || [];
+  if (cached && cached.count + added.length !== count) {
+    prior = [];
+    added = await result(log.getAll());
+  }
+  const rows = prior.concat(added).filter(e => e.date >= since).map(({date,used}) => ({date,used}));
+  meta.put({since, count, last:tail?.key, rows}, 'recentLog');
+  await done(tx);
+  return rows;
+}
+
 export async function clear(store) {
   const db = await open();
-  const tx = db.transaction(store, 'readwrite');
+  const tx = db.transaction(store === 'log' ? ['log','meta'] : store, 'readwrite');
+  if (store === 'log') tx.objectStore('meta').delete('recentLog');
   tx.objectStore(store).clear();
   return done(tx);
 }

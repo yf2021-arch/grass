@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.37.1';
+const VERSION = 'grass-v1.38.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -70,7 +70,7 @@ const LIB_CACHE = 'grass-lib';                  // Whisper のライブラリ（
 const MODEL_CACHE = 'transformers-cache';       // Whisper のモデル（Transformers.js が入れる）。アプリを更新しても消さない   // カードの音声（スマホに読み込んだもの）。絶対に消さない   // 話す練習の音声。アプリを更新しても残す（古いファイルはアプリ側が片付ける）
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(path => new Request(path, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -81,6 +81,8 @@ self.addEventListener('activate', event => {
   );
 });
 
+// A release is populated before activation. Never mix module versions on a cache hit.
+const shellPaths = new Set(SHELL.map(path => new URL(path, self.location.href).href));
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;                 // シートとの通信（POST）は触らない
@@ -135,7 +137,22 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // アプリ本体：まずネットから新しい版を取り、つながらないときはキャッシュを返す
+  // Only immutable release files use cache-first. Query strings on navigation
+  // carry share/card state, which the app reads from the original address.
+  const asset = new URL(req.url);
+  if (req.mode === 'navigate') asset.search = '';
+  if (shellPaths.has(asset.href)) {
+    event.respondWith(caches.open(VERSION).then(async cache => {
+      const hit = await cache.match(asset.href);
+      if (hit) return hit;
+      const response = await fetch(req);
+      if (response.ok) await cache.put(asset.href, response.clone()).catch(() => {});
+      return response;
+    }));
+    return;
+  }
+
+  // Other local resources retain network-first semantics.
   event.respondWith(
     caches.open(VERSION).then(async cache => {
       try {
