@@ -40,6 +40,7 @@ await previous;
 assert.match(app.innerHTML,/概念で覚える/);
 await go('settings');
 assert.match(app.innerHTML,/初期画面 \d+ ms/);
+assert.match(app.innerHTML,/Drive から同期/);
 for(const mode of ["card/JP-0001","search","inbox","raw","speak","walk","katsuyo","bjt"]){await go(mode);assert.doesNotMatch(app.innerHTML,/retry-screen/)}
 const {recentLog} = await import('../js/store.js');
 log.push({date:'2026-12-01'},{date:'2026-12-22',used:true});

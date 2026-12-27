@@ -1142,13 +1142,14 @@ function renderSettings() {
         </section>
 
         <section>
-          <h2>カードの音声（このスマホだけ）</h2>
+          <h2>カードの音声</h2>
           <div class="group">
             ${cardAudioStatus()}
             <input type="file" id="ca-file" class="sr" tabindex="-1" aria-hidden="true">
-            <button class="outline" data-act="ca-import" ${S.ui.caBusy ? 'disabled' : ''}>${S.ui.caBusy ? esc(S.ui.caBusy) : '音声パックを読み込む'}</button>
-            ${cardAudio.count() ? '<button class="outline quiet" data-act="ca-clear">このスマホの音声を消す</button>' : ''}
-            <p class="small">パックは PC の tools/make_card_audio.py で作ります。例文に職場の内容が入ることがあるので、公開リポジトリには入れません。PC に残るパックがバックアップです。</p>
+            <button class="outline" data-act="ca-drive" ${S.ui.caBusy || !configured() || S.settings.demo ? 'disabled' : ''}>Drive から同期</button>
+            <p class="small" id="ca-progress">${S.ui.caBusy ? esc(S.ui.caBusy) : configured() && !S.settings.demo ? 'タップしたときだけ最新版を確認します。' : '先にシートに接続してください。'}</p>
+            <button class="outline quiet" data-act="ca-import" ${S.ui.caBusy ? 'disabled' : ''}>音声パックを読み込む</button>
+            ${cardAudio.count() && !S.ui.caBusy ? '<button class="outline quiet" data-act="ca-clear">このスマホの音声を消す</button>' : ''}
             <div class="line">
               <span class="t"><b>鳴り始めまでの無音</b><span>音声の頭の無音を短くして、すぐ鳴らします（カード・話す・散歩）。最初の言葉が切れるときは長くします</span></span>
             </div>
@@ -1229,17 +1230,31 @@ function cardAudioStatus() {
 }
 
 async function importCardAudio(file) {
-  S.ui.caBusy = '読み込み中…';
+  if (S.ui.caBusy || (!file && (!configured() || S.settings.demo))) return;
+  const refresh = () => {
+    if (route().name !== 'settings') return;
+    const top = app.querySelector('.scroll')?.scrollTop || 0;
+    render();
+    app.querySelector('.scroll')?.scrollTo(0, top);
+  };
+  S.ui.caBusy = file ? '読み込み中…' : 'Drive を確認中…';
   S.ui.caMsg = null;
-  render();
+  refresh();
+  const progress = (k,total) => {
+    S.ui.caBusy = `音声を同期中… ${k} / ${total}`;
+    const label = document.getElementById('ca-progress');
+    if (label) label.textContent = S.ui.caBusy;
+  };
   try {
-    const n = await cardAudio.importPack(file, (k, total) => { S.ui.caBusy = `読み込み中… ${k} / ${total}`; render(); });
-    S.ui.caMsg = { ok: true, text: `${n}個の音声を読み込みました` };
+    const n = file ? await cardAudio.importPack(file, progress)
+      : await (await import('./audio-drive.js')).syncAudio({...S.settings}, cardAudio, progress);
+    S.ui.caMsg = { ok:true, text:n === null ? '最新の音声です' : `${n}個の音声を読み込みました` };
   } catch (e) {
-    S.ui.caMsg = { ok: false, text: e.message };
+    S.ui.caMsg = { ok:false, text:e.message };
+  } finally {
+    S.ui.caBusy = null;
+    refresh();
   }
-  S.ui.caBusy = null;
-  render();
 }
 
 async function saveConnection(form) {
@@ -1335,6 +1350,7 @@ Object.assign(actions, {
     const ss = S.session;
     if (ok && ss && route().name === 'review' && !ss.flipped && el.dataset.k === 'ex') { ss.plays = (ss.plays || 0) + 1; render(); }
   },
+  'ca-drive': () => importCardAudio(null),
   'ca-import': () => document.getElementById('ca-file')?.click(),
   'ca-list': () => {
     S.ui.caList = !S.ui.caList;
@@ -1349,6 +1365,7 @@ Object.assign(actions, {
     app.querySelector('.scroll')?.scrollTo(0, top);
   },
   'ca-clear': async () => {
+    if (S.ui.caBusy) return;
     await cardAudio.clear();
     S.ui.caMsg = { ok: true, text: 'このスマホの音声を消しました' };
     render();

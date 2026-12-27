@@ -15,6 +15,10 @@ function audioUploadFolder_() {
 }
 
 function audioUploadApi_(action, payload) {
+  if (action === 'audioUploadRead') {
+    try { return json_(grassReadAudio_(payload)); }
+    catch (e) { return json_({ ok: false, error: e.message }); }
+  }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return json_({ ok: false, error: '別のアップロード処理中です。少し待ってください。' });
   try {
@@ -95,4 +99,32 @@ function grassAuthorizeAudioUpload() {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true,
   });
   if (response.getResponseCode() !== 200) throw new Error('Drive の接続を確認してください。');
+}
+
+// Only reachable through the existing authenticated audioUpload route.
+// Never accept a caller-supplied Drive ID or URL.
+function grassReadAudio_(payload) {
+  const files = audioUploadFolder_().getFilesByName(AUDIO_UPLOAD.NAME);
+  if (!files.hasNext()) throw new Error('Drive に音声がありません。PC で「音声を更新.bat」を実行してください。');
+  const file = files.next();
+  if (files.hasNext()) throw new Error('Drive に同名の音声パックが複数あります。');
+  const size = file.getSize();
+  if (size < 12 || size > AUDIO_UPLOAD.MAX) throw new Error('音声パックのサイズが不正です。');
+  const version = [file.getId(), file.getLastUpdated().getTime(), size].join('.');
+  if (payload.offset === undefined) return { ok:true, version, size };
+  const offset = payload.offset;
+  if (payload.version !== version) throw new Error('Drive の音声が更新されました。もう一度同期してください。');
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset >= size) throw new Error('範囲が不正です。');
+  const end = Math.min(size, offset + 2 * 1024 * 1024) - 1;
+  const response = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.getId()) + '?alt=media', {
+    headers: { Authorization:'Bearer ' + ScriptApp.getOAuthToken(), Range:'bytes=' + offset + '-' + end },
+    muteHttpExceptions:true
+  });
+  const code = response.getResponseCode();
+  const bytes = response.getContent();
+  if ((code !== 206 && !(code === 200 && offset === 0 && end === size - 1)) || bytes.length !== end - offset + 1)
+    throw new Error('Drive の音声を取得できませんでした。もう一度同期してください。');
+  if (version !== [file.getId(),DriveApp.getFileById(file.getId()).getLastUpdated().getTime(),size].join("."))
+    throw new Error('同期中に音声が変更されました。再試行してください。');
+  return { ok:true, version, offset, data:Utilities.base64Encode(bytes) };
 }
