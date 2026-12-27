@@ -24,40 +24,52 @@ export function createCardAudio({ store }) {
   const count = () => Object.keys(A.header?.files || {}).length;
   const info = () => A.header;
 
-  function parse(buf) {
-    const bytes = new Uint8Array(buf);
-    const magic = new TextDecoder().decode(bytes.slice(0, 8));
-    if (magic !== MAGIC) throw new Error('Grass の音声パックではありません');
-    const hlen = new DataView(buf).getUint32(8, true);
-    const header = JSON.parse(new TextDecoder().decode(bytes.slice(12, 12 + hlen)));
-    return { header, base: 12 + hlen };
+  const clipURL = name => new URL(PREFIX + encodeURIComponent(name), location.href).href;
+  async function cachedURLs(cache) {
+    return new Set((await cache.keys()).map(req => req.url));
+  }
+  async function complete() {
+    const urls = await cachedURLs(await caches.open(CACHE));
+    return count() > 0 && Object.values(A.header.files).every(f => urls.has(clipURL(f.name)));
   }
 
-  /** パックを読み込み、前の音声と入れ替える。返り値：読み込んだ個数 */
   async function importPack(file, onProgress = () => {}) {
     if (!('caches' in window)) throw new Error('このブラウザでは音声を保存できません');
-    const buf = await file.arrayBuffer();
-    const { header, base } = parse(buf);
+    const read = file.read || ((at, len) => file.slice(at, at + len).arrayBuffer());
+    const prefix = await read(0, 12);
+    if (prefix.byteLength !== 12 || new TextDecoder().decode(prefix.slice(0,8)) !== MAGIC)
+      throw Error('Grass の音声パックではありません');
+    const hlen = new DataView(prefix).getUint32(8, true);
+    const base = 12 + hlen;
+    if (base >= file.size || hlen > 32 * 1024 * 1024) throw Error('音声パックのヘッダーが不正です');
+    const header = JSON.parse(new TextDecoder().decode(await read(12, hlen)));
+    const entries = Object.values(header.files || {});
+    if (!entries.length || entries.some(f => !f || typeof f.name !== 'string' || !f.name ||
+        !Number.isSafeInteger(f.off) || !Number.isSafeInteger(f.len) ||
+        f.off < 0 || f.len < 1 || base + f.off + f.len > file.size))
+      throw Error('音声パックが空か、途中で切れています。');
     const type = header.type || 'audio/mpeg';
     const cache = await caches.open(CACHE);
+    const existing = await cachedURLs(cache);
     const want = new Set();
-    const entries = Object.values(header.files || {});
     let n = 0;
-    for (const f of entries) {
-      if (base + f.off + f.len > buf.byteLength) throw new Error('パックが途中で切れています。もう一度コピーしてください');
-      const url = PREFIX + encodeURIComponent(f.name);
-      want.add(new URL(url, location.href).href);
-      if (!(await cache.match(url))) {
-        const blob = new Blob([buf.slice(base + f.off, base + f.off + f.len)], { type });
-        await cache.put(url, new Response(blob, { headers: { 'Content-Type': type } }));
+    for (const f of entries.sort((a,b) => a.off - b.off)) {
+      const url = clipURL(f.name);
+      if (!existing.has(url) && !want.has(url)) {
+        onProgress(n, entries.length);
+        const clip = await read(base + f.off, f.len);
+        if (clip.byteLength !== f.len) throw Error('音声が途中で切れています。');
+        await cache.put(url, new Response(clip, { headers: { 'Content-Type': type } }));
       }
-      n += 1;
-      if (n % 20 === 0) onProgress(n, entries.length);
+      want.add(url);
+      n++;
     }
-    for (const req of await cache.keys()) if (!want.has(req.url)) await cache.delete(req);
-    const slim = { ...header, files: Object.fromEntries(Object.entries(header.files).map(([k, v]) => [k, { name: v.name }])), loadedAt: Date.now() };
+    await file.verify?.();
+    const slim = { ...header, driveVersion: file.driveVersion || null, files: Object.fromEntries(Object.entries(header.files).map(([k, v]) => [k, { name: v.name }])), loadedAt: Date.now() };
     await store.put('meta', slim, 'cardAudio');
     A.header = slim;
+    // Only retire old clips after the new index has committed.
+    for (const url of existing) if (!want.has(url)) await cache.delete(url).catch(() => {});
     try { await navigator.storage?.persist?.(); } catch (e) { /* 任意 */ }
     return n;
   }
@@ -101,5 +113,5 @@ export function createCardAudio({ store }) {
     }
   }
 
-  return { load, has, count, info, importPack, clear, play, url };
+  return { load, has, count, info, complete, importPack, clear, play, url };
 }
