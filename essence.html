@@ -107,8 +107,23 @@ body:has(#dock[open]){overflow:hidden}
 #switchView{background:#e4ede7;min-height:44px;margin:0 auto}
 #sky .atlas .sectorName{line-height:1.3;overflow-wrap:anywhere}
 @media(max-width:380px){#sky .atlas .sectorName{font-size:12px}}
+#scenes,#modes{flex-wrap:wrap;max-width:100%;gap:2px}
+#scenes{margin:4px auto}
+#scenes button{padding:5px 10px;border-radius:0;font-size:14px;border-bottom:2px solid transparent}
+#scenes button[aria-pressed=true]{color:#8a4026;border-color:#ba623d;background:none}
+.imagining #pic{min-height:0;max-height:clamp(134px,24vh,242px)}
+.imagining #caption{margin:12px auto 6px;text-wrap:balance}
+#connect{max-width:540px;margin:18px auto 8px;text-align:left;border-top:1px solid #cddbd3;padding-top:10px}
+#connect small,.skyLabel{font:600 11px/2 system-ui;color:#507069;letter-spacing:2px;text-transform:uppercase}
+.skyLabel{grid-column:1/-1;text-align:left;padding-left:7px}
+#connections{margin-top:4px}
+#connections button{display:flex;align-items:center;width:100%;text-align:left;gap:13px;padding:8px;font-size:13px;color:#52655d;border-radius:14px}
+#connections button:hover{background:#e5ece5}
+#connections strong{background:#e1ebe4;color:#26594e;font:600 21px serif;flex:none;border-radius:100%;display:grid;place-items:center;width:40px;height:40px}
+#connections b{display:block;color:#2c463b;font:600 14px/1.6 system-ui}
+@media(max-width:450px){#modes button,#scenes button{padding-inline:7px;font-size:13px}.imagining #answer{padding:10px 4px}.imagining #head{margin:4px auto}}
 </style>
-<header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 65</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
+<header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 68</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
 <main><nav id=navigation aria-label="Concept navigation">
 <button id=backOne onclick="goBack()"></button>
 <button id=overview onclick="openSky('all')"></button>
@@ -131,6 +146,7 @@ body:has(#dock[open]){overflow:hidden}
 <small id=core></small><h1 id=head></h1>
 <nav id=modes><button onclick="mode(0)">Scene</button><button onclick="mode(1)">Essence</button><button onclick="mode(2)">Transfer</button></nav>
 <nav id=route lang=ja aria-label="道のり" hidden></nav>
+<nav id=scenes aria-label="Imagine scenes" hidden></nav>
 <div id=places class=row></div>
 <svg id=pic xmlns="http://www.w3.org/2000/svg" tabindex="0" role=img aria-label="Interactive scene. Tap or press space to change it. Use left and right to scrub." viewBox="0 0 720 395"></svg>
 <p id=caption></p>
@@ -139,6 +155,7 @@ body:has(#dock[open]){overflow:hidden}
 <div id=studyDetail>
 <section id=answer hidden><small id=ref></small><h2 lang=ja id=word></h2><p lang=ja id=sentence></p><div class="row voice"><button type=button id=listen>▶ Listen</button></div>
 <p id=voiceStatus role=status hidden></p><p id=meaning></p><p id=nuance hidden></p><div id=rating class=row><button onclick="rate(0)">Again</button><button onclick="rate(1)">With help</button><button class=primary onclick="rate(2)">Unaided</button></div></section>
+<section id=connect hidden><small>✦ Connect</small><div id=connections></div></section>
 <details id=compare><summary>Explore related meanings</summary><div id=related></div></details>
 <details id=deck><summary id=count></summary><div id=local></div></details>
 </div>
@@ -173,4 +190,4 @@ body:has(#dock[open]){overflow:hidden}
 </dialog>
 </div>
 <section id=finish hidden></section></main>
-<script type="module" src="./js/essence.js?v=1.37.1"></script></html>
+<script type="module" src="./js/essence.js?v=1.40.0"></script></html>
