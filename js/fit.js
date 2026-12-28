@@ -1,16 +1,20 @@
 import { round, current, rate } from './recall-round.js'
-import { verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.44.0'
+import { flowLines, verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.45.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
 
-// Only load the selected collection. The two pages share recall, playback and navigation.
+// Only load the selected collection. The pages share recall, playback and navigation.
 const verbs=document.body.dataset.deck==='verbs'
-const [{deck,clusters,all,starter},{draw}]=await Promise.all(verbs
+const flow=document.body.dataset.deck==='flow'
+const [{deck,clusters,all,starter,slugs},{draw},labModule]=await Promise.all(flow
+ ? [import('./flow-deck.js'),import('./flow-scenes.js'),import('./flow-lab.js')]
+ : verbs
  ? [import('./verbs-deck.js'),import('./verbs-scenes.js')]
  : [import('./fit-deck.js'),import('./fit-scenes.js')])
-const lines=verbs?verbLines:fitLines
-const quick=()=>verbs?starter():starter
+let pauseLab
+const lines=flow?flowLines:verbs?verbLines:fitLines
+const quick=()=>typeof starter==="function"?starter():starter
 const $=id=>document.getElementById(id)
 const view=$('view')
 const nav=document.querySelector('nav')
@@ -26,17 +30,18 @@ window.addEventListener('pageshow',e=>{if(e.persisted)preference()})
 try{ja=localStorage.grassNav!=='en'}catch{}
 const t=(jp,en)=>ja?jp:en
 const groupSlug=new URLSearchParams(location.search).get('group')
-const selected=verbs?['drift','missing','handoff','limits','links'].indexOf(groupSlug):-1
+const selected=flow?slugs.indexOf(groupSlug):verbs?['drift','missing','handoff','limits','links'].indexOf(groupSlug):-1
 const state=history.state?.fit || {
- mode:selected>=0?3:verbs?2:0,group:Math.max(0,selected),word:null,extra:0,
+ mode:selected>=0?3:flow?(groupSlug==="stars"?2:4):verbs?2:0,group:Math.max(0,selected),word:null,extra:0,
  round:round(selected>=0?clusters[selected][3]:quick())
 }
 const save=()=>{try{history.replaceState({fit:state},'')}catch{}}
-const modes=[[verbs?'混合5問':'5場面',verbs?'Mix 5':'First five'],['全'+all.length+'問','All '+all.length],['星座を見る','Explore']]
+const modes=flow?[['混合6問','Mix 6'],['全20問','All 20'],['星座','Stars']]:[[verbs?'混合5問':'5場面',verbs?'Mix 5':'First five'],['全'+all.length+'問','All '+all.length],['星座を見る','Explore']]
 const key=()=>state.mode===2?state.word:current(state.round)
 const button=(id,label,kind='')=>`<button id="${id}" class="${kind}">${label}</button>`
 const mark=s=>s.replace(/【(.+?)】/g,'<mark>$1</mark>')
 function stop(){
+ pauseLab?.()
  cancelAnimationFrame(animation)
  voice?.stop()
  pairVoice?.stop()
@@ -72,17 +77,17 @@ function begin(mode,keys){
  state.summary=false
  state.extra=0
  state.word=null
- if(mode!==2)state.round=round(keys || (mode===0?quick():all))
+ if(mode!==2 && mode!==4)state.round=round(keys || (mode===0?quick():all))
  render()
 }
 function explore(){
- const points=[[51,22],[17,41],[29,82],[71,82],[83,41]]
+ const points=flow?[[50,16],[18,31],[18,70],[50,84],[82,70],[82,31]]:[[51,22],[17,41],[29,82],[71,82],[83,41]]
  const group=clusters[state.group]
  view.innerHTML=`<div class="sky">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-   <path d="M51 22L17 41 29 82 71 82 83 41Z M51 22L50 53 17 41M29 82L50 53 71 82M50 53L83 41" fill="none" stroke="#739991" stroke-width=".65" stroke-dasharray="1.2 1.6"/>
+   <path d="${flow?'M50 16L18 31 18 70 50 84 82 70 82 31Z M50 16V84 M18 31L82 70M18 70L82 31':'M51 22L17 41 29 82 71 82 83 41Z M51 22L50 53 17 41M29 82L50 53 71 82M50 53L83 41'}" fill="none" stroke="#739991" stroke-width=".65" stroke-dasharray="1.2 1.6"/>
   </svg>
-  <div class="core">${verbs?'動':'合'}</div>
+  <div class="core">${flow?'流':verbs?'動':'合'}</div>
   ${clusters.map(([icon,name,en],i)=>`<button style="left:${points[i][0]}%;top:${points[i][1]}%" aria-pressed="${state.group===i}" data-group="${i}"><b>${icon}</b>${t(name,en)}</button>`).join('')}
  </div>
  <div class="choices">${group[3].map(k=>`<button data-word="${k}">${deck[k].term} <small>${deck[k].reading}</small><span>→</span></button>`).join('')}</div>
@@ -214,9 +219,15 @@ function render(focus){
  stop()
  $('back').textContent=t('‹ 星図','‹ Atlas')
  $('lang').textContent=t('EN','日本語')
- nav.innerHTML=modes.map(([jp,en],i)=>`<button aria-pressed="${state.mode===i}">${t(jp,en)}</button>`).join('')
- Array.from(nav.children).forEach((b,i)=>b.onclick=()=>{if(i!==state.mode || i===2)begin(i)})
- if(key())lesson()
+ pauseLab=null
+ const items=flow?[4,2,0,1]:[0,1,2]
+ nav.innerHTML=items.map(i=>`<button aria-pressed="${state.mode===i}">${i===4?t('実験','Lab'):t(...modes[i])}</button>`).join('')
+ Array.from(nav.children).forEach((b,i)=>b.onclick=()=>{
+  const mode=items[i]
+  if(mode!==state.mode || mode===2)begin(mode)
+ })
+ if(flow && state.mode===4)pauseLab=labModule.mountLab({root:view,state,t,ready,audio,save,autoSpeak:()=>autoSpeak})
+ else if(key())lesson()
  else if(state.mode===2)explore()
  else finish()
  save()

@@ -746,11 +746,48 @@ export const verbLines = {
 }
 
 
+// Flow & Blockage. Keep these lines accessible to the standalone PC exporter.
+export const flowLines = {
+ clog:['排水管にごみが【詰まって】、水が流れません。','新人には、作業で【詰まったら】いつでも聞いてくださいと伝えました。'],
+ pack:['箱に本を【詰めました】。','実装に入る前に、仕様の細かいところを【詰めて】おきましょう。'],
+ filter:['フィルターが【目詰まりして】、風が弱くなっています。','プリンターのノズルが【目詰まりしている】ようです。'],
+ blocked:['倒木で道が【塞がっています】。','今ちょっと手が【塞がっている】ので、後でこちらから声をかけますね。'],
+ seal:['漏れないように、テープで穴を【塞ぎました】。','通路を【塞がない】ように、荷物を端に寄せてください。'],
+ interrupt:['雲が日差しを【遮りました】。','お話を【遮って】しまって、すみません。'],
+ snag:['セーターの袖が釘に【引っかかりました】。','入力チェックに【引っかかって】、登録できませんでした。'],
+ wedge:['ソファがドアのところで【つかえて】、中に入りません。','途中で何度も【つかえながら】、日本語で説明しました。'],
+ pinch:['リュックのひもがエレベーターのドアに【挟まりました】。','説明の途中に休憩が【挟まります】。'],
+ stall:['部長のところで承認が【滞っています】。','担当者が不在でも、業務が【滞らない】ようにしておきたいです。'],
+ pile:['排水が追いつかず、水が【溜まってきました】。','未処理のデータがキューに【溜まっています】。'],
+ traffic:['合流地点の手前で車が【渋滞しています】。','事故の影響で高速道路が【渋滞している】ので、電車で行きます。'],
+ lag:['リクエストが多すぎて、処理が【追いついていません】。','聞き取れてはいるんですが、意味の理解が【追いつかない】んです。'],
+ impasse:['迷路の中で【行き詰まって】しまいました。','原因の調査に【行き詰まった】ので、別の角度から見直します。'],
+ options:['どの手も使えなくなり、【手詰まり】です。','思いつく方法はすべて試しましたが、今のところ【手詰まり】です。'],
+ stranded:['車が雪にはまって【立ち往生しています】。','必要な資料が手元になくて、説明の途中で【立ち往生して】しまいました。'],
+ resolve:['事故車の移動が終わり、渋滞が【解消されました】。','設定を見直したところ、接続の問題が【解消されました】。'],
+ remove:['排水口から落ち葉を【取り除きました】。','集計の前に、重複した行を【取り除きます】。'],
+ breakthrough:['別の出口を見つけて、状況を【打開しました】。','交渉の行き詰まりを【打開する】ために、別の案を出しました。'],
+ overcome:['選手が最後のハードルを【乗り越えました】。','チーム全員で協力して、この難局を【乗り越えました】。']
+}
+export const labLines = {
+ steady:'入力されたデータは、滞りなく処理されています。',
+ idle:'現在、入力はなく、処理待ちのデータもありません。',
+ growing:'後続処理がボトルネックになっています。このままでは処理が追いつかず、未処理のデータが溜まっていきます。',
+ held:'処理は進んでいますが、流入量と処理量が同じなので、滞留件数は減っていません。',
+ stopped:'処理が止まっています。入力は続いているので、未処理のデータが増えていきます。',
+ frozen:'処理が止まっていて、未処理のデータが残っています。',
+ closed:'処理を停止しています。現在、処理待ちのデータはありません。',
+ draining:'処理能力に余裕ができたので、このペースなら滞留分を徐々に減らせます。',
+ recovered:'滞留していたデータの処理が終わり、通常の状態に戻りました。',
+ cleared:'滞留していたデータはすべて処理されました。現在、新しい入力はありません。'
+}
+
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
- lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat())
+ lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines))
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
