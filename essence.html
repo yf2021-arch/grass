@@ -155,6 +155,7 @@ body:has(#studio[open]){overflow:hidden}
 <dialog id=sky aria-labelledby=skyTitle>
 <div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
 <nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button><button id=recallStart>Recall</button></nav>
+<a class="skyMission" id="verbMission" href="./verbs.html"><b>✦ VERBS</b><span id="verbLabel">偏・欠・継・限・結</span>→</a>
 <a class="skyMission" id="fitMission" href="./fit.html"><b>✦ FIT &amp; MATCH</b><span id="fitLabel">「合う」を使い分ける</span>→</a>
 <a class="skyMission" id="orgMission" href="./org.html"><b>MISSION</b><span id="orgLabel">組織選択の仕様レビュー</span>→</a>
 <svg class="vista" viewBox="0 0 800 210" aria-hidden="true">
@@ -231,4 +232,4 @@ body:has(#studio[open]){overflow:hidden}
 </dialog>
 </div>
 <section id=finish hidden></section></main>
-<script type="module" src="./js/essence.js?v=1.43.0"></script></html>
+<script type="module" src="./js/essence.js?v=1.44.0"></script></html>
