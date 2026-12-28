@@ -819,14 +819,39 @@ export const lifeLines = {
  forgotten: ["駅の手前で定期券を忘れたことに気づいて、家に【引き返しました】。", "定期を忘れて、家まで【取りに戻った】んです。"],
  mismatch: ["私は納期の話をしていたんですが、どうも話が【すれ違っていた】ようです。", "少し話が【かみ合っていない】ようなので、納期についてもう一度確認させてください。"],
  sales: ["4月に累計販売台数でBがAを【追い越しました】。", "4月末時点で、Bの累計販売台数はAを30台【上回りました】。"],
- reroute: ["障害が発生した中継点Aを【迂回して】、B経由でデータを送りました。", "B経由のルートに【切り替えました】。"]
+ reroute: ["障害が発生した中継点Aを【迂回して】、B経由でデータを送りました。", "B経由のルートに【切り替えました】。"],
+ fixture: ["下書きが1件、承認済みの申請が2件、すでに登録されている【とします】。","この3件が登録されている【ことを前提に】、検索の動作を確認します。"],
+ locked: ["申請が【承認済みであれば】、編集ボタンは押せない仕様です。","ステータスが承認済み【の場合は】、編集ボタンが無効になります。"],
+ expected: ["条件を指定せずに検索した場合、【期待結果】は3件すべてが表示されることです。","検索条件を指定せずに検索すると、3件すべてが【表示されること】。"],
+ inference: ["この条件だと、3件とも【表示されるんじゃないでしょうか】。","この場合、3件とも【表示される想定でしょうか】。"],
+ observed: ["期待結果は3件ですが、【実際には】2件しか表示されません。","条件を指定せずに検索すると、下書きの1件【だけが表示されません】。"],
+ request: ["お客様から、検索条件が未指定の場合はエラーを表示してほしい【との要望がありました】。","お客様はエラー表示を【ご希望です】が、現行の仕様を変更するということでよろしいでしょうか。"],
+ carton: ["箱の中、もう【空っぽ】だよ。","この箱はもう【空】です。"],
+ unfilled: ["取引先名が【未入力の状態で】、検索ボタンを押しました。","取引先名を【空欄のまま】にして検索しました。"],
+ spaces: ["上は【空文字列】ですが、下にはスペースが2つ入っています。","スペースだけの場合も、【未入力として扱う】のでしょうか。"],
+ property: ["一つ目には名前の項目がなく、二つ目には【明示的にヌルが設定されています】。","項目自体が【返ってきていない】のか、値がヌルなのかを確認します。"],
+ falsy: ["この判定だと、ゼロやフォールス【まで未入力とみなされてしまいます】。","どの値を【未入力として扱う】か、確認させてください。"],
+ column: ["備考列の値が【ヌルのレコード】だけを抽出します。","備考がヌルなのは、【先頭の1件だけ】です。"]
+}
+
+// Speaker intention changes while the three visible, searchable records stay the same.
+export const stanceLines={
+ verify:'仕様どおりなら、3件とも【表示されるはずですが】、この認識で合っていますか。',
+ soft:'3件とも【表示されるはずだと思うのですが】、いかがでしょうか。',
+ discuss:'この条件だと、3件とも【表示されるんじゃないでしょうか】。',
+ open:'条件を指定せずに検索した場合、【どのような動作を想定していますか】。',
+ design:'この場合、3件とも【表示される想定でしょうか】。',
+ check:'3件とも表示される【という認識でよろしいでしょうか】。',
+ infer:'条件を何も指定していないので、3件とも【表示されるはずです】。',
+ spec:'仕様上、条件を指定せずに検索すると、【全件表示されます】。',
+ compare:'【期待結果は3件ですが】、実際には2件しか表示されません。'
 }
 
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
- lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines), ...Object.values(lifeLines).flat())
+ lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines), ...Object.values(lifeLines).flat(), ...Object.values(stanceLines))
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 

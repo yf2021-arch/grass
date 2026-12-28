@@ -1,5 +1,5 @@
 import {initial,tick,snapshot,checkpoint,experiment} from './flow-model.js'
-import {labLines,LESSON_ID} from './essence-lessons.js?v=1.48.0'
+import {labLines,LESSON_ID} from './essence-lessons.js?v=1.49.0'
 import {createLessonVoice} from './essence-audio.js'
 import {ink,teal,red,gold,paper,pale,sea,rect,txt,path,many,dot} from './scene-ink.js'
 

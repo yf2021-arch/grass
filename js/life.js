@@ -1,7 +1,8 @@
+import { setupLab } from './life-lab.js'
 import { contrasts } from './life-new.js'
 import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.48.0'
+import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.49.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'
@@ -14,10 +15,11 @@ const order=scenes.map(s=>s.id)
 const deck=Object.fromEntries(scenes.map(s=>[s.id,s]))
 const params=new URLSearchParams(location.search)
 const first=params.get('scene')
+const initialLab=params.get('lab')
 const fromScene=groups.findIndex(a=>a.includes(first))
 const valid=new Set(choices.map(([key])=>key))
 $('packs').innerHTML=choices.map(([key,name])=>`<button data-set="${key}">${name}</button>`).join('')
-let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):'5'
+let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':'7'
 function makeRound(key){
  if(key==='all')return shuffled(order)
  if(key==='mix')return shuffled(order).slice(0,6)
@@ -42,13 +44,21 @@ function stop(){
  voice?.stop()
  voice=active=null
 }
-function say(btn){
+const openLab=setupLab($('lab'),stop,listen)
+$('lab').addEventListener('close',()=>{
+ if(current()&&!shown&&!document.hidden)play()
+})
+$('labEntry').addEventListener('click',e=>{
+ const kind=e.target.closest('button')?.dataset.lab
+ if(kind)openLab(kind)
+})
+function listen(btn,status,text){
  const cancel=active===btn&&voice?.busy()
  stop()
  if(cancel)return
  active=btn
- voice=createLessonVoice(recording,btn,$('info'))
- voice.speak(plainLine(lifeLines[current()][Number(btn.dataset.line)]))
+ voice=createLessonVoice(recording,btn,status)
+ voice.speak(text)
 }
 function play(){
  cancelAnimationFrame(anim)
@@ -91,6 +101,9 @@ function prompt(d){
 function render(restart=true){
  stop()
  for(const b of $('packs').children)b.setAttribute('aria-pressed',String(b.dataset.set===activeSet))
+ const entry=$('labEntry')
+ entry.hidden=!['7','8'].includes(activeSet)
+ entry.innerHTML=activeSet==='7'?'<button data-lab="spec">同一操作，换个说法 ↗</button>':'<button data-lab="values">试一试 · JavaScript 空值判断 ↗</button>'
  const d=deck[current()]
  if(!d){summary();return}
  root.innerHTML=`<div class="layout ${shown?'revealed':''}"><figure>${graphic(d.id)}
@@ -143,9 +156,9 @@ function comparisons(){
 function revisit(){return results.filter(r=>r.value!==0||r.hint||r.seen||r.guide).map(r=>r.id)}
 function summary(){
  const retry=revisit()
- const linked=!parentRound&&({'5':'6','6':'5'})[activeSet]
+ const linked=!parentRound&&({'5':'6','6':'5','7':'8','8':'7'})[activeSet]
  const next=linked&&suspended.get(linked)
- const action=!next?'换个场景，再说 6 幕':next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
+ const action=!next?(linked==='8'?'继续练空值':linked==='7'?'继续练规格讨论':'换个场景，再说 6 幕'):next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
  const pairs=comparisons()
  const both=['data','permit'].every(id=>run.includes(id))
  root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
@@ -164,7 +177,7 @@ root.addEventListener('click',e=>{
  if(!b)return
  const {rate,scene,line,pair}=b.dataset
  if(b.dataset.linked)return switchSet(b.dataset.linked)
- if(line!==undefined)return say(b)
+ if(line!==undefined)return listen(b,$('info'),plainLine(lifeLines[current()][Number(line)]))
  if(scene)return practice([scene])
  if(pair!==undefined)return practice(shuffled(contrasts[Number(pair)].ids))
  if(rate!==undefined){
@@ -195,4 +208,5 @@ window.addEventListener('pagehide',stop)
 reduced.addEventListener('change',()=>render())
 window.speechSynthesis?.getVoices()
 render()
+if(initialLab==='spec'||initialLab==='values')openLab(initialLab)
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})

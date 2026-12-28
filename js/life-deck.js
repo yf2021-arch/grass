@@ -1,4 +1,5 @@
 import {newScenes, moreScenes, physicalScenes, motionScenes, transferScenes} from './life-new.js'
+import {reviewScenes,emptyScenes} from './life-review.js'
 const original = [
  {
   id: "rail",
@@ -74,7 +75,7 @@ const original = [
  },
 ]
 
-export const packs=[original,newScenes,moreScenes,physicalScenes,motionScenes,transferScenes]
+export const packs=[original,newScenes,moreScenes,physicalScenes,motionScenes,transferScenes,reviewScenes,emptyScenes]
 export const scenes=packs.flat()
 export const groups=packs.map(items=>items.map(item=>item.id))
 export const choices=groups.map((_,i)=>[String(i+1),String(i+1).padStart(2,'0')])
