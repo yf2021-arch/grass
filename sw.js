@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.41.0';
+const VERSION = 'grass-v1.42.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -12,11 +12,16 @@ const SHELL = [
   './',
   './index.html',
   './essence.html',
-  './js/essence.js?v=1.41.0',
+  './org.html',
+  './css/org.css',
+  './js/org.js',
+  './js/org-model.js',
+  './js/org-scenes.js',
+  './js/essence.js?v=1.42.0',
   './js/essence-journey.js',
   './js/essence-stars.js?v=1.41.0',
   './js/essence-rehearse.js?v=1.41.0',
-  './js/essence-lessons.js?v=1.41.0',
+  './js/essence-lessons.js?v=1.42.0',
   './js/essence-audio.js',
   './manifest.webmanifest',
   './css/app.css',
@@ -142,7 +147,7 @@ self.addEventListener('fetch', event => {
   // Only immutable release files use cache-first. Query strings on navigation
   // carry share/card state, which the app reads from the original address.
   const asset = new URL(req.url);
-  if (req.mode === 'navigate') asset.search = '';
+  if (req.mode === 'navigate') { asset.search = ''; asset.hash = ''; }
   if (shellPaths.has(asset.href)) {
     event.respondWith(caches.open(VERSION).then(async cache => {
       const hit = await cache.match(asset.href);
