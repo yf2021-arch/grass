@@ -666,10 +666,41 @@ export const crossings = [
  ['束ねる','包む','動作','Action','花束を作って紙で包む','Tie the stems, then wrap them']
 ]
 
+// Keep the spoken lines here so the standalone PC exporter still uses one file.
+export const orgReview = [
+ ['この画面の組織構成を説明していただけますか。',
+  '事業部を頂点に、本部、部の順に【枝分かれする】三階層のツリー構造になっています。'],
+ ['本部と部を選んだ後で、事業部を変更するとどうなりますか。',
+  '事業部の変更に【連動して】本部の候補が切り替わります。選択済みの本部と部はいったんクリアされます。'],
+ ['事業部を選んで「全部」にすると、どこまでが対象になりますか。',
+  '選択した事業部【自体に加えて】、その配下にあるすべての本部と部が対象になります。'],
+ ['選択した組織の配下のデータを取得してください。',
+  '念のため確認させてください。選択した組織【自体も含めますか】。また、直下だけでなく、さらに下の階層も対象でしょうか。'],
+ ['送信時に対象範囲をどうやって確定しますか。',
+  '組織コードで組織を一意に特定できるのであれば、送信時点の組織コードと対象区分の【組み合わせに基づいて】、サーバー側で対象組織を取得するのがよいと思います。']
+]
+export const orgExamples = [
+ '事業部の【配下にある】本部と部をすべて取得します。',
+ '事業部の【直下にある】本部だけを表示します。',
+ 'この部はどの本部に【属していますか】。',
+ '上位組織の選択に【連動して】、下位の候補が切り替わります。',
+ '組織と対象区分の【組み合わせによって】、検索範囲が変わります。',
+ '選択した本部を【起点として】、下位組織をたどります。',
+ '今回は本部【までを対象とし】、部は除外します。',
+ '下位組織に加えて、選択した組織【自体も含めます】。',
+ 'この親ノードの下に、子ノードが二つ【ぶら下がっています】。',
+ 'ここから二つの経路に【枝分かれします】。',
+ '組織の再編【に伴い】、承認ルートも変わります。',
+ '送信時点の選択内容【に基づいて】、対象範囲を確定します。',
+ '候補を、選択した本部に属する部【に絞り込みます】。',
+ 'このコードだけで組織を【一意に特定できますか】。'
+]
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
+ lines.push(...orgReview.flat(), ...orgExamples)
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
