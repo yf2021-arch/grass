@@ -1,3 +1,4 @@
+import { creek } from './creek.js'
 // Built-in illustrations only. Neither saved cards nor typed text enter this SVG.
 const ink='#253e3a',paper='#fffefa',fog='#cbd6d2',rust='#ad5030'
 const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
@@ -114,27 +115,51 @@ export function sceneArt(key,u){
  const place=(x,y,art,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angle})">${art}</g>`
  const gradient='<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#c1deda"/><stop offset="1" stop-color="#ffdfb2"/></linearGradient><clipPath id="panorama"><rect x="8" y="6" width="704" height="382" rx="42"/></clipPath></defs>'
  const night=key==='night'
- const sky=box(0,0,720,395,night?'#244756':'url(#dusk)')+dot(537,94,49,night?white:'#ffcd7d')
- const hills=line('M0 180L110 110L190 158L290 101L350 150L490 110L580 160L720 106V395H0Z','none',0,'#90b8ad')
+ const sky=box(0,0,720,395,night?'#244756':'url(#dusk)')+dot(night?418:537,94,49,night?white:'#ffcd7d')
+ const hills=line('M0 180Q94 88 192 147C303 210 330 62 456 121S620 111 720 106V395H0Z','none',0,'#90b8ad')
  const fuji=line('M90 253Q226 202 321 68H399Q485 204 640 253Z','none',0,'#597c8c')+
    line('M260 146Q292 111 321 68H399L456 146L395 119L407 145L361 115L333 145L330 118Z','none',0,white)
  const water=box(0,247,720,154,'#629797')+seq(16,i=>box((i*113+u*60)%780-65,263+i%5*26,52,4,'#b7d8c9'))
- const trees=seq(9,i=>place(i*91,243,line('M-46 0L0 -88L46 0Z','none',0,ink),0))
  const card=box(55,42,610,311,white,26)
  const check=(x,y)=>place(x,y,line('M-18 0l13 14 26 -33',teal,8))
  function picture(){
   switch(key){
-   case 'river': {
-    const fish=line('M-78 0Q-11 -43 56 -4L91 -30L85 0L91 30L56 5Q-10 45 -78 0Z',ink,4,'#d67c58')+
-      line('M-73 4Q-20 10 53 0Q-15 41 -73 4','none',0,'#ffdfb2')+
-      line('M-19 -20L11 -40L23 -17M-42 -13Q-31 0 -42 14',ink,4)+dot(-56,-6,5,ink)
-    return sky+hills+trees+water+seq(5,i=>dot(270+17*i,253-18*Math.sin(i),3+i,white))+
-      place(576-425*u,303-163*Math.sin(u*Math.PI),fish,40*Math.cos(u*Math.PI))+
-      line('M469 351h118l-16 -12m16 12 -16 12',white,5)
+   case 'river':
+    return '<svg width="720" height="395" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">'+creek(u)+'</svg>'
+   case 'town': {
+    const street=seq(8,i=>place(12+i*97,220+29*Math.sin(i*3.7),
+     box(0,0,85,117,i%2?'#a3543b':'#e5ae75')+line('M-8 0L42-52 94 0Z','none',0,ink)+
+     box(14,25,19,31,white)+box(50,25,19,31,white)))
+    return sky+hills+street+seq(5,i=>fade(.2+.7*u,place(-200+u*167*(i%2?1:-1),125+i*55,
+      line('M-200 0 Q0-26 203 0 T610 0 T1200 0','white',67))))
    }
-   case 'fog':case 'mountain':case 'night':
-    return sky+(night?seq(15,i=>dot(i*57,45+i*47%136,2,white)):'')+fuji+water+
-     (key==='fog'?`<g opacity="${.15+.85*u}">`+seq(7,i=>box((i%2?140:-380)+(i%2?-220:220)*u,39+34*i,910,48,'#f8f6ef',24))+'</g>':'')+
+   case 'night': {
+    const train=seq(4,i=>place(i*194,129,box(0,0,189,95,white,12)+box(0,66,189,14,warm)+
+      seq(5,k=>box(10+k*36,13,27,40,sun))))
+    return sky+seq(15,i=>dot(i*57,45+i*47%90,2,white))+
+     box(0,216,720,180,'#172f3f')+line('M0 240H720M0 265H720','#88a6a4',6)+
+     place(-85+837*u,0,train)+box(0,287,720,120,'#45696d')+line('M0 296H720',sun,5)+
+     place(169,324,line('M-58 0v-36h115V0 M-68-36H64 M-64-65H56',ink,12)+line('M-64-65H56M-68-36H64','#d4a97f',9))+
+     line('M604 347V100Q604 59 563 82',ink,12)+dot(561,85,17,sun)+
+     line('M543 89L438 358H668L578 89Z','none',0,'#ffde9240')
+   }
+   case 'lake':
+    return sky+hills+water+line('M0 147Q171 149 225 257Q93 288 0 380ZM720 121Q626 157 508 255Q634 275 720 368Z','none',0,ink)+
+     place(356,190+Math.sin(u*6)*7,'<text font-size="112" text-anchor="middle" fill="#295758">?</text>')+
+     seq(3,i=>`<ellipse cx="360" cy="291" rx="${41+i*39+u*27}" ry="${9+i*7+u*4}" stroke="${white}" stroke-width="3" fill="none"/>`)
+   case 'spa':
+    return sky+hills+line('M0 255Q193 173 372 235T720 206V395H0Z','none',0,teal)+
+     seq(9,i=>place(86*i,258+41*Math.sin(i),dot(0,0,39,'#527472')+dot(-10,-10,19,'#829889')))+
+     line('M165 288q127-21 242 13t240 4M82 333q96-20 198 8t240 4',white)+
+     place(360,219,seq(3,i=>place(i*56-56,-12*Math.sin(7*u+i),line('M0 0C-48-58 43-87 0-141',white,15))))
+   case 'resolve':
+    return card+seq(3,i=>place(151+190*i,99,box(-63,-33,126,63,'#ecd4c0',25)+
+     line('M-10-10l20 20m0-20-20 20',warm,7)+line('M0 34v29',warm,5)))+
+     line('M106 246C225 225 369 267 594 239',teal,7)+place(113+447*u,242-7*Math.sin(2*u*Math.PI),
+     box(-42,-46,84,92,ink,10)+line('M-18 0l13 14 26 -33',white,8))
+   case 'fog':
+    return sky+fuji+water+seq(7,i=>fade(.13+.87*u,place(-190+u*160*(i%2?1:-1),50+34*i,
+     line('M-300 0 Q0-21 207 0 T623 0 T1200 0','#f8f6ef',60))))+
      line('M0 273Q134 304 274 395H0ZM720 294Q580 305 439 395H720Z','none',0,ink)
    case 'gift':
     return sky+box(226,136,268,180,'#61919e')+box(209,125,302,40,'#386779')+
@@ -157,7 +182,9 @@ export function sceneArt(key,u){
    case 'flowers':return sky+seq(5,i=>place(360,254,line('M0 103V-134',teal,7)+
     seq(6,k=>place(0,-136,dot(0,-24,18,i%2?white:'#c66751'),k*60))+dot(0,-136,17,sun),(i-2)*(25-8*u)))+
     box(326,245,68,23,warm)
-   case 'memory':case 'camera':return sky+fuji+water+
+   case 'memory':case 'camera':return sky+hills+water+
+    line('M0 227Q101 199 206 251Q138 277 97 320Q66 358 0 351ZM720 189Q563 194 515 258Q639 294 720 370Z','none',0,ink)+
+    place(389+39*u,302,line('M-52 0Q-34 54 60 0Z','none',0,warm)+line('M0-3V-114L-48-11Z','none',0,white))+
     (key==='camera'?box(0,0,720,395,'rgba(248,246,239,'+(.3+.61*u)+')'):'')+
     place(360,196,seq(4,i=>place(i%2?167:-167,i<2?-132:132,line(`M${i%2?-45:45} 0H0V${i<2?45:-45}`,ink,8)))+
       (key==='camera'?dot(0,0,45,teal)+dot(0,0,39,white)+dot(0,0,7,warm):''),key==='memory'?9*(1-u):0)
@@ -172,7 +199,7 @@ export function sceneArt(key,u){
     place(605-490*u,197,dot(0,0,24,warm)+line('M0 -42v-40m-61 0H0m-61 0 18 -15m-18 15 18 15',warm,7))
    case 'limit':return card+seq(5,i=>box(96,89+i*46,Math.min(468-i*34,234+290*(1-u)),24,i?teal:ink))+
     line('M330 66V327',warm,6)+dot(330,67,10,warm)
-   case 'queue':return card+line('M87 128H472L511 170H640M87 269H472L511 227H640',ink,7)+
+   case 'queue':return card+line('M87 128H397C506 128 464 170 574 170H640M87 269H397C506 269 464 227 574 227H640',ink,7)+
     seq(8,i=>dot(103+i*39+u*66,176+i%2*44,22,i===7?warm:teal))+dot(545+60*u,198,18,sun)
    case 'pulse':return card+seq(4,i=>place(156+i*136,172,dot(0,-43,27,ink)+line('M0 0v32',teal)+
      (u*4>=i?dot(0,90,28,'#d1e6d6')+check(0,90):dot(0,90,10,'#d3dfd8'))))

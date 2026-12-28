@@ -1,5 +1,5 @@
 import { round, current, rate } from './recall-round.js'
-import { flowLines, verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.45.0'
+import { flowLines, verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.46.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -85,7 +85,7 @@ function explore(){
  const group=clusters[state.group]
  view.innerHTML=`<div class="sky">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-   <path d="${flow?'M50 16L18 31 18 70 50 84 82 70 82 31Z M50 16V84 M18 31L82 70M18 70L82 31':'M51 22L17 41 29 82 71 82 83 41Z M51 22L50 53 17 41M29 82L50 53 71 82M50 53L83 41'}" fill="none" stroke="#739991" stroke-width=".65" stroke-dasharray="1.2 1.6"/>
+   <path d="${flow?'M50 16Q30 16 18 31Q6 50 18 70Q30 84 50 84Q70 84 82 70Q94 50 82 31Q70 16 50 16 M50 16Q42 50 50 84M18 31Q57 37 82 70M18 70Q57 63 82 31':'M51 22Q26 22 17 41Q10 64 29 82Q50 94 71 82Q90 64 83 41Q76 22 51 22M51 22Q60 44 50 53T17 41M29 82Q31 54 50 53T71 82M50 53Q71 60 83 41'}" fill="none" stroke="#739991" stroke-width=".65" stroke-dasharray="1.2 1.6"/>
   </svg>
   <div class="core">${flow?'流':verbs?'動':'合'}</div>
   ${clusters.map(([icon,name,en],i)=>`<button style="left:${points[i][0]}%;top:${points[i][1]}%" aria-pressed="${state.group===i}" data-group="${i}"><b>${icon}</b>${t(name,en)}</button>`).join('')}

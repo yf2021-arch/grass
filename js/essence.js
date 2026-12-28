@@ -1,7 +1,7 @@
-import { starArt, sceneArt } from './essence-stars.js?v=1.41.0'
+import { starArt, sceneArt } from './essence-stars.js?v=1.46.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.45.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.46.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -326,6 +326,18 @@ function flyTo(id,button,imagine){
  const flight=token.animate([{transform:'scale(1)'},{transform:'translate('+x+'px,'+y+'px) scale(.7)',opacity:0}],{duration:390,easing:'cubic-bezier(.2,.65,.35,1)'})
  flight.onfinish=flight.oncancel=()=>token.remove()
 }
+// Interpolate through the actual star centers, keeping the hit areas fixed.
+function orbit(points){
+ const pts=points.split(' ').map(p=>p.split(',').map(Number))
+ let d='M'+pts[0]
+ for(let i=1;i<pts.length;i++){
+  const a=pts[i-2]||pts[0], b=pts[i-1], c=pts[i], z=pts[i+1]||c
+  const q=b.map((v,k)=>v+(c[k]-a[k])/6)
+  const r=c.map((v,k)=>v-(z[k]-b[k])/6)
+  d+='C'+q+' '+r+' '+c
+ }
+ return d
+}
 function glyph(k){
  const [color,points]=figures[k]
  const symbols=points.split(' ').map((xy,i)=>{
@@ -333,7 +345,7 @@ function glyph(k){
   const id=sectors[k][2][i]
   return '<circle cx="'+x+'" cy="'+y+'" r="'+(id===c?'.31':'.17')+'" fill="'+color+'"/>'
  }).join('')
- return '<svg aria-hidden="true" viewBox="0 0 6 4"><polyline fill="none" stroke="'+color+'" stroke-width=".05" points="'+points+'"/>'+symbols+'</svg>'
+ return '<svg aria-hidden="true" viewBox="0 0 6 4"><path fill="none" stroke="'+color+'" stroke-width=".05" d="'+orbit(points)+'"/>'+symbols+'</svg>'
 }
 function chooseSector(k){
  view=k
@@ -349,7 +361,7 @@ function cluster(k){
  tile.style.setProperty('--tone',color)
  const field=document.createElement('div')
  field.className='starfield'
- field.innerHTML='<svg aria-hidden="true" viewBox="0 0 6 4" preserveAspectRatio="none"><polyline fill="none" stroke="'+color+'" stroke-width=".045" opacity=".5" points="'+points+'"/></svg>'
+ field.innerHTML='<svg aria-hidden="true" viewBox="0 0 6 4" preserveAspectRatio="none"><path fill="none" stroke="'+color+'" stroke-width=".045" opacity=".5" d="'+orbit(points)+'"/></svg>'
  points.split(' ').forEach((xy,i)=>{
   const [x,y]=xy.split(',').map(Number), id=ids[i]
   const b=document.createElement('button')
@@ -378,6 +390,7 @@ function paintSky(){
  const board=$('board'),all=view==='all',nearby=view==='near'
  board.replaceChildren()
  board.className=all?'atlas':nearby?'around':'inside'
+ $('lifeLabel').textContent=copy('絵を見て自分の言葉で','Describe what you see')
  $('flowLabel').textContent=copy('流れと詰まりの実験','Flow & Blockage')
  $('verbLabel').textContent=copy('偏・欠・継・限・結　動詞の星座','Meaning in Motion')
  $('fitLabel').textContent=copy('「合う」を使い分ける','Practice across scenes')
