@@ -696,11 +696,31 @@ export const orgExamples = [
  'このコードだけで組織を【一意に特定できますか】。'
 ]
 
+// Stable keys let scenes and the standalone audio pack share exact spoken lines.
+export const fitLines = {
+ braces: ['開き波括弧と閉じ波括弧は【対になっています】。閉じ波括弧が一つ足りません。','この靴と【対になる】もう片方が見つかりません。'],
+ mapping: ['この画面項目に【対応する】のは、どのカラムですか。','この鍵に【対応する】ロッカーはどれですか。'],
+ device: ['スマホとイヤホンを【ペアリングします】。','【ペアリング】は済んでいますが、まだ接続されていません。'],
+ equal: ['入力されたコードと登録済みのコードが【一致しています】。','二人の証言が【一致しました】。'],
+ criteria: ['金額と状態の両方の条件に【合致する】レコードを抽出します。','この物件は希望の条件に【合致しています】。'],
+ scope: ['選択した範囲に【該当する】レコードだけを取得します。','次の項目のうち、ご自身に【該当する】ものを選んでください。'],
+ pipe: ['この排水口に【合う】サイズの排水管はありますか。','この勉強法は自分に【合っています】。'],
+ puzzle: ['最後のピースがぴったり【はまりました】。','このふたは、ちゃんと【はまっていません】。'],
+ gears: ['二つの歯車がようやく【噛み合いました】。','どうも質問と回答が【噛み合っていません】ね。'],
+ pay: ['担っている責任に【見合った】報酬を希望しています。','時間と労力に【見合う】成果が得られました。'],
+ balance: ['左右の重さがちょうど【釣り合っています】。','仕事量と給料が【釣り合っていない】と感じます。'],
+ effort: ['これだけ運んで報酬がこれだけじゃ、【割に合わない】よ。','準備に丸一日かかるなら、ちょっと【割に合いません】ね。'],
+ scarf: ['そのマフラー、よく【似合っています】ね。','その髪型、すごく【似合う】ね。'],
+ taste: ['チーズとはちみつは【相性がいい】ですね。','このツールは既存のシステムと【相性がいい】です。'],
+ custom: ['謎解きが大好きな君には、【おあつらえ向き】の仕事だね。','今日は風もなくて、散歩には【おあつらえ向き】の天気ですね。']
+}
+
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
- lines.push(...orgReview.flat(), ...orgExamples)
+ lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat())
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 

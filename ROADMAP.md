@@ -1,6 +1,6 @@
 # Grass learning roadmap
 
-Updated for v1.42.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
+Updated for v1.43.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
 
 ## Learning goal
 
@@ -15,6 +15,7 @@ A situation in real life should bring a usable Japanese expression to mind. The 
 | v1.40 Imagine and Connect | Compare five situations per star, then follow a link and explain why the meanings connect. [PR 39](https://github.com/yf2021-arch/grass/pull/39) |
 | v1.41 Rehearse | Say your own reply before revealing a sample. Explore gives the word. Recall gives only the situation. Both work offline with the installed atlas. |
 | v1.42 Organization review | [Open the mission](./org.html) to select a scope, interpret seven tree prompts and explain the specification in five turns. Fourteen visual cues link to existing concepts. |
+| v1.43 Fit & Match | [Try five scenes](./fit.html) before looking at the terms. Compare 15 expressions across five groups. Use the second prompt to try the same expression in another situation. |
 
 The pilot covers 遡る, とどめる, 滞る, 包む, せっかく, あくまで, その都度 and 束ねる. Each has two original rehearsals. Keep the English cue short and give the speaker a specific reason to respond. Each scene needs its own visual action and a readable final still. A shared palette is fine. Reusing one animation for different situations loses the cue. A sample reply is one possible answer. No microphone, grading, or mandatory daily task.
 
