@@ -1,4 +1,5 @@
-export const scenes = [
+import {newScenes, moreScenes, physicalScenes} from './life-new.js'
+const original = [
  {
   id: "rail",
   where: "川沿い · 16:42",
@@ -72,3 +73,15 @@ export const scenes = [
   topic: "遡る・逆らう"
  },
 ]
+
+export const packs=[original,newScenes,moreScenes,physicalScenes]
+export const scenes=packs.flat()
+export const groups=packs.map(items=>items.map(item=>item.id))
+export function shuffled(ids,random=Math.random){
+ const items=ids.slice()
+ for(let i=items.length-1;i>0;i--){
+  const j=Math.floor(random()*(i+1))
+  ;[items[i],items[j]]=[items[j],items[i]]
+ }
+ return items
+}

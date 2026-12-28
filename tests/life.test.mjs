@@ -1,14 +1,31 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { scenes } from '../js/life-deck.js'
+import { scenes, groups, shuffled } from '../js/life-deck.js'
+import { contrasts } from '../js/life-new.js'
 import { drawings } from '../js/life-scenes.js'
 import { sceneArt } from '../js/essence-stars.js'
 import { lifeLines, lessonJobs, plainLine } from '../js/essence-lessons.js'
 
 const jobs=new Set(lessonJobs().map(job=>job.key))
 const stills=new Set()
-assert.equal(scenes.length,6)
+assert.equal(scenes.length,24)
+assert.deepEqual(groups.map(g=>g.length),[6,6,6,6])
+const ids=scenes.map(s=>s.id)
+assert.equal(new Set(ids).size,24)
+assert.deepEqual(groups.flat(),ids)
+assert.deepEqual(new Set(Object.keys(lifeLines)),new Set(ids))
+const mixed=shuffled(ids,()=>0)
+assert.notDeepEqual(mixed,ids)
+assert.deepEqual(new Set(mixed),new Set(ids))
+assert.deepEqual(ids,groups.flat())
+assert.equal(contrasts.length,8)
+for(const pair of contrasts){
+ assert(pair.title && pair.text)
+ assert.equal(pair.ids.length,pair.labels.length)
+ assert(groups.some(g=>pair.ids.every(id=>g.includes(id))))
+}
+assert.deepEqual(contrasts.flatMap(pair=>pair.ids).sort(),groups.slice(1).flat().sort())
 for(const scene of scenes){
  const {id,description,hint,en,zh}=scene
  assert(description && hint && en && zh)
@@ -26,7 +43,7 @@ for(const scene of scenes){
  assert.notEqual(end,drawings[id](0))
  stills.add(end)
 }
-assert.equal(stills.size,6)
+assert.equal(stills.size,24)
 for(const word of ['同僚','あなた','聞こえた','理解した'])assert(drawings.listen(1).includes(word))
 for(const word of ['ログなし','ログあり','ID 重複','原因特定','原因不明'])assert(drawings.incident(1).includes(word))
 assert(!drawings.incident(1).includes('残す'))
@@ -76,5 +93,9 @@ async function check(path){
  }
 }
 for(const {id} of scenes)assert.equal(await offline('life.html?scene='+id,true),read('life.html'))
+for(const key of ['1','2','3','4','mix','all']){
+ assert.equal(await offline('life.html?set='+key,true),read('life.html'))
+ assert(read('life.html').includes('data-set="'+key+'"'))
+}
 for(const page of ['life','essence','fit','org','verbs','flow'])await check(page+'.html')
-console.log('6 scenes, 366 frames, 12 voice lines, 6 offline entry links and',visited.size,'cached resources OK')
+console.log('24 scenes, 1464 frames, 48 voice lines, 30 offline entry links and',visited.size,'cached resources OK')
