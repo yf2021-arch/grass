@@ -1,6 +1,6 @@
 # Grass learning roadmap
 
-Updated for v1.48.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
+Updated for v1.49.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
 
 ## Learning goal
 
@@ -21,6 +21,7 @@ A situation in real life should bring a usable Japanese expression to mind. The 
 | v1.46 From Life | [Describe six scenes](./life.html?set=1) before seeing the words. Ask separately for help interpreting a drawing or starting a sentence. Watch a salmon swim against the current and test whether you can identify the listener in a meeting. |
 | v1.47 From Life | [Try the fourth set](./life.html?set=4) or [draw six scenes](./life.html?set=mix). Compare あふれる, 漏れる and こぼす at the end of the fourth set. Hide the words and describe the same scenes in a different order. |
 | v1.48 From Life | Try [six physical movements](./life.html?set=5), then recall them in [six new contexts](./life.html?set=6) in a different order. Compare the [cyclist under a bridge](./life.html?scene=arch) with a train on the bridge after speaking. |
+| v1.49 From Life | [Discuss a search result](./life.html?lab=spec) without implying a change request. Compare assumptions, expectations and observed results. [Try nine values](./life.html?lab=values) and explain why a blank field, an absent property and a NULL column need different descriptions. |
 
 The pilot covers 遡る, とどめる, 滞る, 包む, せっかく, あくまで, その都度 and 束ねる. Each has two original rehearsals. Keep the English cue short and give the speaker a specific reason to respond. Each scene needs its own visual action and a readable final still. A shared palette is fine. Reusing one animation for different situations loses the cue. A sample reply is one possible answer. No microphone, grading, or mandatory daily task.
 

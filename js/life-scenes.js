@@ -564,3 +564,130 @@ function forgotten(t){
    C((x-248)*.52,37,8,paper)+C((x-248)*.79,52,5,paper),ease(t,.39,.53))
 }
 Object.assign(drawings,{backlog,webcam,reroute,sales,mismatch,forgotten})
+
+// A single fictional test fixture links the design, prediction and observation.
+const parchment='#f1e8d4',foam='#d5e9df',coral='#f6d4bc'
+const applicationSheet=(n,stamp)=>R(-56,-77,112,154,paper,9)+R(-39,-30,82,5,'#b2c7bd')+
+ R(-39,-14,67,5,'#b2c7bd')+T(0,-44,'#0'+n,ink,23)+
+ (n===1?G(0,35,R(-43,-18,86,36,'#d3e6db',7)+T(0,7,'下書き',jade,19)):
+ turn(3,30,-12,stroke('M-43-20H43V20H-43Z',orange,3)+T(0,8,'承認済',orange,21),stamp))
+function fixture(t){
+ return R(0,0,480,300,parchment)+R(0,210,480,90,'#d0a073')+
+  seq(3,i=>{
+   const v=ease(t,i*.14,i*.14+.33)
+   return G(87+i*153,118+68*(1-v),R(-51,-70,112,154,'#bb926c',9)+applicationSheet(i+1,1),v)
+  })+G(0,0,stroke('M41 222Q37 234 55 234H425Q442 234 439 222',ink,3)+label(240,258,114,'計 3 件'),ease(t,.66,.85))
+}
+const padlock=(x,y,locked)=>G(x,y,stroke(locked?'M-13-5V-18A13 13 0 0 1 13-18V-5':'M-13-5V-18A13 13 0 0 1 13-18',ink,6)+R(-22,-7,44,36,locked?orange:jade,6)+C(0,7,5,paper)+R(-2,7,4,13,paper))
+function locked(t){
+ const v=ease(t,.28,.72)
+ return R(0,0,480,300,'#adcbbf')+R(14,38,452,241,jade,16)+
+  P('M22 26Q127 13 240 32Q336 12 458 26V263Q330 250 240 267Q130 248 22 263Z',paper)+
+  stroke('M240 33V265','#c4d5c9',4)+label(240,31,153,'設計書  v2')+
+  seq(2,i=>G(130+218*i,80,T(0,0,i?'承認済み':'下書き',ink,22)+padlock(0,54,i&&v>.5)+
+   R(-74,103,148,48,i&&v>.5?'#d7ddd9':jade,11)+T(0,135,'編集',i&&v>.5?'#687a77':paper,22)))+
+  G(349,207,stroke('M-60 20L60-19',orange,5),v)
+}
+const cursorIcon=P('M0 0L8 35 16 25 28 40 36 34 24 19 38 15Z',ink,paper,2)
+const searchForm=R(0,0,188,184,'#e4ede7',14)+T(16,28,'取引先名',ink,17,'start')+
+ R(15,36,158,32,'white',6)+T(16,94,'状態',ink,17,'start')+T(124,94,'指定なし',ink,17)+
+ R(15,115,158,52,jade,8)+T(94,148,'検索',paper,21)
+function expected(t){
+ const v=ease(t,.18,.49)
+ return R(0,0,480,300,parchment)+R(11,10,458,280,paper,18)+
+  T(32,47,'TEST  07',ink,21,'start')+T(444,47,'実行前',orange,19,'end')+
+  G(27,72,searchForm)+G(235,164,stroke('M-8 0H17',ink,3)+arrowTip(17,0,0),v)+
+  G(272,72,R(0,0,173,184,foam,11)+T(87,29,'確認リスト',jade,20)+
+   seq(3,i=>G(16,48+42*i,R(0,0,24,24,paper,4)+T(47,20,'#0'+(i+1),ink,22,'start'),ease(t,.4+i*.12,.63+i*.12))))
+}
+function inference(t){
+ const v=ease(t,.22,.7)
+ return R(0,0,480,300,'#d2e8e1')+R(0,240,480,60,'#bd895e')+
+  head(67,184,0)+head(417,184,1)+label(67,267,100,'あなた')+label(417,267,100,'同僚')+
+  G(240,221,seq(3,i=>G(i*57-57,0,R(-25,-22,50,44,paper,7)+T(0,7,'0'+(i+1),ink,20))))+
+  P('M101 121L73 147 78 110Z',paper)+R(29,17,422,108,paper,21)+
+  T(135,79,'条件なし',ink,21)+stroke('M198 71H242',jade,4)+arrowTip(242,71,0,jade)+
+  G(321,71,R(-59,-31,118,62,foam,14)+T(0,10,'3 件',jade,27),v)+T(408,85,'?',orange,42)
+}
+function observed(t){
+ const v=ease(t,.29,.73)
+ return R(0,0,480,300,'#d9e4df')+label(240,31,203,'条件なし　検索')+
+  seq(2,i=>G(20+i*229,61,R(0,0,211,223,paper,14)+T(64,35,i?'画面':'テスト表',ink,20)+
+   T(164,35,i?'2件':'3件',i?orange:jade,22)+seq(3,k=>{
+    const miss=i&&k===0
+    return G(14,50+k*55,(miss?dots('M0 0H183V44H0Z',orange,2.7)+T(93,31,'?',orange,26):
+     R(0,0,183,44,k?foam:coral,6)+T(39,29,'#0'+(k+1),ink,20)+T(118,29,k?'承認済み':'下書き',ink,18)),i?v:1)
+   })))+G(232,132,stroke('M-24 0H26',orange,4)+arrowTip(26,0,0,orange),v)
+}
+function request(t){
+ const v=ease(t,.15,.67)
+ return R(0,0,480,300,parchment)+R(16,18,186,264,paper,13)+
+  T(109,59,'現行  v2',ink,22)+T(109,102,'条件なし',ink,20)+arrowTip(109,138,90,jade)+
+  R(37,158,145,93,foam,12)+T(109,188,'全件',jade,21)+seq(3,i=>R(59,201+15*i,98,7,jade,3))+
+  G(0,40*(1-v),R(228,19,235,212,paper,14)+R(246,36,41,29,blue)+stroke('M249 40L266 54 284 40',paper,3)+
+   T(367,58,'お客様より',ink,20)+T(345,108,'条件なし',ink,19)+arrowTip(345,135,90,orange)+
+   R(250,150,190,59,coral,10)+C(282,180,16,orange)+T(282,187,'!',paper,20)+T(362,186,'エラー',orange,21)+
+   label(344,258,186,'変更する？'),v)
+}
+
+function carton(t){
+ const v=ease(t,.09,.86)
+ return R(0,0,480,300,'#cce1d9')+R(0,210,480,90,'#95bdae')+oval(224,253,174,18,'#71a99b')+
+  P('M91 136L125 64H308L345 136Z','#815336')+
+  P('M125 64L97 29H329L308 64Z','#e9b475')+
+  P('M91 136L125 64 63 55 24 120Z M345 136L308 64 358 45 414 117Z','#ebb87c')+
+  P('M91 136L125 64V114L91 146Z M345 136L308 64V114L345 146Z','#b27b49')+
+  P('M91 136L125 114H308L345 136Z','#d89754')+
+  G(214+217*v,113-72*Math.sin(v*Math.PI)+78*v,C(0,0,36,'#ee7c2c')+C(-12,-11,12,'#fca64f')+leaf(0,-31,52,.64))+
+  P('M91 136H345L329 249H107Z','#c98f54')+
+  P('M91 136H345L331 181H105Z','#f6cb8d')+R(145,191,144,43,paper,5)+
+  T(217,220,'みかん',jade,21)+G(0,0,stroke('M178 82L164 67 M217 81V61 M254 82L268 66',gold,4),v)
+}
+function unfilled(t){
+ const v=ease(t,.08,.61),p=ease(t,.64,.75)-ease(t,.81,.92)
+ return R(0,0,480,300,'#d9ebea')+R(24,26,432,245,paper,14)+T(52,71,'取引先検索',ink,23,'start')+
+  stroke('M50 88H430','#bed8ce',2)+T(52,135,'取引先名',ink,19,'start')+
+  R(169,105,258,50,'#b1c9be',8)+R(172,108,252,44,'white',6)+
+  G(0,0,stroke('M188 116V144',jade,2),1-v)+
+  G(0,p*5,R(265,176,162,58,p>.5?ink:jade,10)+T(346,212,'検索',paper,21))+
+  G(191+174*v,144+65*v+37*Math.sin(Math.PI*v),cursorIcon)+
+  G(364,210,stroke('M-24 2H-38 M0-26V-40 M16-19L27-31',gold,4),p)
+}
+function spaces(t){
+ const v=ease(t,.18,.76)
+ return R(0,0,480,300,'#d7e6df')+R(18,18,444,264,paper,14)+
+  T(175,58,'input.value',ink,22)+T(386,58,'length',ink,20)+
+  seq(2,i=>G(54,109+i*102,T(0,7,i?'B':'A',ink,22)+R(31,-31,223,62,'#adcbc2',8)+R(34,-28,217,56,'white',5)+
+   G(332,0,C(0,0,30,i?orange:jade)+T(0,9,i?'2':'0',paper,26),v)))+
+  G(0,0,C(153,210,52,'#b0d9d6')+C(153,210,46,paper)+stroke('M191 249L212 269',blue,12)+
+   seq(2,i=>G(122+37*i,206,stroke('M0 0V10H25V0',orange,4))),v)
+}
+function property(t){
+ const v=ease(t,.15,.65)
+ return R(0,0,480,300,'#dfebe5')+
+  seq(2,i=>G(16,17+i*141,R(0,0,448,123,paper,13)+C(28,29,17,i?blue:jade)+T(28,36,i?'B':'A',paper,19)+
+   T(61,36,i?'{ "id": 2, "name": null }':'{ "id": 1 }',ink,21,'start')+
+   R(15,59,418,51,ink,8)+T(90,92,'obj.name',paper,20)+stroke('M159 85H204',gold,3)+arrowTip(204,85,0,gold)+
+   G(312,91,T(0,0,i?'null':'undefined',gold,22),v)))
+}
+function falsy(t){
+ const v=ease(t,.15,.8)
+ return R(0,0,480,300,'#f5e6cf')+label(240,36,193,'if (!value)')+
+  R(15,179,450,100,'#edc0a7',16)+T(240,259,'入力エラー',ink,21)+
+  seq(3,i=>{
+   const p=ease(t,.08+.16*i,.53+.16*i),x=94+i*146
+   return G(x,91,R(-57,-23,114,46,i?jade:blue,12)+T(0,8,['""','0','false'][i],paper,23)+
+    G(0,0,stroke('M0 31V82',orange,4)+arrowTip(0,82,90,orange),p)+
+    G(0,118,C(0,0,19,orange)+T(0,8,'!',paper,23),p))
+  })+G(0,0,T(438,260,'?',orange,30),v)
+}
+function column(t){
+ const v=ease(t,.15,.7)
+ return R(0,0,480,300,'#c7deda')+R(23,20,434,260,paper,17)+
+  T(47,58,'ID',ink,19,'start')+T(155,58,'備考',ink,20)+T(331,58,'VARCHAR2',blue,18)+
+  seq(3,i=>G(39,75+54*i,R(0,0,402,46,i?'#e1e6e1':foam,6)+T(27,30,'0'+(i+1),ink,20)+
+   T(117,30,['NULL','" "', '済'][i],ink,20)+T(280,30,['—','1 文字','1 文字'][i],ink,18)+
+   G(0,0,i?stroke('M360 23H380',ink,3):ok(370,23),v),i?1-.5*v:1))+
+  G(0,0,T(245,263,'1 / 3',jade,21),v)
+}
+Object.assign(drawings,{fixture,locked,expected,inference,observed,request,carton,unfilled,spaces,property,falsy,column})

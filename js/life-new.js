@@ -61,7 +61,9 @@ export const newScenes=[
   contrast:'向上司正式汇报时，「承認されました」会更明确。两句都只说明审批结果，还不能据此判断款项已经到账。'
  }
 ]
+import {reviewPairs} from './life-review.js'
 export const contrasts=[
+ ...reviewPairs,
  {ids:['arch','approval'],title:'说桥下的路线和申请的结果',
   labels:['橋の下を通る','申請が通る'],text:'说路线，想“经过哪里”。说审核结果，想“什么获批了”。前一句的主角是骑车的人，后一句的主角是申请。'},
  {ids:['relay','clay'],title:'经谁转达，从中学到什么',

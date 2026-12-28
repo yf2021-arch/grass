@@ -1,25 +1,26 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { checks, examples, evaluate, intentions } from '../js/life-lab.js'
 import { scenes, groups, choices, shuffled } from '../js/life-deck.js'
 import { contrasts } from '../js/life-new.js'
 import { drawings } from '../js/life-scenes.js'
 import { sceneArt } from '../js/essence-stars.js'
-import { lifeLines, lessonJobs, plainLine } from '../js/essence-lessons.js'
+import { stanceLines, lifeLines, lessonJobs, plainLine } from '../js/essence-lessons.js'
 
 const jobs=new Set(lessonJobs().map(job=>job.key))
 const stills=new Set()
-assert.equal(scenes.length,36)
-assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6])
+assert.equal(scenes.length,48)
+assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6,6,6])
 const ids=scenes.map(s=>s.id)
-assert.equal(new Set(ids).size,36)
+assert.equal(new Set(ids).size,48)
 assert.deepEqual(groups.flat(),ids)
 assert.deepEqual(new Set(Object.keys(lifeLines)),new Set(ids))
 const mixed=shuffled(ids,()=>0)
 assert.notDeepEqual(mixed,ids)
 assert.deepEqual(new Set(mixed),new Set(ids))
 assert.deepEqual(ids,groups.flat())
-assert.equal(contrasts.length,14)
+assert.equal(contrasts.length,20)
 for(const pair of contrasts){
  assert(pair.title && pair.text)
  assert.equal(pair.ids.length,pair.labels.length)
@@ -36,14 +37,31 @@ for(const scene of scenes){
  }
  for(let i=0;i<=60;i++){
   const frame=drawings[id](i/60)
-  assert.doesNotMatch(frame,/NaN|undefined|Infinity/)
+  assert.doesNotMatch(frame,/NaN|Infinity/)
+  // An absent name is deliberately read as undefined in the response comparison.
+  assert(!frame.replace(id==='property'?'>undefined<':'', '><').includes('undefined'))
   if(id==='creek')assert(sceneArt('river',i/60).includes(frame))
  }
  const end=drawings[id](1)
  assert.notEqual(end,drawings[id](0))
  stills.add(end)
 }
-assert.equal(stills.size,36)
+assert.equal(stills.size,48)
+assert.equal(Object.keys(intentions).length,9)
+assert.match(stanceLines.verify,/仕様どおりなら.*はずですが.*認識/)
+assert.deepEqual(Object.keys(intentions).sort(),Object.keys(stanceLines).sort())
+for(const line of Object.values(stanceLines))assert(jobs.has(plainLine(line)))
+assert.equal(checks.length,5)
+assert.deepEqual(examples.map(([,obj])=>evaluate(obj).results.map(Number).join('')),[
+ '10011','00010','00010','01001','00101','00101','00001','00001','00000'
+])
+assert(!evaluate({}).own)
+assert(evaluate({name:undefined}).own)
+assert.equal(evaluate({name:'  '}).length,2)
+assert.equal(evaluate({name:''}).length,0)
+assert(!drawings.inference(1).includes('はず'))
+assert(drawings.observed(1).includes('2件'))
+assert(drawings.column(1).includes('NULL'))
 assert.match(lifeLines.arch[0],/橋を【くぐりました】/)
 assert.match(lifeLines.arch[1],/橋の下を【通りました】/)
 assert.deepEqual(groups[4].map(id=>scenes.find(s=>s.id===id).reading).sort(),
@@ -104,10 +122,11 @@ async function check(path){
  }
 }
 for(const {id} of scenes)assert.equal(await offline('life.html?scene='+id,true),read('life.html'))
-assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','mix','all'])
-assert.equal(choices.at(-1)[1],'全部 36')
+assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','7','8','mix','all'])
+assert.equal(choices.at(-1)[1],'全部 48')
 for(const [key] of choices){
  assert.equal(await offline('life.html?set='+key,true),read('life.html'))
 }
+for(const lab of ['spec','values'])assert.equal(await offline('life.html?lab='+lab,true),read('life.html'))
 for(const page of ['life','essence','fit','org','verbs','flow'])await check(page+'.html')
-console.log('36 scenes, 2196 frames, 72 voice lines, 44 offline entry links and',visited.size,'cached resources OK')
+console.log('48 scenes, 2928 frames, 96 example lines, 9 intentions, 60 offline entry links and',visited.size,'cached resources OK')
