@@ -86,3 +86,260 @@ function incident(t){
 }
 export const gradients=grad('sunset','#90c8cf','#ffd293')+grad('water','#669f9d','#236376')
 export const drawings={rail,data,listen,incident,permit,creek}
+
+// The next three sets use the same 480 × 300 drawing surface as the original set.
+const ease=(t,a=0,b=1)=>{const n=clamp((t-a)/(b-a));return n*n*(3-2*n)}
+const turn=(x,y,r,body,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
+const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`
+const stroke=(d,c=ink,w=3)=>P(d,'none',c,w)
+const dots=(d,c,w=3)=>`<g stroke-dasharray="5 7">${stroke(d,c,w)}</g>`
+const label=(x,y,w,text,c=ink)=>G(x,y,R(-w/2,-17,w,34,c,17)+T(0,7,text,paper,19))
+const leaf=(x,y,r,s=1,col=jade)=>turn(x,y,r,P('M0 0Q-23-19 0-46Q23-19 0 0Z',col)+stroke('M0 0V-32',mint,1.6),s)
+const ok=(x,y)=>C(x,y,14,jade)+check(x,y)
+const rotateWheel=(x,y,t)=>G(x,y,C(0,0,22,ink)+C(0,0,18,'#d9e2d3')+turn(0,0,t*960,stroke('M-18 0H18M0-18V18M-12-12L12 12M-12 12L12-12','#658982',1.6)))
+function arch(t){
+ const v=ease(t),x=93+196*v
+ const bike=rotateWheel(-35,0,v)+rotateWheel(35,0,v)+
+  stroke('M-35 0L-12-34 0 0H-35L20-28 35 0M20-28L13-42H25M0 0L20-28',orange,4)+
+  stroke('M-22-34H-8',ink,5)+
+  stroke(`M-12-41L${1+7*Math.sin(t*42)}-25 0 -3`,ink,10)+
+  stroke('M-11-44L5-70',jade,21)+stroke('M1-65L9-49 24-43','#ad6646',7)+
+  C(13,-84,13,'#d7945d')+P('M-2-82Q-3-104 17-99Q25-97 31-86L0-82',ink)
+ return R(0,0,480,300,'url(#sunset)')+C(402,73,41,'#fff4bb')+
+  seq(12,i=>G(i*45-11,153-i*47%59,R(0,0,43,128,['#b37055','#e3ab74','#bb9070'][i%3])+P('M-4 1L21-22 47 1Z',ink)+seq(6,k=>R(6+k%2*19,10+Math.floor(k/2)*19,10,13,paper))))+
+  R(0,150,480,64,'#9db8a4')+R(0,201,480,43,'#e5d4ae')+
+  P('M0 53H480V239H350V161C350 48 130 48 130 161V239H0Z','#596b69')+
+  dots(`M35 230H${x}`,'#a50800',2.5)+G(x,203,bike)+
+  P('M0 53H480V234H377V165C377 26 103 26 103 165V234H0Z','#9c795e')+
+  seq(5,i=>stroke('M0 '+(89+29*i)+'H90M390 '+(89+29*i)+'H480','#b18f71',3))+
+  stroke('M108 233V164C108 31 372 31 372 164V233','#e5bc8c',13)+
+  R(0,44,480,17,ink)+seq(18,i=>R(i*28,19,4,29,ink))+R(0,15,480,5,ink)+
+  G(315-70*v,0,C(0,11,6,ink)+R(-6,17,12,16,orange)+stroke('M-4 29L-9 44M4 29L9 44',ink,4))+
+  R(0,240,480,60,'url(#water)')+seq(20,i=>light((i*73+t*34)%520-40,251+i*31%45,11+i%5*5))+
+  leaf(17,300,-20,1.6)+leaf(24,300,32,1.25)+leaf(474,300,-29,1.4)
+}
+function filter(t){
+ const a=ease(t,.07,.4),b=ease(t,.46,.79)
+ const chip=(x,text,v)=>G(x,41,R(-86,-20,172,40,v>.5?jade:'#bbd1c8',12)+T(0,7,text,v>.5?paper:ink,19))
+ return R(0,0,480,300,'#d7e8e0')+chip(118,'店舗　A 店',a)+T(220,48,'＋',ink,21)+chip(323,'未発送',b)+
+ R(27,76,426,203,paper,18)+T(76,105,'注文')+T(171,105,'店舗')+T(280,105,'状態')+
+ seq(4,i=>{
+  const shop=i%2===0,ready=i<2,on=shop&&ready
+  const discard=shop?(!ready?b:0):a
+  return G(0,131+38*i,R(39,-17,402,35,on&&b>.5?'#bbe6c7':i%2?'#eeeade':'#f9f6ed',8)+
+   G(0,0,T(78,6,'#0'+(i+1))+T(170,6,shop?'A 店':'B 店',shop&&a>.5?jade:ink,18)+
+    T(280,6,ready?'未発送':'発送済',ready&&b>.5?jade:ink,18),1-.56*discard)+
+   (on&&b>.5?ok(404,0):discard>.5?stroke('M395 0h18','#a16553',3):''))
+ })+T(400,105,(b>.5?1:a>.5?2:4)+' 件',jade,18)
+}
+const head=(x,y,n)=>G(x,y,
+ P('M-49 54Q-46 8 0 14Q47 8 49 54Z',[blue,jade,'#875a68'][n])+
+ C(0,-7,32,['#efad74','#b9724e','#f5b782'][n])+
+ P(['M-33-2Q-38-49 3-44Q28-44 36-21Q4-27-33-2','M-32-8Q-38-53 10-42Q40-38 31-7Q0-22-25-13Z','M-33 8Q-45-30-16-42Q41-59 34 27L20 19L10-24Q-6-7-33-7'][n],ink)+
+ C(-11,-6,2.8,ink)+C(11,-6,2.8,ink)+stroke('M-7 7Q0 14 7 7',ink,2.6)+
+ (n===1?stroke('M-23-13H-4V0H-23ZM4-13H23V0H4ZM-4-9H4',ink,2):''))
+function relay(t){
+ const a=ease(t,.04,.42),b=ease(t,.58,.96),x=69+171*(a+b)
+ const msg=R(-52,-26,104,52,orange,12)+T(0,8,'15:00',paper,24)+P('M-10 24L0 35 10 24Z',orange)
+ return R(0,0,480,300,'#f3e3ca')+C(240,157,79,'#cde4d5')+
+ seq(3,i=>head(69+171*i,152,i)+label(69+171*i,241,124,['あなた','リーダー','お客様'][i],i===1?jade:ink))+
+ seq(2,i=>G(123+171*i,147,dots('M0 0Q29-25 60 0',jade,3)+stroke('M56-11L63 1 50 2',jade)))+
+ G(69,64,msg,.26*a)+G(240,64,msg,.32*b)+G(x,64-21*Math.sin((a+b)*Math.PI),msg)+G(454,100,ok(0,0),b)
+}
+function clay(t){
+ const pot=(i,v)=>{
+  const paint=['#be7553','#de9862','#18776c'][i],tilt=[-13,7,0][i]
+  return G(0,0,oval(0,8,64,12,'#8f604a')+oval(0,3,64,12,'#dfab78')+
+   `<g transform="scale(1 ${.18+.82*v})">`+R(-23,-12,46,13,paint)+
+   P(['M-54-36Q-48-7-18-6H20Q59-14 47-70Q8-40-54-36','M-55-79Q-58-28-20-6H20Q50-12 55-66Z','M-59-77Q-56-17-21-6H21Q56-17 59-77Z'][i],paint)+
+   turn(i===0?-3:0,[-53,-72,-77][i],tilt,oval(0,0,54+i*2,13,'#ffe2b1')+oval(0,0,48+i*2,9,i===2?jade:'#8c503e'))+
+   (i===2?stroke('M-52-51Q0-27 52-51M-50-43Q0-19 50-43',paper,3):'')+'</g>')
+ }
+ return R(0,0,480,300,'#eadfc7')+R(0,179,480,121,'#b2754e')+
+  seq(7,i=>stroke('M0 '+(198+16*i)+'q150 -10 280 0t241 0','#ca8a56',2))+
+  seq(3,i=>G(82+158*i,212,pot(i,ease(t,.24*i,.27+.24*i))+T(0,57,['初日','2週目','今日'][i],paper,21)))+
+  seq(2,i=>G(159+i*158,144,stroke('M-5-8Q10 0 -5 8','#966144',4)))+
+  G(240,44,label(0,0,144,'陶芸教室'))+G(419,100,stroke('M-8 0H8M0-10V10M21 9v11M15 15H27',orange,4),ease(t,.72,.94))
+}
+function gateway(t){
+ const v=ease(t)
+ return R(0,0,480,300,'#dcece8')+R(18,54,127,174,ink,14)+
+  seq(3,i=>G(31,73+i*47,R(0,0,101,37,'#496c74',7)+C(13,18,4,mint)+T(62,25,'#0'+(i+1),paper,18)))+
+  R(326,29,137,210,ink,18)+R(335,40,119,183,paper,12)+R(376,45,40,6,ink)+T(394,78,'注文',ink,19)+
+  stroke('M149 138C173 90 290 90 317 138',jade,5)+stroke('M299 134L318 140 316 121',jade,5)+
+  R(200,68,69,101,blue,18)+T(235,128,'API',paper,25)+
+  seq(3,i=>{
+   const p=ease(v,.18*i,.62+.18*i)
+   return G(85+p*309,92+i*47-68*Math.sin(p*Math.PI)+p*(17-i*10),
+    R(-37,-15,74,30,gold,7)+T(0,6,'#0'+(i+1),ink,18),clamp(12*p))
+  })+T(82,266,'外部システム',ink,18)+T(394,266,'アプリ',ink,18)+
+  G(235,207,T(0,0,'3 件',jade,24),ease(v,.77,.98))
+}
+function approval(t){
+ const v=ease(t,.26,.63)
+ const form=(x,passed)=>G(x,56,R(-83,4,166,197,'#c6bca6',10)+R(-86,0,166,195,paper,9)+
+  T(-3,33,'経費申請',ink,21)+T(-3,60,'No. 032',blue,17)+R(-65,76,125,4,'#d7dcca')+
+  seq(4,i=>R(-65,95+i*19,116-i%2*24,6,'#b4c6bd'))+
+  (passed?G(29,145,turn(0,0,-14,C(0,0,42,orange)+C(0,0,37,paper)+C(0,0,34,orange)+C(0,0,31,paper)+T(0,8,'承認',orange,23)),v):
+  G(17,143,C(0,0,30,ink)+C(0,0,26,'#ffe4a7')+stroke('M0-19V0L16 6',ink,4))))
+ return R(0,0,480,300,'#e9dec7')+T(119,35,'審査中',ink,19)+form(119,false)+
+  stroke('M220 151H255M244 140L256 151 244 162',jade,4)+form(365,true)+
+  G(393,199-250*Math.abs(2*ease(t,.14,.91)-1),R(-49,-17,98,20,'#94432b')+R(-18,-83,36,72,ink,15)+C(0,-94,33,ink),1-ease(t,.55,.86))+
+  G(365,35,T(0,0,'審査完了',jade,19),ease(t,.7,.9))
+}
+
+function stems(t){
+ const v=ease(t,0,.62),tie=ease(t,.56,.92)
+ const stem=i=>{
+  const x=240+(i-3)*60*(1-v),r=(i-3)*10*v,y=186
+  const a=-115+14*(i%3),col=['#e57a47','#f5aa38','#ea9789'][i%3]
+  return turn(x,y,r,stroke('M0 65V'+a,jade,5)+leaf(0,-32,i%2?49:-47,.89,i%2?'#44885a':'#759e44')+
+    G(0,a,seq(7,k=>turn(0,0,360*k/7,oval(0,-14,9,15,col)))+C(0,0,11,'#994125')+C(-2,-2,6,gold)))
+ }
+ return R(0,0,480,300,'#f4e7cf')+C(240,148,144,paper)+
+  seq(7,i=>stem([6,0,5,1,4,2,3][i]))+
+  G(240,189,stroke('M0 1Q-35-34-55-15C-84 14-34 25 0 0 Q38-32 54-13C74 17 34 26 0 1M0 0Q-43 34-43 60M0 0Q45 33 46 60','#a33d37',12)+R(-15,-12,30,25,'#da6240',6),tie)+
+  G(240,277,P('M-167 0Q-102-33-20-3T170-10','none','#af4938',10),1-ease(t,.25,.57))
+}
+function shift(t){
+ const x=76+49*ease(t,.15,.78)
+ return R(0,0,480,300,'#e2e8db')+R(31,16,418,268,paper,10)+
+  G(x,54,R(0,0,297,183,'#add5e4',4)+C(224,47,29,'#ffe193')+
+   P('M0 83Q59 41 151 93T297 76V183H0Z','#468b8c')+P('M0 114Q147 77 297 127V183H0Z','#276572')+
+   R(75,69,32,60,paper)+R(75,86,32,18,orange)+R(72,56,38,15,ink)+R(81,41,21,16,gold)+P('M69 41L91 22 113 41Z',orange)+
+   P('M0 103Q42 97 63 111Q111 91 151 158L201 182H0Z','#275949')+
+   seq(12,i=>light(160+i*64%121,120+i*23%50,12)))+
+  dots('M76 54H373V237H76Z',ink,3)+
+  G(0,0,stroke('M76 244V260M125 244V260M77 253H124M113 246L124 253 113 260',orange,3)+
+   stroke('M373 30V45M422 30V45M373 37H422M411 30L422 37 411 44',orange,3),ease(t,.62,.95))
+}
+const notebook=R(-27,-33,54,66,'#bc6b30',5)+R(-20,-33,5,66,gold)+R(-8,-19,28,21,paper,3)+stroke('M-3-12h16M-3-6h14',ink,2)
+function handover(t){
+ const v=ease(t,.18,.75),x=111+251*v
+ const headset=stroke('M-35-4C-39-66 38-66 35-4V8Q35 23 17 20',ink,6)+R(-39,-13,12,28,ink,5)+R(28,-13,12,28,ink,5)+C(15,20,5,orange)
+ return R(0,0,480,300,'#f0e5d3')+R(0,199,480,101,'#c9a172')+
+  G(0,0,head(111,137,1)+label(111,36,133,'午前の担当'),1-.55*v)+head(362,137,0)+label(362,36,154,'あなた・午後',blue)+
+  dots('M171 146Q238 80 305 146',jade,4)+stroke('M287 145L305 146 305 128',jade,4)+
+  G(x,137-44*Math.sin(v*Math.PI),headset)+
+  G(x,225-24*Math.sin(v*Math.PI),notebook)+
+  G(236,242,R(-50,-21,100,43,ink,7)+seq(9,i=>R(-28+i%3*19,-12+Math.floor(i/3)*10,12,5,paper))+
+   stroke('M-50-20Q-66-62-28-54T24-54Q66-57 50-20',ink,13))+
+  G(411,131,stroke('M0-6q11 7 0 14M8-14q23 15 0 30M18-23q31 22 0 46',orange,4),v)
+}
+function isolate(t){
+ const test=(y,n,live)=>G(0,y,R(19,-57,442,115,paper,15)+
+  R(39,-38,63,76,ink,9)+R(48,-26,44,6,blue)+R(48,-11,44,6,blue)+C(80,21,6,mint)+
+  stroke('M104 9C169-44 177 56 255 4',n?jade:orange,7)+R(98,-1,14,19,ink)+R(248,-6,15,19,ink)+
+  label(181,-23,66,n?'B':'A',n?jade:orange)+
+  R(263,-41,168,76,ink,8)+R(339,31,15,12,ink)+R(309,41,74,6,ink)+
+  (n?G(0,0,R(272,-32,150,58,'#89c7c1')+C(390,-15,10,gold)+P('M272 0Q300-21 345 4T422-2V26H272Z',jade)+ok(414,20),live):T(346,5,'信号なし',paper,19)))
+ return R(0,0,480,300,'#c9e0da')+test(72,0,1)+G(0,0,test(226,1,ease(t,.64,.84)),.22+.78*ease(t,.24,.6))+
+  G(181,149,stroke('M0-13V11M-9 3L0 12 9 3',ink,4),ease(t,.2,.4))
+}
+function replace(t){
+ const a=ease(t,.08,.41),b=ease(t,.52,.94)
+ const sheet=(isNew)=>R(-67,-85,134,170,paper,6)+R(-67,-85,134,43,isNew?jade:'#9c6451')+
+  T(0,-56,isNew?'新時刻表':'旧時刻表',paper,21)+seq(3,i=>T(0,-12+35*i,(8+i)+':'+(isNew?'30':'00'),ink,22))
+ return R(0,0,480,300,'#dce6da')+R(168,18,285,265,'#835d46',14)+R(179,30,263,241,'#ce9c61',11)+
+  dots('M240 61H380V239H240Z',ink,2)+
+  turn(310-226*a,150+12*a,-10*a,sheet(false))+turn(310+310*(1-b),150,10*(1-b),sheet(true))+
+  C(310,75-32*Math.sin(Math.PI*a)-28*Math.sin(Math.PI*b),9,orange)+
+  G(195,150,stroke('M-23 0H22M10-11L22 0 10 11',ink,5),a)+G(376,233,ok(0,0),b)
+}
+function each(t){
+ const time=['09:05','10:20','11:45']
+ return R(0,0,480,300,'#d5e6df')+
+  seq(3,i=>{
+   const came=ease(t,i*.31,.14+i*.31),wrote=ease(t,.14+i*.31,.3+i*.31)
+   return G(83+157*i,0,R(-71,15,142,269,paper,14)+G(0,0,label(0,43,108,time[i])+
+    turn(0,107,0,head(0,0,i),.81)+P('M-68 150H67V166H-68Z','#bd8e5b'),.14+.86*came)+
+    G(0,0,stroke('M0 169V190M-6 184L0 192 6 184',jade,3),came)+
+    R(-59,199,118,70,'#dce6dc',7)+T(0,220,'受付簿',ink,16)+G(0,0,T(-12,249,time[i],jade,18)+check(39,242,jade),wrote))
+  })
+}
+
+const drop=(x,y,s=1)=>turn(x,y,0,P('M0-12C-5-3-14 8 0 11C13 10 7-4 0-12','#3697b3'),s)
+const spray=(x,y,t)=>seq(5,i=>{const v=(t*3+i/5)%1;return drop(x+16*Math.sin(i*32),y+v*42,.44)})
+function overflow(t){
+ const v=ease(t,0,.66),o=ease(t,.58,.92)
+ return R(0,0,480,300,'#bee0dc')+seq(6,i=>stroke('M'+(39+i*82)+' 0V238','#e1f2ec',2))+
+  seq(3,i=>stroke('M0 '+(51+79*i)+'H480','#e1f2ec',2))+R(0,238,480,62,'#94bebd')+
+  R(64,38,28,93,ink,9)+stroke('M77 47H132Q147 47 147 69',ink,15)+R(133,64,28,14,blue)+
+  R(140,78,14,108,'#42a6c4')+R(113,218,26,42,ink)+R(341,218,26,42,ink)+
+  P('M46 119H434L406 201Q392 237 352 237H125Q88 237 75 200Z',paper)+
+  R(54,106,372,34,paper,17)+R(83,148,307,66,'#cfe9e7',25)+
+  R(83,185-v*73,307,29+73*v,'#419fbc',18)+
+  G(0,0,oval(329,264,122*o,15,'#61b2ca')+
+   P('M70 117Q135 105 195 114T340 112Q380 105 398 125C416 163 384 209 366 184S365 132 342 136C313 142 350 235 314 239C287 245 316 123 275 134Q145 143 70 125Z','#48a7c5')+
+   spray(378,193,t)+spray(312,222,t)+stroke('M302 125Q321 130 315 179','#a9e4df',4),o)+
+  G(0,0,seq(7,i=>C(119+i*10,108+7*Math.sin(22*t+i),3+i%5,paper)),v)
+}
+function parking(t){
+ const x=249+39*ease(t),y=351-200*ease(t,0,.78)
+ return R(0,0,480,300,'#526b72')+seq(3,i=>R(0,49+82*i,480,2,'#607980'))+
+  stroke('M20 260V26H460V260 M165 26V260M315 26V260',paper,6)+
+  seq(3,i=>T(95+145*i,153,17+i,'#81979b',38))+
+  G(x,y,R(-63,-68,126,30,ink,4)+R(-63,40,126,30,ink,4)+R(-56,-99,112,198,'#f4ac47',28)+
+   P('M-47-41Q0-65 47-41L38-12H-38ZM-36 46H36L46 70Q0 82-46 70Z',ink)+
+   R(-37,-6,74,47,'#ffd480',12)+R(-43,-88,27,10,paper)+R(16,-88,27,10,paper)+R(-43,82,24,10,orange)+R(19,82,24,10,orange))+
+  G(0,0,dots('M315 39V254',paper,4)+R(317,75,30,154,'#b7362677')+
+   stroke('M316 263V278M346 263V278M316 271H346',gold,4),ease(t,.71,.98))
+}
+function leak(t){
+ const v=ease(t,.29,.75)
+ return R(0,0,480,300,'#dbecd3')+C(404,46,56,'#ffe1a6')+
+  P('M0 179Q67 102 194 157T480 152V300H0','#96bd73')+
+  R(0,73,77,76,'#b67952',8)+R(49,88,50,43,ink,6)+
+  stroke('M95 108C160 30 216 155 294 86',jade,20)+stroke('M95 105C160 27 216 152 294 83','#8fc9a2',5)+
+  turn(296,87,-18,R(-15,-16,45,32,ink,6)+R(18,-24,16,48,blue))+
+  seq(5,i=>dots(`M330 77Q${366+i*21} 56 ${358+i*29} 157`,'#2985a6',3))+
+  seq(3,i=>G(356+53*i,206+i%2*17,leaf(-4,0,-44,.86)+leaf(5,0,31,.86)+
+   stroke('M0 0V-40',jade,4)+seq(6,j=>turn(0,-40,j*60,oval(0,-13,9,14,i===0?orange:paper)))+C(0,-40,9,gold)))+
+  R(329,221,151,16,'#94603b')+R(337,235,140,39,'#bd8156')+
+  stroke('M193 91l7 8-6 4 7 10',ink,4)+
+  oval(201,259,82*v,15*v,'#4c99b2')+
+  seq(3,i=>{const a=(t*3+i/3)%1;return G(0,0,drop(199,118+a*a*138,.59+a*.36),clamp((t-.06-i*.06)*10))})+
+  G(0,0,stroke('M177 245l-9-8m45 8 9-8M192 253h14',paper,3),v)
+}
+function tilt(t){
+ const v=ease(t,.13,.92)
+ const boxes=seq(5,i=>G(-142+i%3*51+77*(1-v),-52-49*Math.floor(i/3),
+  R(0,0,48,48,'#bb6845',4)+R(4,4,40,40,'#e9a65d',3)+stroke('M6 6L42 42M42 6L6 42','#a95b38',4)))
+ return R(0,0,480,300,'#c8e7e1')+C(378,65,40,'#ffd28e')+
+  P('M0 112Q76 55 171 133T334 127Q398 73 480 121V203H0','#8cb7a8')+
+  R(0,164,480,136,'#428e9a')+turn(240,166,-11*v,boxes+
+  P('M-205-5H204L145 58Q131 65 109 65H-125Q-175 61-205-5Z',ink)+
+  stroke('M-202 0H200',orange,11)+seq(7,i=>C(-127+i*42,26,7,paper)))+
+  P('M0 220Q44 211 92 226T204 225T363 217T480 225V300H0','#286c7b')+
+  seq(15,i=>light((i*77+53*t)%510-20,236+i*33%64,12+i%5*6))+
+  G(0,0,dots('M18 164H462',paper,2.5),v)
+}
+function spill(t){
+ const v=ease(t,.17,.58),o=ease(t,.42,.91)
+ return R(0,0,480,300,'#c8dfda')+R(0,167,480,133,'#d6a06c')+
+  P('M0 300V240H480V300','#b87f51')+turn(382,213,9,R(-70,-40,140,80,paper,5)+seq(5,i=>R(-50,-25+i*11,85+i%2*16,4,'#958879')))+
+  G(260,218,oval(0,0,122*o,31*o,'#81422c')+oval(59,13,90*o,26*o,'#81422c')+
+   seq(7,i=>oval(116+i*11,-10+i%3*17,3+i%4,3,'#7a4128')),o)+
+  turn(176+37*v,219-42*v,88*v,
+   stroke('M-36-87Q-99-94-74-47Q-67-33-40-32',jade,14)+R(-45,-113,90,113,jade,14)+
+   R(-34,-98,68,86,'#dbebde',8)+R(-34,-53,68,41,'#77442d',7)+
+   R(-49,-119,98,14,jade,4)+stroke('M-23-83v45',paper,6))+
+  G(0,0,P('M323 157Q374 174 345 213L293 217Q333 202 323 157Z','#81422c'),o)+
+  G(112*ease(t,0,.28)-68*ease(t,.35,.83),0,stroke('M-62 35L33 113 88 2',ink,64)+stroke('M-62 30L33 105 88-4',blue,57))+
+  G(0,0,stroke('M103 92L91 74M123 86L124 68M91 114L70 109',orange,5),Math.sin(v*Math.PI))
+}
+function collapse(t){
+ const v=ease(t,.17,.92)
+ const blocks=seq(12,i=>{
+  const row=Math.floor(i/2),start=214+52*(i%2)
+  const a=ease(t,.12+(5-row)*.06,.65+(5-row)*.058)
+  const end=[214,266,155,313,94,392,61,353,163,224,324,412][i]
+  return turn(start+(end-start)*a,247-row*39*(1-a)-[0,0,0,0,0,0,32,0,38,39,38,41][i]*a-19*Math.sin(a*Math.PI),
+   [0,0,-4,3,-6,11,-39,-7,14,-4,37,21][i]*a,R(-25,-18,50,36,[blue,orange,'#e4ac50',jade,'#a2706b'][i%5],4)+R(-20,-14,40,5,'#ffffff50'))
+ })
+ return R(0,0,480,300,'#f3e8d6')+C(92,70,31,'#ffce77')+
+ P('M0 194Q85 121 188 184T363 174Q421 138 480 153V266H0','#a2caba')+R(0,265,480,35,'#c29463')+
+ G(0,0,dots('M188 251V33H292V251','#927253',2.5),v)+blocks+
+ G(0,0,stroke('M46 185l-17-15M78 165l-8-17M414 156l7-18M442 175l20-7',orange,4),v)
+}
+Object.assign(drawings,{arch,filter,relay,clay,gateway,approval,stems,shift,handover,isolate,replace,each,overflow,parking,leak,tilt,spill,collapse})
