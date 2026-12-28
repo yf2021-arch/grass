@@ -87,7 +87,7 @@ function incident(t){
 export const gradients=grad('sunset','#90c8cf','#ffd293')+grad('water','#669f9d','#236376')
 export const drawings={rail,data,listen,incident,permit,creek}
 
-// The next three sets use the same 480 × 300 drawing surface as the original set.
+// All sets use the same 480 × 300 drawing surface as the original set.
 const ease=(t,a=0,b=1)=>{const n=clamp((t-a)/(b-a));return n*n*(3-2*n)}
 const turn=(x,y,r,body,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
 const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`
@@ -96,27 +96,41 @@ const dots=(d,c,w=3)=>`<g stroke-dasharray="5 7">${stroke(d,c,w)}</g>`
 const label=(x,y,w,text,c=ink)=>G(x,y,R(-w/2,-17,w,34,c,17)+T(0,7,text,paper,19))
 const leaf=(x,y,r,s=1,col=jade)=>turn(x,y,r,P('M0 0Q-23-19 0-46Q23-19 0 0Z',col)+stroke('M0 0V-32',mint,1.6),s)
 const ok=(x,y)=>C(x,y,14,jade)+check(x,y)
-const rotateWheel=(x,y,t)=>G(x,y,C(0,0,22,ink)+C(0,0,18,'#d9e2d3')+turn(0,0,t*960,stroke('M-18 0H18M0-18V18M-12-12L12 12M-12 12L12-12','#658982',1.6)))
+// The bridge spans the frame. The path recedes through two arches towards daylight.
 function arch(t){
- const v=ease(t),x=93+196*v
- const bike=rotateWheel(-35,0,v)+rotateWheel(35,0,v)+
-  stroke('M-35 0L-12-34 0 0H-35L20-28 35 0M20-28L13-42H25M0 0L20-28',orange,4)+
-  stroke('M-22-34H-8',ink,5)+
-  stroke(`M-12-41L${1+7*Math.sin(t*42)}-25 0 -3`,ink,10)+
-  stroke('M-11-44L5-70',jade,21)+stroke('M1-65L9-49 24-43','#ad6646',7)+
-  C(13,-84,13,'#d7945d')+P('M-2-82Q-3-104 17-99Q25-97 31-86L0-82',ink)
- return R(0,0,480,300,'url(#sunset)')+C(402,73,41,'#fff4bb')+
-  seq(12,i=>G(i*45-11,153-i*47%59,R(0,0,43,128,['#b37055','#e3ab74','#bb9070'][i%3])+P('M-4 1L21-22 47 1Z',ink)+seq(6,k=>R(6+k%2*19,10+Math.floor(k/2)*19,10,13,paper))))+
-  R(0,150,480,64,'#9db8a4')+R(0,201,480,43,'#e5d4ae')+
-  P('M0 53H480V239H350V161C350 48 130 48 130 161V239H0Z','#596b69')+
-  dots(`M35 230H${x}`,'#a50800',2.5)+G(x,203,bike)+
-  P('M0 53H480V234H377V165C377 26 103 26 103 165V234H0Z','#9c795e')+
-  seq(5,i=>stroke('M0 '+(89+29*i)+'H90M390 '+(89+29*i)+'H480','#b18f71',3))+
-  stroke('M108 233V164C108 31 372 31 372 164V233','#e5bc8c',13)+
-  R(0,44,480,17,ink)+seq(18,i=>R(i*28,19,4,29,ink))+R(0,15,480,5,ink)+
-  G(315-70*v,0,C(0,11,6,ink)+R(-6,17,12,16,orange)+stroke('M-4 29L-9 44M4 29L9 44',ink,4))+
-  R(0,240,480,60,'url(#water)')+seq(20,i=>light((i*73+t*34)%520-40,251+i*31%45,11+i%5*5))+
-  leaf(17,300,-20,1.6)+leaf(24,300,32,1.25)+leaf(474,300,-29,1.4)
+ const v=ease(t,.02,.94),y=276-126*v,x=242+34*(1-v)**2-8*v
+ const s=1.08-.68*v, pedal=Math.sin(t*39)
+ const rider=oval(0,0,24,5,'#93755d')+R(-5,-44,10,44,ink,5)+R(-1,-35,2,31,'#84aaa6')+
+  stroke('M-24-59H24M0-56V-30',ink,4)+
+  seq(2,i=>{
+   const a=i?1:-1,h=-19+a*pedal*11
+   return stroke(`M${a*8}-45L${a*16} ${h-14} ${a*11} ${h}`,ink,10)+
+    stroke(`M${a*8} ${h}h${a*8}`,paper,5)
+  })+stroke('M-11-78L-23-67 -23-58M11-78L23-67 23-58','#e58939',9)+
+  P('M-13-42Q-24-80-11-84Q0-90 11-84Q24-80 13-42Z','#ee612e')+
+  R(-11,-78,22,28,gold,7)+R(-9,-65,18,10,'#b84825',4)+
+  C(0,-94,12,ink)+P('M-15-95Q-13-114 0-111Q13-114 15-95Z',gold)+
+  stroke('M0-109V-100',orange,3)+R(-9,-44,18,6,ink)+C(0,-36,4,'#fe4626')
+ const trail=`M276 276Q${276-38*v} ${276-63*v} ${x} ${y}`
+ return R(0,0,480,300,'url(#sunset)')+C(262,103,21,'#fff4b9')+
+  P('M0 128Q145 67 237 125Q330 57 480 119V280H0','#76ad99')+
+  seq(5,i=>G(154+i*36,117-(i*31%21),R(0,0,31,36,paper)+P('M-4 0L15-16 35 0Z','#b76641')+R(12,10,8,20,jade)))+
+  R(0,136,480,164,'#6fa47d')+P('M0 300L208 136H262L451 300Z','#f7d497')+
+  P('M0 300L142 188L302 136H480V300Z','url(#water)')+
+  P('M0 300L207 136H267L407 300Z','#f4d398')+
+  P('M37 234L151 179L302 178L353 234Z','#b19c80')+
+  P('M0 45H480V242H370L315 175V138C315 48 160 48 160 138V175L90 242H0Z','#405d60')+
+  stroke('M160 176V138C160 48 315 48 315 138V176','#274b51',8)+
+  P('M0 42H480V245H376V158C376 16 104 16 104 158V245H0Z','#ad7151')+
+  seq(6,i=>stroke(`M0 ${79+i*29}H91M389 ${79+i*29}H480`,'#cd9369',3))+
+  stroke('M104 237V158C104 16 376 16 376 158V237','#f4c791',16)+
+  R(0,37,480,16,ink)+seq(21,i=>R(24*i,8,4,29,ink))+R(0,6,480,5,ink)+
+  G(312-127*v,0,C(0,7,5,ink)+R(-5,12,10,13,orange)+stroke('M-3 24L-8 36M3 24L8 36',ink,4))+
+  seq(8,i=>light(413+i*29%58,251+i*29%48,11+i%5*4))+
+  stroke('M405 300L302 178',paper,4)+
+  dots(trail,'#a54a26',4)+G(0,0,stroke('M237 222L244 204 257 218','#a54a26',4),ease(v,.58,.72))+
+  turn(x,y,1.2*Math.sin(t*26),rider,s)+
+  leaf(14,300,-15,1.7)+leaf(20,300,43,1.5)+leaf(479,300,-29,1.3)
 }
 function filter(t){
  const a=ease(t,.07,.4),b=ease(t,.46,.79)
@@ -343,3 +357,210 @@ function collapse(t){
  G(0,0,stroke('M46 185l-17-15M78 165l-8-17M414 156l7-18M442 175l20-7',orange,4),v)
 }
 Object.assign(drawings,{arch,filter,relay,clay,gateway,approval,stems,shift,handover,isolate,replace,each,overflow,parking,leak,tilt,spill,collapse})
+
+// Paths and relative motion. Trails preserve the starting positions in stills.
+const arrowTip=(x,y,r,c=ink)=>turn(x,y,r,stroke('M-10-7L0 0 -10 7',c,4))
+const pine=(x,y,s,c)=>turn(x,y,0,R(-4,-43,8,43,'#735640')+P('M0-98L-26-49H-17L-34-16H34L17-49H26Z',c),s)
+function runners(t){
+ const v=ease(t,.08,.82),phase=t*41
+ const run=(x,y,color,angle,s)=>{
+  const a=Math.sin(angle),h=Math.abs(a)*4
+  return oval(x,y,40*s,5,'#b07049')+turn(x,y-h,0,
+   seq(2,i=>{
+    const d=(i?1:-1)*a
+    return stroke(`M-3-48L${15*d}-29L${32*d-11} ${-8+8*d}`,i?ink:'#406270',10)+
+     stroke(`M${32*d-12} ${-7+8*d}l11 1`,paper,6)+
+     stroke(`M5-72L${-16*d}-62L${-24*d+9}-73`,'#914d34',8)
+   })+stroke('M-4-48L6-73',color,21)+R(-2,-67,12,10,paper)+C(11,-91,12,'#b66942')+
+   P('M-3-90Q-4-105 11-105Q23-104 24-96L10-96 5-86Z',ink)+stroke('M1-96H29',color,5),s)
+ }
+ const x=55+274*t,lead=x+134*(1-v)
+ return R(0,0,480,300,'url(#sunset)')+C(381,64,35,'#ffecb0')+
+  P('M0 96Q54 55 150 95T341 88T480 71V164H0','#77a895')+
+  seq(12,i=>pine(43*i-10,158,.65+(i*17%6)/10,i%2?jade:'#417e68'))+
+  R(0,149,480,151,'#cb784d')+seq(3,i=>stroke('M0 '+(157+i*68)+'H480','#ffd799',3))+
+  seq(8,i=>stroke('M'+((i*71+84-92*t)%568)+' 224l-18 67','#de9467',2))+
+  dots(`M55 282H${x}`,paper,3)+dots(`M189 187H${lead}`,paper,3)+
+  G(0,0,stroke(`M${x} 46H${lead}`,ink,3)+C(x,46,6,orange)+C(lead,46,6,jade),1-v)+
+  G(x,0,dots('M0 46V285',paper,3)+stroke('M-18 42H18',ink,4),v)+
+  run(lead,187,jade,phase*.75,.77)+run(x,282,'#f05525',phase,.83)
+}
+function regatta(t){
+ const v=ease(t,.06,.94)
+ const yacht=(x,y,c,n)=>G(x,y,oval(0,6,56,6,'#277787')+
+  P('M-47-5H51L32 10H-34Z',paper)+stroke('M-41 1H40',c,5)+stroke('M-6-5V-94',ink,4)+
+  P('M-11-89Q-46-44-38-13H-11Z',c)+P('M-1-80L38-13H-1Z',paper)+
+  T(10,-24,n,c,17)+P('M-7-96H-33L-7-85Z',c))
+ const fast=63+350*v,slow=220+48*v
+ return R(0,0,480,300,'#f7dca5')+C(368,46,29,paper)+
+  P('M0 83Q60 24 150 84T329 79T480 54V116H0','#a2bfab')+R(0,100,480,200,'url(#water)')+
+  seq(42,i=>light((i*107+50-44*t)%475,115+i*69%179,6+i*13%24))+
+  G(0,0,yacht(63,263,orange,'2')+yacht(220,140,jade,'1'),.23*v)+
+  stroke(`M220 143H${slow} M63 267H${fast}`,paper,3)+
+  seq(7,i=>G(i*72+23,194,C(0,0,6,gold)+R(-8,4,16,3,ink)))+
+  yacht(slow,140+2*Math.sin(t*20),jade,'1')+yacht(fast,263+2*Math.sin(t*24),orange,'2')+
+  G(0,0,arrowTip(slow-54,143,0,paper)+arrowTip(fast-79,268,0,paper),ease(t,.78,.94))
+}
+function crossing(t){
+ const v=ease(t,.05,.96),x=50+372*v
+ const deer=G(x,190,
+  seq(4,i=>{const d=(i%2?1:-1)*Math.sin(t*32),u=i<2?-21:20
+   return stroke(`M${u}-10L${u+6*d} 12L${u+18*d} 37`,i%2?'#e8a465':'#915137',5)})+
+  oval(0,-18,34,19,'#ca7240')+P('M-26-25Q-48-29-40-40Z',paper)+
+  stroke('M23-22L36-52','#ca7240',17)+oval(40,-56,14,10,'#d9844b')+
+  C(53,-54,4,ink)+C(43,-59,2,ink)+P('M35-59Q18-66 25-75Q39-70 35-59','#a45633')+
+  seq(4,i=>C(-20+i*8,-21+i%2*5,2.8,paper)))
+ return R(0,0,480,300,'#325361')+C(374,52,31,'#ffecab')+
+  seq(19,i=>C(i*71%470,i*37%88,1.6,paper))+R(0,108,480,192,'#326059')+
+  seq(12,i=>pine(i<6?i*29:332+(i-6)*30,155,i%3*.35+.84,ink))+
+  P('M190 108H290L428 300H52Z','#46525a')+
+  stroke('M190 108L52 300M290 108L428 300',paper,3)+
+  P('M238 121H242L244 142H236ZM235 166H245L249 203H231ZM230 245H250L255 300H225Z',gold)+
+  G(0,0,P('M83 300L166 115H306L391 300Z','#ffe79c'),.29)+
+  dots(`M44 230H${x}`,gold,3)+G(x-66,230,arrowTip(0,0,0,gold),ease(v,.34,.5))+
+  deer+P('M0 290Q240 244 480 290V300H0Z',ink)+stroke('M91 277Q240 258 389 277','#698088',4)
+}
+function passing(t){
+ const v=ease(t,.02,.98)
+ const train=(x,y,dir,c)=>G(x,y,`<g transform="scale(${dir} 1)">`+
+  P('M-105 0V-59H58Q82-59 103-17L99 0Z',paper)+R(-104,-21,201,10,c)+
+  P('M69-51L76-48 92-25H69Z',ink)+seq(5,i=>R(i*33-97,-50,24,21,ink,4))+
+  C(96,-12,4,gold)+seq(4,i=>C(i*54-86,3,7,ink))+stroke('M-48-61L-29-77 -12-61',ink,3)+'</g>')
+ return R(0,0,480,300,'#c4e6df')+C(230,61,35,'#fffae4')+
+  seq(15,i=>R(i*35,97-i*27%54,32,151,i%2?'#84b9ae':'#99c6b9'))+
+  R(0,127,480,173,'#d1b497')+
+  seq(2,i=>G(0,132+i*131,seq(19,j=>R(j*27,0,13,22,'#a47553'))+R(0,7,480,7,ink)))+
+  train(85+297*v,130,1,orange)+train(395-297*v,261,-1,jade)+
+  stroke('M168 160H311',orange,5)+arrowTip(311,160,0,orange)+
+  stroke('M311 177H168',jade,5)+arrowTip(168,177,180,jade)
+}
+
+const barrier=(x,y)=>G(x,y,stroke('M-18 12V-16M18 12V-16',ink,5)+R(-28,-21,56,22,paper)+
+ seq(3,i=>P(`M${-27+i*18} 1l8-22h9l-8 22Z`,orange)))
+// Keep the same segment parameter for the guide and the moving object.
+function journey(points,v,color){
+ const f=v*(points.length-1),i=Math.min(Math.floor(f),points.length-2)
+ const [a,b]=points[i],[c,d]=points[i+1],x=a+(c-a)*(f-i),y=b+(d-b)*(f-i)
+ const path=p=>'M'+p.map(pair=>pair.join(' ')).join('L')
+ return {x,y,r:Math.atan2(d-b,c-a)*180/Math.PI,
+  route:path(points),trail:stroke(path([...points.slice(0,i+1),[x,y]]),color,5)}
+}
+function detour(t){
+ const v=ease(t,.03,.97),u=Math.max(0,(v-.19)/.81)
+ const pts=[[30,192],[83,192],[136,192],...Array.from({length:29},(_,i)=>{
+  const a=Math.PI*(i+1)/29
+  return [240-104*Math.cos(a),192-111*Math.sin(a)]
+ }),[397,192],[451,192]]
+ const j=journey(pts,v<.19?v/.19*2/33:u<.84?(2+29*u/.84)/33:(31+2*(u-.84)/.16)/33,orange)
+ return R(0,0,480,300,'#a9cfab')+
+  seq(25,i=>G(i*107%480,i*49%294,C(0,4,16,'#69a27c')+C(-3,-2,14,'#478b69')+C(-6,-6,7,'#63a778')))+
+  stroke('M0 192H480','#fff4d5',53)+stroke(j.route,'#fff4d5',51)+
+  stroke('M0 192H480','#858a7d',40)+stroke(j.route,'#858a7d',39)+
+  dots('M0 192H480',paper,2)+
+  R(194,166,92,54,'#b78553',8)+seq(6,i=>stroke(`M${197+i*14} 206l12-27`,'#754831',6))+
+  barrier(201,204)+barrier(278,204)+label(240,254,106,'工事中')+
+  j.trail+G(0,0,arrowTip(241,81,0,orange)+arrowTip(344,180,86,orange),ease(v,.88,.96))+
+  turn(j.x,j.y,j.r,R(-26,-14,52,28,ink,7)+R(-24,-12,48,24,gold,6)+R(10,-11,8,22,ink)+R(-18,-10,6,20,ink)+R(-8,-8,14,16,paper))
+}
+function retreat(t){
+ const v=ease(t,.04,.46)-ease(t,.58,.96)*.96,back=ease(t,.49,.54)
+ const x=66+286*v,y=235-65*v-26*Math.sin(v*Math.PI)+19*back
+ const hiker=stroke('M-6-34L-10-16 -15 0M0-33L9-18 14 0',ink,7)+
+  R(-12,-59,24,32,orange,8)+R(-20,-57,11,29,jade,4)+C(2,-67,11,'#b46d46')+
+  P('M-11-72Q1-96 14-72Z',gold)+stroke('M-13-72H19',ink,4)+
+  stroke('M0-50L9-38 21-45','#ba6635',6)+stroke('M22-47L27 0',ink,3)
+ return R(0,0,480,300,'url(#sunset)')+P('M0 171L99 35 203 108 290 20 480 164V300H0','#548889')+
+  P('M243 68L290 20 344 61 298 49 274 65 271 48Z',paper)+
+  P('M0 182Q145 158 260 145T480 106V300H0','#88a975')+
+  seq(6,i=>pine(23+i*38,171-i*3,.68+(i%2)*.35,jade))+
+  stroke('M-5 284Q110 191 204 188T488 156','#efcf97',56)+
+  G(413,149,P('M-40 18L-27-16 9-24 33 13Z','#6b6050')+C(35,19,18,'#937e5d')+barrier(-7,47))+
+  dots('M56 234Q153 177 244 180T352 167','#946745',3)+arrowTip(313,174,-6,'#946745')+
+  G(0,0,stroke('M331 171C386 154 381 194 333 196Q195 194 122 240',orange,5)+arrowTip(122,240,150,orange),back)+
+  G(x,y,`<g transform="scale(${back>.5?-1:1} 1)">`+hiker+'</g>')+
+  leaf(470,300,-26,1.7)+leaf(451,300,13,1.3)
+}
+Object.assign(drawings,{runners,regatta,crossing,passing,detour,retreat})
+
+
+// A second encounter with each relation, in a different setting.
+function backlog(t){
+ const v=ease(t,.16,.88),received=10+Math.floor(5*v),done=received-Math.round(6*(1-v))
+ const row=(y,n,name,c)=>G(24,y,T(0,0,name,ink,20,'start')+T(415,0,n+' 件',c,22,'end')+
+  seq(15,i=>R(i*28,12,23,28,i<n?c:'#d6e0dc',4)))
+ return R(0,0,480,300,'#d6e7df')+R(10,10,460,280,paper,16)+
+  T(28,45,'本日の注文',ink,21,'start')+label(374,37,150,'未処理 '+(received-done)+' 件',done===received?jade:orange)+
+  row(81,received,'受付済み',blue)+row(163,done,'処理済み',jade)+
+  stroke('M31 220H445','#c7d7cd',2)+T(31,258,'未処理',ink,17,'start')+
+  seq(7,i=>G(124+49*i,252,C(0,0,15,i<=done-received+6?jade:'#d6e0dc')+T(0,6,6-i,paper,18)))+
+  G(0,0,ok(450,252),ease(v,.96,1))
+}
+function webcam(t){
+ const v=ease(t,.04,.94),x=-85+464*v
+ const cat=stroke(`M-37-49C-71-47-96-88-73-114Q-62-126-54 ${-115+7*Math.sin(t*10)}`,'#502e2c',14)+
+  seq(4,i=>{const a=Math.sin(t*39+Math.PI*i)
+   return stroke(`M${i<2?-32:28}-47l${a*10} 42h9`,i%2?'#502e2c':'#754533',11)})+
+  oval(-4,-50,52,24,'#502e2c')+P('M23-68L15-101 37-89 61-107 66-73Z','#502e2c')+
+  C(43,-71,27,'#502e2c')+oval(61,-64,11,7,'#f8e4b8')+C(54,-77,5,gold)+C(56,-77,2,ink)+
+  stroke('M56-64L79-67M56-60L78-55',paper,2)
+ return R(0,0,480,300,ink)+R(11,10,458,236,'#d9e4d7',12)+
+  R(34,43,105,118,paper,6)+C(67,80,18,gold)+P('M41 140L86 89 132 140Z',mint)+
+  turn(231,145,0,head(0,0,2),1.74)+R(11,222,458,24,'#ad774f')+
+  R(355,23,102,87,blue,8)+turn(406,67,0,head(0,0,1),.74)+
+  dots(`M27 224H${x}`,paper,3)+G(231,224,arrowTip(0,0,0,paper),ease(v,.73,.9))+
+  G(x,220+2*Math.sin(t*39),cat)+R(0,245,480,55,ink,0)+
+  C(201,272,18,jade)+R(192,266,13,12,paper)+P('M205 272L213 265V279Z',paper)+
+  R(237,254,63,36,orange,18)+stroke('M255 275Q268 263 282 275',paper,6)
+}
+function reroute(t){
+ const outage=ease(t,.1,.27),v=ease(t,.33,.95)
+ const node=(x,y,name,c)=>G(x,y,R(-46,-32,92,65,c,12)+
+  seq(2,i=>R(-31,-21+i*23,63,17,paper,4)+C(-20,-13+i*23,4,c)+R(-10,-16+i*23,32,6,mint))+
+  T(0,56,name,ink,19))
+ const j=journey([[56,119],[115,119],[167,201],[240,201],[313,201],[365,119],[424,119]],v,jade)
+ return R(0,0,480,300,'#d2e6df')+R(12,12,456,276,paper,15)+
+  stroke('M56 119L167 66H313L424 119','#a6b9b5',6)+stroke(j.route,'#a6b9b5',6)+j.trail+
+  G(0,0,C(56+136*(1-outage),119-53*(1-outage),8,orange),1-outage)+
+  node(240,65,'中継 A',outage>.5?orange:blue)+node(240,201,'中継 B',jade)+
+  G(306,55,C(0,0,18,orange)+stroke('M-7-7L7 7M7-7L-7 7',paper,4),outage)+
+  R(23,95,65,46,ink,5)+R(29,100,53,33,mint)+R(44,140,23,6,ink)+T(56,173,'端末',ink,18)+
+  R(395,88,60,62,blue,8)+seq(3,i=>R(403,97+i*17,44,11,paper))+T(424,173,'サーバー',ink,16)+
+  G(j.x,j.y,R(-15,-11,30,22,gold,4)+stroke('M-12-7L0 2 12-7',ink,2),outage)+G(424,66,ok(0,0),ease(v,.92,1))
+}
+function sales(t){
+ const v=ease(t,.07,.92)
+ const plot=(values,c,name)=>{
+  const a=journey(values.map((y,i)=>[61+105*i,235-y*1.5]),v,c)
+  const n=Math.round((235-a.y)/1.5)
+  return a.trail+C(a.x,a.y,7,c)+T(a.x+12,a.y+(v>.8?(name==='A'?20:-8):(name==='A'?-8:20)),name+' '+n,c,18,'start')
+ }
+ return R(0,0,480,300,'#f3e9d8')+R(12,12,456,276,'#fffdf4',15)+
+  T(38,46,'累計販売数（台）',ink,20,'start')+
+  seq(4,i=>stroke('M55 '+(235-i*54)+'H444','#d7dfd9',2)+T(61+i*105,267,(i+1)+'月',ink,17))+
+  plot([52,64,75,85],jade,'A')+plot([13,41,66,115],orange,'B')
+}
+function mismatch(t){
+ const ask=ease(t,.03,.33),reply=ease(t,.45,.79)
+ const bubble=(x,c,s,icon)=>G(x,30,R(-102,0,204,97,c,17)+P('M-21 94L-4 111 7 94Z',c)+icon+T(0,78,s,paper,20))
+ return R(0,0,480,300,'#f4e5ca')+R(0,242,480,58,'#ba8560')+
+  head(118,190,0)+head(362,190,1)+label(118,265,112,'あなた')+label(362,265,112,'同僚')+
+  G(0,0,bubble(118,blue,'納期はいつ？',R(-24,13,48,38,paper,5)+R(-24,13,48,11,orange)+T(0,45,'?',ink,21)),ask)+
+  G(0,0,bubble(362,jade,'費用は10万円です',C(0,32,21,gold)+T(0,41,'¥',ink,24)),reply)+
+  G(238,186,T(0,14,'？',orange,44),reply)
+}
+function forgotten(t){
+ const a=ease(t,.02,.45),b=ease(t,.6,.98),x=133+239*(a-b)
+ const pass=R(-20,-13,40,26,jade,4)+R(-20,-7,40,6,paper)+C(11,5,4,gold)
+ const commuter=R(-15,-54,30,37,ink,8)+stroke('M-8-23L-12 0M6-23L12 0',ink,8)+
+  C(0,-67,13,'#ce8557')+P('M-14-65Q-16-91 14-74V-69L-6-70Z',ink)+R(4,-38,26,22,'#b75c36',4)+stroke('M10-38V-43H23V-38',ink,3)
+ return R(0,0,480,300,'#d6e9e5')+R(0,189,480,111,'#ebd6aa')+
+  R(15,94,139,103,paper)+P('M3 99L81 50 168 99Z',orange)+R(103,125,39,72,'#965434')+
+  R(25,113,61,60,'#fdd490')+R(26,149,59,7,ink)+G(56,135,pass)+
+  R(362,90,118,108,blue)+R(384,123,84,75,ink)+R(352,71,128,42,paper)+T(417,100,'駅',ink,23)+
+  dots('M139 211H368','#826143',3)+arrowTip(340,211,0,'#826143')+
+  G(0,0,stroke('M373 213Q399 258 338 258H162',orange,5)+arrowTip(162,258,180,orange),b)+
+  G(x,210+40*b,`<g transform="scale(${a>.98?-1:1} 1)">`+commuter+'</g>')+
+  G(248,70,C(0,0,47,paper)+turn(0,0,0,pass,1.4)+stroke('M-30 23L30-23',orange,6)+
+   C((x-248)*.52,37,8,paper)+C((x-248)*.79,52,5,paper),ease(t,.39,.53))
+}
+Object.assign(drawings,{backlog,webcam,reroute,sales,mismatch,forgotten})

@@ -1,7 +1,7 @@
 import { contrasts } from './life-new.js'
-import { scenes, groups, shuffled } from './life-deck.js'
+import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.47.0'
+import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.48.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'
@@ -15,8 +15,9 @@ const deck=Object.fromEntries(scenes.map(s=>[s.id,s]))
 const params=new URLSearchParams(location.search)
 const first=params.get('scene')
 const fromScene=groups.findIndex(a=>a.includes(first))
-const valid=new Set(['1','2','3','4','mix','all'])
-let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):'4'
+const valid=new Set(choices.map(([key])=>key))
+$('packs').innerHTML=choices.map(([key,name])=>`<button data-set="${key}">${name}</button>`).join('')
+let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):'5'
 function makeRound(key){
  if(key==='all')return shuffled(order)
  if(key==='mix')return shuffled(order).slice(0,6)
@@ -53,7 +54,7 @@ function play(){
  cancelAnimationFrame(anim)
  const id=current(),art=root.querySelector('.art')
  if(!id||!art||shown)return
- const duration={rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:4600,clay:4900,relay:4600,gateway:4700}[id]||3800
+ const duration={rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:5100,regatta:4600,passing:4300,retreat:5200,detour:4900,forgotten:5300,reroute:4600,backlog:5000,clay:4900,relay:4600,gateway:4700}[id]||3800
  const start=performance.now()
  let last=-100
  function step(now){
@@ -69,6 +70,9 @@ function answer(d){
  <div class="row"><span class="tag">一种说法</span><button class="quiet" data-line="0">▶ Listen</button></div>
  <div class="line"><p class="jp" lang="ja">${mark(one)}</p><p class="muted accent" lang="ja">${d.reading}</p><p class="explain">${d.note}</p></div>
  <details><summary>${d.transfer?'换个场景':'换一种说法'}</summary><p class="jp" lang="ja">${mark(two)}</p><p class="explain">${d.contrast}</p><button class="quiet" data-line="1">▶ Listen</button></details>
+ ${d.id==='arch'?`<details class="duo"><summary>桥上和桥下，怎么区分？</summary>
+ <div class="stills"><div>${graphic('rail')}<b lang="ja">橋を渡る</b></div><div>${graphic('arch')}<b lang="ja">橋をくぐる</b></div></div>
+ <p class="explain">电车沿桥面去对岸。自行车在桥下穿行，仍在同一岸。</p></details>`:''}
  <div id="info" role="status" class="muted"></div>
  <p class="question">${seen?'收起例句后，你说得怎么样？':hint?'看过提示后，你说得怎么样？':'看到例句前，你说得怎么样？'}</p>
  <div class="ratings">${['用到了第一句的重点表达','换了说法，也说清了','还没说清，想再试'].map((s,i)=>'<button data-rate="'+i+'">'+s+'</button>').join('')}</div>
@@ -112,8 +116,8 @@ function returnToReview(){
  shown=hint=guide=seen=false
  render()
 }
-$('packs').addEventListener('click',event=>{
- const next=event.target.closest('button')?.dataset.set
+$('packs').addEventListener('click',event=>switchSet(event.target.closest('button')?.dataset.set))
+function switchSet(next){
  if(!valid.has(next)||next===activeSet)return
  suspended.set(activeSet,{run,results,shown,hint,guide,seen,parentRound})
  activeSet=next
@@ -125,7 +129,7 @@ $('packs').addEventListener('click',event=>{
   parentRound=null
   start(makeRound(next))
  }
-})
+}
 function comparisons(){
  return contrasts.map(({ids,title,labels,text},i)=>{
   if(!ids.every(k=>run.includes(k)))return ''
@@ -139,11 +143,15 @@ function comparisons(){
 function revisit(){return results.filter(r=>r.value!==0||r.hint||r.seen||r.guide).map(r=>r.id)}
 function summary(){
  const retry=revisit()
+ const linked=!parentRound&&({'5':'6','6':'5'})[activeSet]
+ const next=linked&&suspended.get(linked)
+ const action=!next?'换个场景，再说 6 幕':next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
  const pairs=comparisons()
  const both=['data','permit'].every(id=>run.includes(id))
  root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
  <p style="margin-bottom:16px">${pairs?'点开对照，看看画面里哪些细节会影响选词。':both?'「該当する」在两幕里都用得上。说到补贴时，你是自然想到了它，还是说了「対象になる」？两种都能把意思说清楚。':'换一种说法也能完成沟通。还想练的场景，点右侧单独重说。'}</p>
  ${parentRound?'<button class="wide" id="previous">回到整组回顾</button>':''}
+ ${linked?`<button class="primary wide" data-linked="${linked}">${action} · 0${linked} →</button>`:''}
  ${pairs}
  ${results.map(r=>`<div class="item">${graphic(r.id)}<div><b lang="ja">${deck[r.id].topic}</b><small>${[r.guide&&'读图',r.hint&&'半句提示',r.seen&&'看后重说',['想起了','换了说法','还想再试'][r.value]].filter(Boolean).join(' · ')}</small></div><button data-scene="${r.id}">重说</button></div>`).join('')}
  ${retry.length?'<button class="primary wide" id="retry">再练这 '+retry.length+' 幕</button>':''}
@@ -155,6 +163,7 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  const {rate,scene,line,pair}=b.dataset
+ if(b.dataset.linked)return switchSet(b.dataset.linked)
  if(line!==undefined)return say(b)
  if(scene)return practice([scene])
  if(pair!==undefined)return practice(shuffled(contrasts[Number(pair)].ids))

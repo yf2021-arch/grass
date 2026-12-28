@@ -1,4 +1,4 @@
-import {newScenes, moreScenes, physicalScenes} from './life-new.js'
+import {newScenes, moreScenes, physicalScenes, motionScenes, transferScenes} from './life-new.js'
 const original = [
  {
   id: "rail",
@@ -74,9 +74,11 @@ const original = [
  },
 ]
 
-export const packs=[original,newScenes,moreScenes,physicalScenes]
+export const packs=[original,newScenes,moreScenes,physicalScenes,motionScenes,transferScenes]
 export const scenes=packs.flat()
 export const groups=packs.map(items=>items.map(item=>item.id))
+export const choices=groups.map((_,i)=>[String(i+1),String(i+1).padStart(2,'0')])
+choices.push(['mix','混练 6 幕'],['all','全部 '+scenes.length])
 export function shuffled(ids,random=Math.random){
  const items=ids.slice()
  for(let i=items.length-1;i>0;i--){

@@ -4,11 +4,11 @@ export const newScenes=[
   id:'arch',where:'運河沿い · 08:12',
   en:'Your friend asks which way you cycled. Describe the route.',
   zh:'朋友问你骑车走的哪条路。说说你刚才经过了哪里。',
-  description:'自行车沿着运河，从石桥底下骑过。骑车的人和桥上的行人在不同高度。',
-  hint:'「自転車で、あの橋の下を…」',
-  reading:'とおる',topic:'橋の下を通る',
-  note:'桥下是骑车经过的地方。「を」标出路线。对比第一组的电车，它在桥面上。',
-  contrast:'如果想突出从低矮的桥洞下面穿过去，「くぐる」更有画面感。'
+  description:'从骑车人的背后看，桥上的行人横向走。骑车人沿着水边的小路驶入桥洞，穿过阴影，从远端亮处骑了出来。',
+  hint:'「自転車で、あの橋を…」',
+  reading:'くぐる',topic:'橋をくぐる',
+  note:'桥在头顶，从桥洞这头穿到另一头，用「橋をくぐる」。如果骑上桥面到对岸，就说「橋を渡る」。',
+  contrast:'「橋の下を通る」也很自然，重点是经过了桥下。强调从另一头出来，还可以说「橋の下をくぐり抜けました」。'
  },
  {
   id:'filter',where:'検索画面 · 09:30',
@@ -62,7 +62,7 @@ export const newScenes=[
  }
 ]
 export const contrasts=[
- {ids:['arch','approval'],title:'同一个「通る」，换一个助词',
+ {ids:['arch','approval'],title:'说桥下的路线和申请的结果',
   labels:['橋の下を通る','申請が通る'],text:'说路线，想“经过哪里”。说审核结果，想“什么获批了”。前一句的主角是骑车的人，后一句的主角是申请。'},
  {ids:['relay','clay'],title:'经谁转达，从中学到什么',
   labels:['リーダーを通して','練習を通じて'],text:'这两种形式在这两句里都能互换。区别在于这幅图讲的是中间人，还是带来收获的经历。'},
@@ -202,4 +202,128 @@ contrasts.push(
  {ids:['isolate','each'],title:'一次只改一项，每次都留记录',labels:['原因を切り分ける','その都度記録する'],text:'把两种做法合起来说「原因を切り分けるために、設定を一つずつ変えて、その都度結果を記録します。」'},
  {ids:['overflow','leak','spill'],title:'液体是怎么流出来的？',labels:['縁からあふれる','穴から漏れる','コーヒーをこぼす'],text:'看三个线索。容器满了，管子有裂口，还是人碰倒了杯子？最后一幕只描述液体时也能说「こぼれる」。'},
  {ids:['parking','tilt','collapse'],title:'越过边界、偏向一侧，还是散了架？',labels:['枠からはみ出す','左側に偏る','塔が崩れる'],text:'分别看边界、分布和整体结构。说到工作时，可以换成文字越框、任务分配不均和设计前提不再成立。'}
+)
+
+// Keep the order different on the second encounter. Recall the relation, not its position.
+export const motionScenes=[
+ {
+  id:'runners',where:'陸上競技場 · 07:10',topic:'追いつく',reading:'おいつく',
+  en:'Watch the runner in orange. Where is the runner in green at the end?',
+  zh:'看穿橙色衣服的跑者。最后他和绿衣跑者的位置有什么变化？',
+  description:'两人都在往右跑。橙衣跑者原来落后，后来跑到了和绿衣跑者并排的位置。',
+  hint:'「オレンジの選手が、前の選手に…」',
+  note:'两人之间的距离缩到零。追上的对象用「に」，这句话还没有说谁跑到了前面。',
+  contrast:'解说比赛时，看到两人已经并排，可以直接说「並びました」。'
+ },
+ {
+  id:'crossing',where:'森の中 · 20:45',topic:'横切る',reading:'よこぎる',
+  en:'You stopped the car. Tell your passenger what the deer did.',
+  zh:'你把车停了下来。跟乘客说说刚才那只鹿是怎么走的。',
+  description:'你在车里往前看。一只鹿从左侧树林里跑出来，经过车头前方，到了道路右边。',
+  hint:'「目の前を、鹿が…」',
+  note:'「目の前を横切る」让听的人站在你的视角，看见有什么从眼前横着过去。',
+  contrast:'把视角移到路边。用「道路を渡る」说鹿到了马路另一边，添上「走って」就是跑过去的。'
+ },
+ {
+  id:'detour',where:'ドライブ · 11:20',topic:'迂回する',reading:'うかいする',
+  en:'The road ahead was closed. How did you get past the roadworks?',
+  zh:'前面在施工，你是怎么开到施工路段另一头的？',
+  description:'黄车从左边驶来，在路障前拐上弧形支路，绕过工地，又回到原来的路上继续向右开。',
+  hint:'「工事中の区間を…」',
+  note:'「迂回する」说的是绕开走不了的那一段。可以用「を」标出绕开的区域。',
+  contrast:'跟朋友聊路况时，用「遠回りする」就很自然。这句更强调多走了一段路。'
+ },
+ {
+  id:'regatta',where:'ヨットレース · 14:30',topic:'追い越す',reading:'おいこす',
+  en:'Both boats are heading right. Describe the change in the lead.',
+  zh:'两艘帆船都往右航行。说说原先谁在前面，后来呢？',
+  description:'绿色的 1 号艇原本在前。橙色的 2 号艇从后面赶上，最后跑到了它前面。',
+  hint:'「2号艇が、1号艇を…」',
+  note:'从落后到领先。追上的对象用「に」，超过的对象用「を」。连起来说就是「追いついて、追い越した」。',
+  contrast:'也可以只报新的领先者。「先頭に立つ」把注意力放在此刻谁领跑。'
+ },
+ {
+  id:'passing',where:'線路沿い · 16:22',topic:'すれ違う',reading:'すれちがう',
+  en:'Were the trains going the same way? Describe the moment they met.',
+  zh:'两列电车各往哪边开？说说两车相遇的那一刻。',
+  description:'画面上方的电车往右，下方的电车往左。它们短暂并排，接着分别驶向相反方向。',
+  hint:'「ちょうど目の前で、電車が2本…」',
+  note:'两列车迎面相遇，擦身而过。两边一起做主语可以说「電車が2本すれ違った」。',
+  contrast:'坐在其中一列车上，另一列就是相遇的对象，用「と」。「今」在这里指刚刚。'
+ },
+ {
+  id:'retreat',where:'登山道 · 15:40',topic:'引き返す',reading:'ひきかえす',
+  en:'The trail is blocked by rocks. Tell a friend what you decided to do.',
+  zh:'前方的山路被落石挡住。告诉朋友你后来是怎么走的。',
+  description:'登山者到了落石附近，停下，转身沿刚才走过的路往回走。',
+  hint:'「落石で先に進めなかったので、そこで…」',
+  note:'还没到目的地，就从途中折回。「そこで」指出改变方向的地点。',
+  contrast:'「来た道を戻る」点明沿原路返回。放在对话里很容易说出口。'
+ }
+]
+
+export const transferScenes=[
+ {
+  id:'webcam',where:'オンライン会議 · 09:10',topic:'画面を横切る',reading:'よこぎる',
+  en:'Your colleague laughs during a video call. What did the cat just do?',
+  zh:'视频会议中，同事忽然笑了。说说刚才猫干了什么。',
+  description:'大画面里的人正在开会。猫从左边走进镜头，挡了一下她的脸，继续往右走。',
+  hint:'「今、うちの猫が画面を…」',
+  note:'道路换成了屏幕，动作方向没变。句尾的「ちゃいました」带一点没料到会这样的口气。',
+  contrast:'只想说猫意外入镜，可以用「映り込む」。它没说猫是怎么走的。'
+ },
+ {
+  id:'backlog',where:'受注モニター · 10:05',topic:'処理が追いつく',reading:'おいつく',
+  en:'New orders kept arriving. Report what happened to the six pending orders.',
+  zh:'新的订单一直进来。向同事汇报，最初积压的六单现在怎么样了？',
+  description:'起初收到 10 单，只处理了 4 单。新订单还在进来，最后累计收到 15 单，也处理完了 15 单，待处理变为零。',
+  hint:'「ようやく注文の処理が…」',
+  note:'原先处理落在接单后面，差距现在消失了。反过来说「処理が追いつきません」，就是处理赶不上了。',
+  contrast:'汇报时如果对方只关心积压量，直接报数字更清楚。'
+ },
+ {
+  id:'forgotten',where:'駅の手前 · 08:15',topic:'家に引き返す',reading:'ひきかえす',
+  en:'You almost reached the station. Explain why you went home again.',
+  zh:'眼看就快到车站了。解释一下你为什么又往家走。',
+  description:'通勤卡还放在家里。快到车站时，你才发现身上没带卡，于是掉头往家走。',
+  hint:'「定期券を忘れたことに気づいて、家に…」',
+  note:'「駅の手前で」是发现忘带东西的位置，「家に」是折回去的方向。',
+  contrast:'告诉同事自己为什么迟到时，说「取りに戻った」还交代了回去的目的。'
+ },
+ {
+  id:'mismatch',where:'打ち合わせ · 11:30',topic:'話がすれ違う',reading:'すれちがう',
+  en:'You asked about delivery. What did your colleague answer? Describe the exchange.',
+  zh:'你问交期，同事却答费用。会后，你会怎么形容刚才那段对话？',
+  description:'左边的你问什么时候交付。右边的同事说费用是十万日元。两个人说的根本不是同一件事。',
+  hint:'「私は納期の話をしていたんですが、どうも話が…」',
+  note:'两个话题就像相向而行的列车，碰了一下就各走各的。这里说的是对话没对上。',
+  contrast:'会议上可以用「話がかみ合っていない」委婉指出问题，再把话题带回交期。'
+ },
+ {
+  id:'sales',where:'月次報告 · 13:15',topic:'販売台数で追い越す',reading:'おいこす',
+  en:'In which month did the lead change? Report the cumulative sales figures.',
+  zh:'哪一个月领先的产品换了？在例会上说说 A 和 B 的累计销量。',
+  description:'前三个月，产品 B 的累计销量都低于 A。到四月，B 累计卖了 115 台，A 是 85 台。',
+  hint:'「4月に、累計販売台数で、BがAを…」',
+  note:'看两条线相交之前和之后。B 从后面赶上来，超过了 A。这个变化可以用「追い越す」。',
+  contrast:'报表里更常用「上回る」说明数值高出多少。「30台」直接放在动词前。'
+ },
+ {
+  id:'reroute',where:'通信経路 · 17:20',topic:'障害箇所を迂回する',reading:'うかいする',
+  en:'Relay A failed. Explain how the message still reached the server.',
+  zh:'中继节点 A 出了故障。解释一下消息最后是怎么到达服务器的。',
+  description:'上面的 A 出现故障。消息从左边出发，沿下方线路经过 B，到达右边的服务器。',
+  hint:'「障害が発生した中継点Aを…」',
+  note:'绕开的地方用「Aを迂回する」，实际经过的地方用「Bを経由する」。两者都能交代这次路径变化。',
+  contrast:'只想报告切换到了哪条线路，可以直接说「B経由のルートに切り替えました」。'
+ }
+]
+
+contrasts.push(
+ {ids:['runners','regatta'],title:'刚好并排，还是已经领先？',labels:['相手に追いつく','相手を追い越す'],text:'差距缩到零，用「に追いつく」。从后面跑到前面，用「を追い越す」。'},
+ {ids:['crossing','passing'],title:'横穿眼前，还是迎面交错？',labels:['目の前を横切る','電車とすれ違う'],text:'鹿的路线横穿你的视野。两列电车沿各自的轨道相向而行，短暂并排后分开。'},
+ {ids:['detour','retreat'],title:'绕过去，还是往回走？',labels:['工事区間を迂回する','途中で引き返す'],text:'黄车从另一条路继续前进。登山者在途中改变方向，沿原路返回。'},
+ {ids:['backlog','sales'],title:'两组数字追平了，还是名次变了？',labels:['処理が追いつく','BがAを追い越す'],text:'订单的两条进度条一样长了。销量图里 B 从下方穿过 A 的线，到了上面。'},
+ {ids:['webcam','mismatch'],title:'镜头前的猫和没对上的话题',labels:['画面を横切る','話がすれ違う'],text:'猫从镜头前横穿过去。问交期答费用，两句话没接上。'},
+ {ids:['forgotten','reroute'],title:'方向改变后，目的地变了吗？',labels:['家に引き返す','中継点Aを迂回する'],text:'通勤的人先回家取卡。消息换了一条路，仍然送到原来的服务器。'}
 )

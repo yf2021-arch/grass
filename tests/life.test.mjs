@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
-import { scenes, groups, shuffled } from '../js/life-deck.js'
+import { scenes, groups, choices, shuffled } from '../js/life-deck.js'
 import { contrasts } from '../js/life-new.js'
 import { drawings } from '../js/life-scenes.js'
 import { sceneArt } from '../js/essence-stars.js'
@@ -9,17 +9,17 @@ import { lifeLines, lessonJobs, plainLine } from '../js/essence-lessons.js'
 
 const jobs=new Set(lessonJobs().map(job=>job.key))
 const stills=new Set()
-assert.equal(scenes.length,24)
-assert.deepEqual(groups.map(g=>g.length),[6,6,6,6])
+assert.equal(scenes.length,36)
+assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6])
 const ids=scenes.map(s=>s.id)
-assert.equal(new Set(ids).size,24)
+assert.equal(new Set(ids).size,36)
 assert.deepEqual(groups.flat(),ids)
 assert.deepEqual(new Set(Object.keys(lifeLines)),new Set(ids))
 const mixed=shuffled(ids,()=>0)
 assert.notDeepEqual(mixed,ids)
 assert.deepEqual(new Set(mixed),new Set(ids))
 assert.deepEqual(ids,groups.flat())
-assert.equal(contrasts.length,8)
+assert.equal(contrasts.length,14)
 for(const pair of contrasts){
  assert(pair.title && pair.text)
  assert.equal(pair.ids.length,pair.labels.length)
@@ -43,7 +43,18 @@ for(const scene of scenes){
  assert.notEqual(end,drawings[id](0))
  stills.add(end)
 }
-assert.equal(stills.size,24)
+assert.equal(stills.size,36)
+assert.match(lifeLines.arch[0],/橋を【くぐりました】/)
+assert.match(lifeLines.arch[1],/橋の下を【通りました】/)
+assert.deepEqual(groups[4].map(id=>scenes.find(s=>s.id===id).reading).sort(),
+ groups[5].map(id=>scenes.find(s=>s.id===id).reading).sort())
+for(const id of groups.slice(4).flat()){
+ assert(!drawings[id](1).includes(scenes.find(s=>s.id===id).topic))
+}
+assert(drawings.backlog(0).includes('未処理 6 件'))
+assert(drawings.backlog(1).includes('未処理 0 件'))
+assert(drawings.sales(1).includes('B 115'))
+assert(drawings.sales(1).includes('A 85'))
 for(const word of ['同僚','あなた','聞こえた','理解した'])assert(drawings.listen(1).includes(word))
 for(const word of ['ログなし','ログあり','ID 重複','原因特定','原因不明'])assert(drawings.incident(1).includes(word))
 assert(!drawings.incident(1).includes('残す'))
@@ -93,9 +104,10 @@ async function check(path){
  }
 }
 for(const {id} of scenes)assert.equal(await offline('life.html?scene='+id,true),read('life.html'))
-for(const key of ['1','2','3','4','mix','all']){
+assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','mix','all'])
+assert.equal(choices.at(-1)[1],'全部 36')
+for(const [key] of choices){
  assert.equal(await offline('life.html?set='+key,true),read('life.html'))
- assert(read('life.html').includes('data-set="'+key+'"'))
 }
 for(const page of ['life','essence','fit','org','verbs','flow'])await check(page+'.html')
-console.log('24 scenes, 1464 frames, 48 voice lines, 30 offline entry links and',visited.size,'cached resources OK')
+console.log('36 scenes, 2196 frames, 72 voice lines, 44 offline entry links and',visited.size,'cached resources OK')
