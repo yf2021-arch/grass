@@ -716,11 +716,41 @@ export const fitLines = {
 }
 
 
+// Meaning in Motion. The offline pack exporter imports this file directly on PC.
+export const verbLines = {
+ offset:['印刷すると、文字の位置が少し右に【ずれます】。','リリースの日程が一週間後ろに【ずれました】。'],
+ detach:['シャツのボタンが一つ【外れています】。','この案件の担当から【外れる】ことになりました。'],
+ stray:['船が予定の航路から【逸れました】。','少し話が本題から【逸れました】ね。'],
+ conflict:['会議の開始時刻について、二人の認識が【食い違っています】。','設計書の記載と実際の動作が【食い違っています】。'],
+ diverge:['予算と実績が次第に【乖離しています】。','現場の実態と運用ルールが大きく【乖離しています】。'],
+ chip:['カップの縁が少し【欠けています】。','この案は具体性に【欠けています】。'],
+ skip:['三ページの次が五ページで、四ページが【抜けています】。','手順書から、バックアップを取る手順が【抜けています】。'],
+ leak:['パイプの継ぎ目から水が【漏れています】。','一部の取引先が集計対象から【漏れていました】。'],
+ short:['四人いるのに、椅子が一脚【足りません】。','原因を特定するには、この情報だけでは【足りません】。'],
+ shortage:['倉庫の在庫が【不足しています】。','テスト環境の空き容量が【不足しています】。'],
+ receive:['相手のサーブを両腕で【受けました】。','先ほど、利用者から問い合わせを【受けました】。'],
+ accept:['今回のレビューは私が【引き受けます】。','その条件では、ちょっと【引き受けられません】。'],
+ inherit:['祖父から時計作りの技を【受け継ぎました】。','この製品は前のモデルの使いやすさを【受け継いでいます】。'],
+ handover:['前の担当者から夜間の監視業務を【引き継ぎました】。','画面を開き直しても、前回の検索条件を【引き継ぎます】。'],
+ basis:['負荷試験の結果を【踏まえて】、同時接続数の上限を見直します。','先日のご指摘を【踏まえて】、説明の順番を変えました。'],
+ only:['入場できるのは会員に【限ります】。','今回の修正は、検索画面に【限ります】。'],
+ narrow:['候補を二つに【絞りました】。','まず、調査対象を昨日のログに【絞りましょう】。'],
+ curb:['夜なので、音量を少し【抑えました】。','メモリの使用量を【抑える】ために、分割して処理します。'],
+ contain:['防火扉のおかげで、火災の被害を一室だけに【とどめる】ことができました。','今日は概要の説明に【とどめて】おきます。'],
+ restrict:['ロープの長さが、犬の動ける範囲を【制約しています】。','既存の仕様が、設計の自由度を【制約しています】。'],
+ join:['ケーブルでパソコンとモニターを【つなぎます】。','担当者に電話を【つないで】いただけますか。'],
+ link:['この橋は川の両岸を【結んでいます】。','新しい取引先と契約を【結びました】。'],
+ tangle:['二本の凧糸が【絡んで】しまいました。','複数の要因が【絡んでいる】ので、切り分けが必要です。'],
+ involved:['この家の建設には多くの人が【関わっています】。','この変更は、予算の計算にも【関わってきます】。'],
+ associate:['一つの組織に複数の社員番号が【紐付いています】。','この注文はどの会員に【紐付いていますか】。']
+}
+
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
- lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat())
+ lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat())
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
