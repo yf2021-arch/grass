@@ -1,7 +1,7 @@
 import { starArt, sceneArt } from './essence-stars.js?v=1.41.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.44.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.45.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -378,6 +378,7 @@ function paintSky(){
  const board=$('board'),all=view==='all',nearby=view==='near'
  board.replaceChildren()
  board.className=all?'atlas':nearby?'around':'inside'
+ $('flowLabel').textContent=copy('流れと詰まりの実験','Flow & Blockage')
  $('verbLabel').textContent=copy('偏・欠・継・限・結　動詞の星座','Meaning in Motion')
  $('fitLabel').textContent=copy('「合う」を使い分ける','Practice across scenes')
  $('orgLabel').textContent=copy('組織選択の仕様レビュー','Review organization scope')

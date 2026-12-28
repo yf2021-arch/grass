@@ -1,0 +1,24 @@
+h1{font-size:clamp(27px,8vw,34px)}
+.lab{margin:12px 0}
+#pipeline{display:block;width:100%;max-height:185px;background:linear-gradient(125deg,#d9eeeb,#f6f1e3);border:1px solid var(--line);border-radius:18px;margin-top:7px}
+.stream{stroke-dasharray:5 10}
+@media(prefers-reduced-motion:no-preference){
+ .stream.live{animation:flow var(--speed) linear infinite}
+ @keyframes flow{to{stroke-dashoffset:-30}}
+}
+.labStats{font-size:14px;padding:6px 3px}
+.lab label{display:grid;grid-template-columns:67px minmax(0,1fr) 82px;align-items:center;gap:5px;font-size:14px;font-weight:600}
+.lab input{margin:0;min-width:0;width:100%;height:44px;accent-color:var(--sea);cursor:pointer}
+.lab output{text-align:right;font-variant-numeric:tabular-nums}
+.labActions{display:grid;grid-template-columns:1.2fr 1.25fr .85fr 1fr;gap:5px}
+.labActions button{padding:5px 2px}
+#block{color:var(--rust);border-color:#c59f89}
+#block[aria-pressed=true]{background:var(--rust);color:white}
+#run{background:var(--ink);color:white}
+.tour{display:flex;align-items:center;justify-content:space-between;gap:7px;background:#e9e9dc;padding:6px 7px 6px 12px;border-radius:16px;margin:15px 0 0;font-size:14px;font-weight:600}
+.tour button{color:var(--sea);flex:0 1 64%;padding-inline:4px}
+.lab #prompt{font-size:clamp(19px,5vw,23px);margin:12px 3px}
+#problem{font-size:13px;color:var(--rust)}
+.sky{height:clamp(234px,67vw,290px);aspect-ratio:auto}
+.sky .core{top:50%}
+@media(max-width:370px){nav button{font-size:12px;padding-inline:1px}.lab label,.labStats,.tour{font-size:13px}}

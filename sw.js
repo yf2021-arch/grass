@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.44.0';
+const VERSION = 'grass-v1.45.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -12,6 +12,12 @@ const SHELL = [
   './',
   './index.html',
   './essence.html',
+  './flow.html',
+  './js/flow-model.js',
+  './js/flow-lab.js',
+  './js/flow-deck.js',
+  './js/flow-scenes.js',
+  './css/flow.css',
   './verbs.html',
   './js/verbs-deck.js',
   './js/verbs-scenes.js',
@@ -27,11 +33,11 @@ const SHELL = [
   './js/org.js',
   './js/org-model.js',
   './js/org-scenes.js',
-  './js/essence.js?v=1.44.0',
+  './js/essence.js?v=1.45.0',
   './js/essence-journey.js',
   './js/essence-stars.js?v=1.41.0',
   './js/essence-rehearse.js?v=1.41.0',
-  './js/essence-lessons.js?v=1.44.0',
+  './js/essence-lessons.js?v=1.45.0',
   './js/essence-audio.js',
   './manifest.webmanifest',
   './css/app.css',

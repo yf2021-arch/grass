@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createLessonVoice } from '../js/essence-audio.js'
-import { verbLines, fitLines, orgReview, orgExamples, rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
+import { flowLines, labLines, verbLines, fitLines, orgReview, orgExamples, rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
 
 const jobs = lessonJobs()
 const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
@@ -14,7 +14,7 @@ assert.equal(lines.length, 156)
 lines.push(...Object.values(imagination).flatMap(star=>star.scenes.map(s=>s[3])))
 assert.equal(lines.length, 196)
 lines.push(...Object.values(rehearsals).flat().map(row=>row[2]))
-lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat())
+lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines))
 assert.equal(jobs.length, new Set(lines.map(plainLine)).size)
 for (const line of lines) {
   assert(jobs.some(job => job.key === plainLine(line) && job.key === job.text && !/[【】]/.test(job.text)))
