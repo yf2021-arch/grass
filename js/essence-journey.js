@@ -69,8 +69,8 @@ export function journeyArt(point,u) {
  <g clip-path="url(#journeyFrame)">
  <rect width="720" height="395" fill="url(#journeySky)"/>
  ${time?seasons(u):again?'':disk(502,100,33,'#f2c686')}
- <path d="M0 186L102 114L189 184L256 142L298 161L381 107L506 193L639 129L720 173V295H0Z" fill="#b6cecb"/>
- <path d="M0 137L117 200Q185 144 313 215L468 156L550 211L720 132V279H0Z" fill="#8dafaa"/>
+ <path d="M0 186Q84 89 149 152C247 241 304 54 405 128S525 164 594 146Q662 117 720 173V295H0Z" fill="#b6cecb"/>
+ <path d="M0 137Q82 206 157 189T313 215C419 241 416 134 521 192Q596 241 720 132V279H0Z" fill="#8dafaa"/>
  <path d="M0 263H720V395H0Z" fill="#c9dfdc"/>
  ${range(5,i=>line('M'+(62+127*i)+' '+(303+(i%3)*15)+'h73','#f9f4df',4))}
  <path d="M0 251H720V282Q574 295 450 274Q322 256 213 281Q87 304 0 270Z" fill="${jade}"/>

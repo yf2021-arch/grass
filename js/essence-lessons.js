@@ -512,7 +512,7 @@ const additions = [
   compare: [["遅れる","Something runs late against a schedule."],["滞る","Progress is held up along the way."]]
  },
  {
-  phrase: "せっかく", motif: "mountain", terms: ["せっかく","折角","せっかくの","せっかくだし","せっかく〜のに"],
+  phrase: "せっかく", motif: "memory", terms: ["せっかく","折角","せっかくの","せっかくだし","せっかく〜のに"],
   core: ["機会を生かす","A precious chance","You made the trip. What would make it worthwhile?","We came all this way. Let’s take a photo.","【せっかく】ここまで来たんだし、写真でも撮ろう。"],
   study: ["せっかく","What would you hate to waste?","A rare opportunity, someone’s effort or a kindness matters to you. The ending tells us how things turn out.","Decline a kind invitation because you already have plans.","【せっかく】誘ってくれたのに、その日は予定があるんだ。","のに lets the other person hear your regret."],
   compare: [["せっかく","Value the opportunity or effort."],["どうせなら","Given that we’re doing it anyway, choose the better option."]]
@@ -600,16 +600,16 @@ export const imagination = {
   title:'What surrounds you?',
   scenes:[
    ['Gift','gift','Wrap a birthday gift in blue paper.','誕生日のプレゼントを青い紙で【包みました】。','つつむ · The gift takes を. The material takes で.'],
-   ['Fog','fog','At dawn, the whole town disappears into mist.','夜明けの町は霧に【包まれていました】。','From inside the scene, the mist surrounds you.'],
+   ['Fog','town','At dawn, the whole town disappears into mist.','夜明けの町は霧に【包まれていました】。','From inside the scene, the mist surrounds you.'],
    ['Silence','night','The last train leaves. Silence settles over the station.','終電が出ると、駅は静寂に【包まれました】。','Even the absence of sound can fill a space.'],
-   ['Mystery','mountain','No one can explain how this lake formed.','この湖の成り立ちは謎に【包まれています】。','The mystery hides the facts like fog hides the town.'],
+   ['Mystery','lake','No one can explain how this lake formed.','この湖の成り立ちは謎に【包まれています】。','The mystery hides the facts like fog hides the town.'],
    ['Tact','pill','Ask a friend to soften a blunt remark.','もう少しオブラートに【包んで】言ってくれない？','Imagine wrapping bitter medicine in a thin edible film. This is a casual request.']
   ]
  },
  'せっかく': {
   title:'A chance worth taking',
   scenes:[
-   ['The trip','mountain','You came all this way. Suggest a dip in the hot spring.','【せっかく】ここまで来たんだし、温泉にでも入ろうよ。','Close to 来都来了. でも makes this an easygoing suggestion.'],
+   ['The trip','spa','You came all this way. Suggest a dip in the hot spring.','【せっかく】ここまで来たんだし、温泉にでも入ろうよ。','Close to 来都来了. でも makes this an easygoing suggestion.'],
    ['Fog','fog','You finally made it to the viewpoint. Fuji is nowhere in sight.','【せっかく】来たのに、富士山が全然見えない。','のに turns the effort into disappointment.'],
    ['Punchline','camera','“Let’s take a picture anyway.” “Of what?” Wait a beat…','「【せっかく】だし、写真でも撮ろうよ」「何を？」「霧を。」','The pause sets up a mountain photo. The fog that ruined it becomes the subject.'],
    ['Invitation','note','Politely decline an offer you appreciate.','【せっかく】のお誘いですが、今回は失礼します。','Acknowledge the kindness before declining.'],
@@ -623,7 +623,7 @@ export const imagination = {
    ['Cause','logs','The logs suggest a cause. It still needs verification.','これは【あくまで】仮説です。','The claim goes no further than a hypothesis.'],
    ['Opinion','note','Give your view without speaking for the whole team.','これは【あくまで】私個人の意見です。','The boundary is who you represent.'],
    ['Example','limit','Show a sample implementation without making it mandatory.','【あくまで】実装例の一つです。','Leave room for alternatives.'],
-   ['Resolve','mountain','Despite the objections, she stood by her plan.','彼女は【あくまで】自分の案を貫きました。','Here the line holds firm. With 貫く, the emphasis shifts to persistence.']
+   ['Resolve','resolve','Despite the objections, she stood by her plan.','彼女は【あくまで】自分の案を貫きました。','Here the line holds firm. With 貫く, the emphasis shifts to persistence.']
   ]
  },
  'その都度': {
@@ -660,7 +660,7 @@ export const crossings = [
  ['とどめる','包む','イメージ','Image','内に保つ・外から囲む','Keep in or surround'],
  ['あくまで','せっかく','会話','Dialogue','範囲を守る・機会を生かす','Stick to scope or do more'],
  ['あくまで','遡る','調査','Work','仮説から過去の記録へ','Check a hypothesis against old logs'],
- ['せっかく','包む','場面','Scene','霧の中の富士山','A trip to misty Fuji'],
+ ['せっかく','包む','場面','Scene','霧の中の景色','Views in the mist'],
  ['せっかく','その都度','機会','Occasion','貴重な一度・毎回','A special chance or every time'],
  ['その都度','束ねる','対比','Contrast','一件ずつ・一つにまとめる','One by one or as a group'],
  ['束ねる','包む','動作','Action','花束を作って紙で包む','Tie the stems, then wrap them']
@@ -783,11 +783,20 @@ export const labLines = {
 }
 
 
+export const lifeLines = {
+ rail: ["電車が鉄橋を【渡ってる】よ。", "今、電車が鉄橋を【通っている】ところです。"],
+ data: ["今回処理するのは、指定した条件に【該当する】7件だけです。", "指定した条件を【満たす】レコードは7件しかありません。"],
+ listen: ["聞き取れてはいるんですが、理解が【追いつかない】んです。", "聞こえてはいるんですが、意味を理解するのに【少し時間がかかる】んです。"],
+ incident: ["今回の障害対応【を通じて】、ログを残すことの大切さを実感しました。", "ログがあった【おかげで】、IDの重複が原因だと分かりました。"],
+ permit: ["5キロ以上という条件に【該当する】のは、BさんとCさんです。", "5キロちょうどでも【対象になる】ので、BさんとCさんがもらえます。"],
+ creek: ["落ち葉は流されているのに、サケは川を【遡って】います。", "サケが流れに【逆らって】泳いでいます。"]
+}
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
- lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines))
+ lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines), ...Object.values(lifeLines).flat())
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 

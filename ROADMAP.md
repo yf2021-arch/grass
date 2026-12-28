@@ -1,6 +1,6 @@
 # Grass learning roadmap
 
-Updated for v1.45.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
+Updated for v1.46.0. This file records the reasoning behind releases and the next experiment. Update it when a phase ships or the direction changes.
 
 ## Learning goal
 
@@ -18,6 +18,7 @@ A situation in real life should bring a usable Japanese expression to mind. The 
 | v1.43 Fit & Match | [Try five scenes](./fit.html) before looking at the terms. Compare 15 expressions across five groups. Use the second prompt to try the same expression in another situation. |
 | v1.44 Meaning in Motion | [Explore 25 verbs](./verbs.html) in five groups. Compare two illustrated examples side by side, then try a different context. Mixed rounds draw one verb from each group. |
 | v1.45 Flow & Blockage | [Run the queue experiment](./flow.html) and explain why resuming work can leave a backlog unchanged. Compare 20 expressions in [six groups](./flow.html?group=stars), then transfer each to a second situation. |
+| v1.46 From Life | [Describe six scenes](./life.html) before seeing the words. Ask separately for help interpreting a drawing or starting a sentence. Watch a salmon swim against the current and test whether you can identify the listener in a meeting. |
 
 The pilot covers 遡る, とどめる, 滞る, 包む, せっかく, あくまで, その都度 and 束ねる. Each has two original rehearsals. Keep the English cue short and give the speaker a specific reason to respond. Each scene needs its own visual action and a readable final still. A shared palette is fine. Reusing one animation for different situations loses the cue. A sample reply is one possible answer. No microphone, grading, or mandatory daily task.
 
