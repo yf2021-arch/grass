@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createLessonVoice } from '../js/essence-audio.js'
-import { imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
+import { rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
 
 const jobs = lessonJobs()
 const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
@@ -13,6 +13,7 @@ const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2
 assert.equal(lines.length, 156)
 lines.push(...Object.values(imagination).flatMap(star=>star.scenes.map(s=>s[3])))
 assert.equal(lines.length, 196)
+lines.push(...Object.values(rehearsals).flat().map(row=>row[2]))
 assert.equal(jobs.length, new Set(lines.map(plainLine)).size)
 for (const line of lines) {
   assert(jobs.some(job => job.key === plainLine(line) && job.key === job.text && !/[【】]/.test(job.text)))

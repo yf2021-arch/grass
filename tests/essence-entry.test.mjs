@@ -31,7 +31,7 @@ meta.cardAudio.files['JP-0289:ex']={name:'elapsed'}
 const els={}, events={}, played=[]
 function node(){
   return {
-    children:[], style:{setProperty(){}}, setAttribute(){}, scrollIntoView(){}, focus(){},
+    children:[], classList:{toggle(){}}, style:{setProperty(){}}, setAttribute(){}, scrollIntoView(){}, focus(){},
     getBoundingClientRect(){return {}}, append(...children){this.children.push(...children)},
     replaceChildren(){this.children=[]}, showModal(){this.open=true},
     close(){this.open=false; this.onclose?.()}
@@ -46,7 +46,7 @@ const objectStore = () => ({get:key=>read(meta[key]),getAll:()=>read(rows)})
 const flush = () => new Promise(resolve=>setImmediate(resolve))
 globalThis.window=globalThis
 Object.assign(globalThis, {
-  location:{hash:'#map'},history:{state:null,replaceState(state){this.state=state}},scrollTo(){},cancelAnimationFrame(){},
+  getComputedStyle:()=>({}),location:{hash:'#map'},history:{state:null,replaceState(state){this.state=state}},scrollTo(){},cancelAnimationFrame(){},
   matchMedia:()=>({matches:true}),addEventListener:(key,fn)=>{const prev=events[key];events[key]=e=>{prev?.(e);fn(e)}},
   document:{addEventListener(){},getElementById:key=>els[key]??=node(),createElement:node},
   indexedDB:{open:()=>read({transaction:()=>({objectStore})})},
@@ -58,7 +58,7 @@ URL.revokeObjectURL=()=>{}
 await import('../js/essence.js')
 await flush()
 assert(els.sky.open)
-const star=label=>els.board.children.flatMap(group=>group.children[0].children).find(b=>b.title.includes(label))
+const star=label=>els.board.children.flatMap(group=>group.children[0]?.children??[]).findLast(b=>b.title.includes(label))
 star('下回る').onclick()
 assert(!els.sky.open && els.backOne.disabled)
 assert.equal(els.homeStar.title,'境界・基準')
@@ -176,8 +176,8 @@ els.deck.open=true
 answer()
 mode(2)
 assert(els.deck.open && !els.compare.open) // manual expansion survives
-const stars=()=>els.board.children.flatMap(group=>group.children[0].children)
-for(let i=0;i<65;i++){
+const stars=()=>[...new Map(els.board.children.flatMap(group=>group.children[0]?.children??[]).map(b=>[b.title,b])).values()]
+for(let i=0;i<68;i++){
   openSky('all')
   stars()[i].onclick()
   mode(1)
@@ -188,7 +188,7 @@ for(let i=0;i<65;i++){
   answer()
   assert(!els.compare.open && !els.deck.open)
 }
-console.log('All 65 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
+console.log('All 68 comparisons, direct links, saved IDs, missing cards, aliases and restore passed')
 console.log('Today, map entry, related and family examples, manual mode, rapid switching and cleanup passed')
 
 // Direct entry, local cards and jumps between the original concept and the journey.
@@ -245,16 +245,16 @@ console.log('Journey links, view changes, family, Back, base, transfer and playb
 
 
 const {additions, firstAddition, map, prompts, comparisons, plainLine}=await import('../js/essence-lessons.js')
-const {starArt}=await import('../js/essence-stars.js')
+const {starArt,sceneArt}=await import('../js/essence-stars.js')
 const version=source('../essence.html').match(/essence[.]js[?]v=([0-9.]+)/)[1]
-for(const name of ['essence','essence-stars','essence-lessons']){
+for(const name of ['essence','essence-stars','essence-lessons','essence-rehearse']){
  const path=name+'.js?v='+version
  assert(source('../sw.js').includes(path))
  if(name!=='essence')assert(source('../js/essence.js').includes(path))
 }
-assert.equal(map.length,65)
+assert.equal(map.length,68)
 assert.equal(comparisons.length,map.length)
-assert.equal(additions.length,25)
+assert.equal(additions.length,28)
 assert.equal(new Set(additions.slice(0,20).flatMap(s=>s.terms)).size,42)
 for(const [i,starData] of additions.entries()){
  const id=firstAddition+i
@@ -262,7 +262,7 @@ for(const [i,starData] of additions.entries()){
  for(const other of starData.other?[false,true]:[false]){
   const frames=new Set()
   for(const u of [0,.25,.5,.75,1]){
-   const svg=starArt(i,u,other,'#266259')
+   const svg=starData.motif?sceneArt(starData.motif,u):starArt(i,u,other,'#266259')
    assert(!/NaN|undefined|Infinity/.test(svg))
    frames.add(svg)
   }
@@ -328,9 +328,9 @@ mode(2)
 answer()
 assert(els.sentence.innerHTML.includes('笑い声'))
 openSky('all')
-assert.equal(els.board.children.length,13)
-assert.equal(stars().length,65)
-assert.equal(els.board.children[0].children[1].textContent,'視点を切り替える ›')
+assert.equal(els.board.children.length,19)
+assert.equal(stars().length,68)
+assert.equal(els.board.children[6].children[1].textContent,'視点を切り替える ›')
 console.log('Five group links, 42 card matches, variation audio, 150 frames and wrap transfer passed')
 
 for(const [i,slug] of slugs.entries()){
@@ -345,3 +345,67 @@ events.hashchange({})
 assert(!els.sky.open&&els.backOne.disabled)
 assert.equal(els.near.textContent,'包 · 包み込む')
 console.log('Versioned offline assets and same-tab links passed')
+
+// Exercise all rehearsal replies through the real view, voice and navigation handlers.
+const {rehearsals,imagination,lessonJobs}=await import('../js/essence-lessons.js')
+const {rehearsalArt}=await import('../js/essence-rehearse.js')
+const gallery=new Set(),encoded=new Set(lessonJobs().map(job=>job.text))
+assert.deepEqual(Object.keys(rehearsals).sort(),Object.keys(imagination).sort())
+for(const [word,pair] of Object.entries(rehearsals)){
+ location.hash='#imagine='+encodeURIComponent(word)
+ events.hashchange({})
+ await flush()
+ assert(!els.rehearseStart.hidden)
+ els.scenes.children[2].onclick()
+ answer()
+ const saved=els.sentence.innerHTML
+ els.rehearseStart.onclick()
+ assert(els.studio.open)
+ assert.equal(pair.length,2)
+ for(const [motif,prompt,reply,reason] of pair){
+  assert(els.studioTitle.textContent.includes(word))
+  assert.equal(els.situation.textContent,prompt)
+  assert(els.sample.hidden)
+  assert.equal(els.stage.innerHTML,rehearsalArt(motif,1))
+  assert(!gallery.has(els.stage.innerHTML))
+  gallery.add(els.stage.innerHTML)
+  const frames=[0,.25,.5,.75,1].map(t=>rehearsalArt(motif,t))
+  assert.equal(new Set(frames).size,5)
+  assert(!/undefined|Infinity|NaN/.test(frames.join('')))
+  const text=plainLine(reply)
+  assert(encoded.has(text))
+  meta.cardAudio.files['ES-atlas:'+text]={name:motif}
+  els.showSample.onclick()
+  await flush()
+  assert(!els.sample.hidden)
+  assert.equal(els.reply.innerHTML.replace(/<\/?mark>/g,''),text)
+  assert.equal(els.reason.textContent,reason)
+  assert.equal(played.at(-1).url,'local-audio/'+motif)
+  els.nextScene.onclick()
+  assert(played.at(-1).paused)
+ }
+ assert(!els.studio.open && !els.answer.hidden)
+ assert.equal(els.sentence.innerHTML,saved)
+}
+assert.equal(gallery.size,16)
+openSky('all')
+els.recallStart.onclick()
+const round=new Set()
+for(let i=0;i<8;i++){
+ assert(els.studio.open && els.sample.hidden)
+ assert.equal(els.studioTitle.textContent,'What would you say?')
+ assert.equal(els.seeStar.textContent,'')
+ assert(!/[ぁ-龯]/u.test(els.situation.textContent))
+ els.showSample.onclick()
+ round.add(els.seeStar.textContent)
+ els.nextScene.onclick()
+}
+assert.equal(round.size,8)
+assert(els.sky.open && !els.studio.open)
+els.recallStart.onclick()
+els.showSample.onclick()
+const destination=els.seeStar.textContent.slice(2,-2)
+els.seeStar.onclick()
+assert(!els.sky.open && !els.studio.open)
+assert.equal(els.head.textContent,imagination[destination].title)
+console.log('16 distinct rehearsal animations, pack audio, return, blind recall and star navigation passed')

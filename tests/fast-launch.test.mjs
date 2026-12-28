@@ -61,7 +61,8 @@ vm.runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{
   self:sw,URL,Response,Request,caches:{open:async()=>({match:async key=>new Response(String(key))})},
   fetch:async()=>{network++;throw Error('offline')},
 });
-for(const path of ['','index.html?from=atlas','css/app.css','js/app.js','js/essence.js?v=1.37.1']){
+const version=readFileSync(new URL('../essence.html',import.meta.url),'utf8').match(/essence[.]js[?]v=([0-9.]+)/)[1];
+for(const path of ['','index.html?from=atlas','css/app.css','js/app.js','js/essence.js?v='+version,'js/essence-rehearse.js?v='+version]){
   let response;
   events.fetch({request:{url:base+path,method:'GET',mode:path.includes('.js')?'cors':'navigate'},respondWith:p=>response=p});
   assert.equal(await (await response).text(),base+path.replace('?from=atlas',''));

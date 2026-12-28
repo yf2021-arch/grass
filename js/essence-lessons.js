@@ -528,6 +528,41 @@ const prompts=study.map((d,i)=>[i,d[3],d[4],d[5]]).concat(tests.map(([q,a,why],i
 // The sentence itself is the key. A corrected line can never play an older recording.
 const LESSON_ID = 'ES-atlas'
 const plainLine = line => line.replace(/[【】]/g, '').trim()
+// A prompt gives the speaker a job. The image and the reply belong to this situation only.
+export const rehearsals = {
+ '遡る': [
+  ['trace','A batch failed at 02:17. Tell your teammate you’ll trace the logs back to the first warning.','最初の警告が出たところまでログを【遡って】確認してみます。','Follow the record backwards from the failure to its first clue.'],
+  ['spring','You found a spring on a hike. Tell a friend how you got there by following the stream.','沢を【遡って】いったら、湧き水を見つけたんです。','You went against the current, toward its source.']
+ ],
+ 'とどめる': [
+  ['patch','It’s release day. A teammate wants to refactor too. Suggest fixing only the bug.','今回は不具合の修正だけに【とどめましょう】。','Draw a boundary around the agreed work. Everything else can wait.'],
+  ['notebook','A familiar station will soon be torn down. Explain why you’re sketching it.','この駅の姿を記憶に【とどめて】おきたくて、絵を描いているんです。','Keep an image from fading even after the building is gone.']
+ ],
+ '滞る': [
+  ['inbox','Expense claims keep coming in. Explain what’s happening while the approver is away.','承認者が不在で、経費の精算が【滞っています】。','Requests are arriving faster than they can move on.'],
+  ['port','Ships are waiting outside the harbor. Report the impact of the crane failure.','クレーンの故障で、荷揚げが【滞っています】。','The cargo is there, but its movement ashore has stalled.']
+ ],
+ '包む': [
+  ['duck','A friend is trying Peking duck for the first time. Show them how to eat it.','皮とネギをこの薄い生地で【包んで】食べるんだよ。','The pancake folds around the crisp skin and scallions.'],
+  ['ovation','The concert just ended. Describe what filled the hall as the final note faded.','最後の音が消えると、会場は大きな拍手に【包まれました】。','The applause surrounded everyone in the hall.']
+ ],
+ 'せっかく': [
+  ['sunset','You climbed all the way to the lookout. Your friend wants to leave just before sunset. Persuade them to stay.','【せっかく】ここまで登ったんだし、夕日を見ていこうよ。','The effort you’ve already made is a reason to enjoy this chance.'],
+  ['snowman','You spent all morning building a snowman. Complain to a friend about the afternoon rain.','【せっかく】作った雪だるまが、雨で溶けちゃった。','The care you put in makes the loss sting.']
+ ],
+ 'あくまで': [
+  ['mockup','A client assumes the screen you showed is final. Clarify what the drawing represents.','これは【あくまで】画面のイメージで、まだ確定していません。','Limit what the client should infer from the sketch.'],
+  ['runner','The pack sped up halfway through the race. Explain how you stuck to your own pace.','周りがペースを上げても、私は【あくまで】自分のペースで走りました。','Your own pace remained the rule despite pressure to change.']
+ ],
+ 'その都度': [
+  ['alerts','A new tester plans to wait until Friday. Ask them to log each bug as soon as they find it.','不具合を見つけたら、【その都度】チケットを切ってください。','Each discovery triggers its own ticket.'],
+  ['coffee','A customer asks why the coffee smells so fresh. Explain when you grind the beans.','ご注文が入ると、【その都度】豆をひいています。','Every new order starts a fresh grind.']
+ ],
+ '束ねる': [
+  ['papers','It’s recycling day. Ask a family member to tie the loose newspapers together.','そこの新聞をひもで【束ねて】くれる？','The string turns separate sheets into one bundle you can carry.'],
+  ['orchestra','A friend asks what impressed you about the conductor. Describe her ability to bring eighty musicians together.','八十人もの演奏家を【束ねる】力に驚きました。','Many individual players follow one musical direction.']
+ ]
+}
 // One entry per existing star, independent of its position in the sky.
 // [English cue, visual motif, situation, marked answer, note after reveal]
 export const imagination = {
@@ -634,6 +669,7 @@ export const crossings = [
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
+ for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
  return [...new Set(lines.map(plainLine))].map(text => ({id: LESSON_ID, key: text, text, yomi: ''}))
 }
 
