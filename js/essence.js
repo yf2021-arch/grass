@@ -1,6 +1,7 @@
-import { starArt, sceneArt } from './essence-stars.js?v=1.40.0'
+import { starArt, sceneArt } from './essence-stars.js?v=1.41.0'
 import { journeyArt } from './essence-journey.js'
-import { imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.40.0'
+import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.41.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -377,6 +378,7 @@ function paintSky(){
  const board=$('board'),all=view==='all',nearby=view==='near'
  board.replaceChildren()
  board.className=all?'atlas':nearby?'around':'inside'
+ $('recallStart').textContent=copy('実践練習','Recall')
  $('allTab').textContent=(all?'':'‹ ')+copy('星座','Groups')+' · '+sectors.length
  $('nearTab').textContent=copy('近くの概念','Nearby')
  $('allTab').setAttribute('aria-pressed',all)
@@ -642,6 +644,8 @@ function buttons(key,names,active,fn){
 }
 function sceneLabels(){
  const on=m===IMAGINE
+ $('rehearseStart').hidden=!on
+ $('rehearseStart').textContent=copy('声に出す · Rehearse','Rehearse this star')
  $('scenes').hidden=$('connect').hidden=!on
  if(!on)return
  buttons('scenes',journey().scenes.map(s=>s[0]),scene,pickScene)
@@ -861,7 +865,92 @@ function listenExample(){
 }
 $('listenExample').onclick=()=>exampleVoice.busy()?exampleVoice.stop():listenExample()
 dock.onclose=()=>{if(!dock.open)exampleVoice.stop()}
-function stopAudio(){voice.stop();exampleVoice.stop()}
+// The modal leaves the current scene, scroll position and navigation trail intact.
+const studio=$('studio')
+const studioVoice=createLessonVoice(lessonURL,$('studioListen'),$('studioStatus'))
+let practice=[],turn=0,studioFrame=0,blind=false
+function stopStudio(){
+ cancelAnimationFrame(studioFrame)
+ studioFrame=0
+ studioVoice.stop()
+}
+function animateStage(){
+ cancelAnimationFrame(studioFrame)
+ const id=practice[turn][1]
+ const draw=t=>{$('stage').innerHTML=rehearsalArt(id,t)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){draw(1);return}
+ const start=performance.now()
+ function tick(now){
+  const f=Math.min(1,Math.max(0,(now-start)/3800))
+  draw(f*f*(3-2*f))
+  studioFrame=f<1?requestAnimationFrame(tick):0
+ }
+ tick(start)
+}
+function showTurn(){
+ stopStudio()
+ const [word,,prompt]=practice[turn]
+ $('studioMode').textContent=(blind?'Recall':'Explore')+' · '+(turn+1)+' / '+practice.length
+ $('studioTitle').textContent=blind?'What would you say?':'Try saying it with '+word
+ $('situation').textContent=prompt
+ $('sample').hidden=true
+ $('showSample').textContent='Reveal Japanese'
+ $('showSample').setAttribute('aria-expanded','false')
+ $('reply').textContent=$('reason').textContent=$('seeStar').textContent=''
+ $('nextScene').textContent=turn+1===practice.length?'Done ✓':'Next →'
+ studio.scrollTop=0
+ animateStage()
+}
+function startStudio(word){
+ stopAudio()
+ pauseScene()
+ blind=!word
+ practice=Object.entries(rehearsals).flatMap(([w,rows])=>{
+  if(blind)return [[w,...rows[Math.floor(Math.random()*rows.length)]]]
+  return w===word?rows.map(row=>[w,...row]):[]
+ })
+ if(blind){
+  for(let i=practice.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[practice[i],practice[j]]=[practice[j],practice[i]]
+  }
+ }
+ turn=0
+ showTurn()
+ studio.showModal()
+}
+$('recallStart').onclick=()=>startStudio()
+$('rehearseStart').onclick=()=>startStudio(phrases[c])
+$('replayScene').onclick=animateStage
+$('studioClose').onclick=()=>studio.close()
+studio.onclose=()=>{if(!studio.open)stopStudio()}
+$('nextScene').onclick=()=>{
+ if(turn+1===practice.length){studio.close();return}
+ turn++
+ showTurn()
+}
+const speakSample=()=>studioVoice.speak(plainLine(practice[turn][3]))
+$('studioListen').onclick=()=>studioVoice.busy()?studioVoice.stop():speakSample()
+$('showSample').onclick=()=>{
+ const sample=$('sample')
+ sample.hidden=!sample.hidden
+ $('showSample').setAttribute('aria-expanded',String(!sample.hidden))
+ $('showSample').textContent=sample.hidden?'Reveal Japanese':'Hide Japanese'
+ if(sample.hidden){studioVoice.stop();return}
+ const [word,,,reply,note]=practice[turn]
+ $('reply').innerHTML=reply.replaceAll('【','<mark>').replaceAll('】','</mark>')
+ $('reason').textContent=note
+ $('seeStar').textContent='✦ '+word+' ›'
+ if(autoSpeak)speakSample()
+ sample.scrollIntoView({block:'nearest'})
+}
+$('seeStar').onclick=()=>{
+ const target=phrases.indexOf(practice[turn][0])
+ stopStudio()
+ studio.close()
+ visit(target,true)
+}
+function stopAudio(){voice.stop();exampleVoice.stop();stopStudio()}
 window.addEventListener('pagehide',stopAudio)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()})
 // Existing inline controls use these entry points.
@@ -876,6 +965,7 @@ function startFromLink(){
  const initial=chosen>=0?chosen:location.hash==='#wrap'?specificStar({表現:'包む'}):map.findIndex(d=>d[0]===key)
  stopAudio()
  choosingBase=false
+ if(studio.open)studio.close()
  if(dock.open)dock.close()
  if(sky.open)sky.close()
  trail=[]
