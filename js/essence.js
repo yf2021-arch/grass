@@ -1,7 +1,7 @@
 import { starArt, sceneArt } from './essence-stars.js?v=1.46.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.49.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.50.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -21,7 +21,7 @@ loadPlaybackPreference()
 window.addEventListener('pageshow',event=>{
  if(event.persisted){
   loadPlaybackPreference()
-  audioReady=cardAudio.load().catch(()=>{})
+  // createCardAudio refreshes its index on pageshow.
  }
 })
 async function lessonURL(text) {

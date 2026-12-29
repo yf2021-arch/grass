@@ -1,4 +1,7 @@
-import { stanceLines, plainLine } from './essence-lessons.js?v=1.49.0'
+import {viewpoints,directionDay,directionWork} from './life-direction.js'
+import {drawings} from './life-scenes.js'
+import {treeCases,treeState,treeExperiment} from './life-tree.js'
+import { lifeLines, stanceLines, plainLine } from './essence-lessons.js?v=1.50.0'
 
 export const intentions={
  discuss:['探讨可能性','规则还没定。把“三条都会显示”作为一种可能性，请同事一起想。','给对方留下讨论余地。语气仍有倾向，但没有宣称已经确定。'],
@@ -37,16 +40,33 @@ export function evaluate(obj){
   length:typeof v==='string'?v.length:null,results:checks.map(([,check])=>check(v))}
 }
 
+const directionScenes=[...directionDay,...directionWork]
 const option=(id,label,on)=>`<button data-option="${id}" aria-pressed="${on}">${label}</button>`
 const marked=s=>s.replace(/【(.+?)】/g,'<mark>$1</mark>')
 export function setupLab(dialog,stop,listen){
- let mode,key
+ let mode,key,variant
+ function showView(){
+  const group=viewpoints[key]
+  const id=group.options[variant][1]
+  const scene=directionScenes.find(d=>d.id===id)
+  const target=dialog.querySelector('#experiment')
+  target.innerHTML=`<p class="muted">${group.cue}</p>
+   <div class="viewOptions" role="group" aria-label="切换情境">${group.options.map(([title],i)=>`<button data-view="${i}" aria-pressed="${i===variant}">${title}</button>`).join('')}</div>
+   <svg viewBox="0 0 480 300" width="100%" role="img" aria-label="${scene.description}">${drawings[id](1)}</svg>
+   <details><summary>说完再看日语</summary><p class="jp" lang="ja">${marked(lifeLines[id][0])}</p>
+   <p class="explain">${scene.note}</p><button class="quiet" data-listen>▶ Listen</button><span role="status" class="muted"></span></details>`
+  target.querySelector('details').addEventListener('toggle',e=>{if(!e.target.open)stop()})
+ }
+
+
  function render(){
   const spec=mode==='spec'
-  const title=spec?'同一操作，换个说法':'看着空，值是什么？'
-  const choices=spec?Object.entries(intentions).map(([k,[label]])=>[k,label]):examples.map(([label],i)=>[String(i),label])
+  const tree=mode==='tree'
+  const view=mode==='direction'
+  const title=view?'换个视角说一句':tree?'树上的节点':spec?'同一操作，换个说法':'看着空，值是什么？'
+  const choices=view?viewpoints.map(({name},i)=>[String(i),name]):tree?treeCases.map(([label],i)=>[String(i),label]):spec?Object.entries(intentions).map(([k,[label]])=>[k,label]):examples.map(([label],i)=>[String(i),label])
   dialog.innerHTML=`<div class="row"><h2 id="labTitle">${title}</h2><button class="quiet" data-close>回到看图</button></div>
-  ${spec?'<p class="muted">三条申请 · 不设条件 · 点搜索</p>':'<p class="muted">切换示例，观察同一段判断的结果。</p>'}
+  ${view?'':tree?'<p class="muted">切换虚构示例，比较画面和数据里的孩子数。</p>':spec?'<p class="muted">三条申请 · 不设条件 · 点搜索</p>':'<p class="muted">切换示例，观察同一段判断的结果。</p>'}
   <div class="labOptions" role="group" aria-label="${title}">${choices.map(([k,label])=>option(k,label,key===k)).join('')}</div>
   <div id="experiment" aria-live="polite"></div>`
   update()
@@ -55,7 +75,11 @@ export function setupLab(dialog,stop,listen){
   stop()
   for(const b of dialog.querySelectorAll('[data-option]'))b.setAttribute('aria-pressed',String(key===b.dataset.option))
   const target=dialog.querySelector('#experiment')
-  if(mode==='spec'){
+  if(mode==='direction')return showView()
+  if(mode==='tree'){
+   target.innerHTML=treeExperiment(key)
+   target.querySelector('details').addEventListener('toggle',e=>{if(!e.target.open)stop()})
+  }else if(mode==='spec'){
    const [,cue,note]=intentions[key]
    target.innerHTML=`<p class="hint guide">${cue}</p>
    <details><summary>先说一句，再看日语</summary><p class="jp" lang="ja">${marked(stanceLines[key])}</p>
@@ -78,13 +102,23 @@ export function setupLab(dialog,stop,listen){
   const b=e.target.closest('button')
   if(!b)return
   if(b.hasAttribute('data-close'))return dialog.close()
-  if(b.hasAttribute('data-listen'))return listen(b,dialog.querySelector('[role=status]'),plainLine(stanceLines[key]))
-  if(b.dataset.option!==undefined){key=b.dataset.option;update()}
+  if(b.dataset.view!==undefined){
+   variant=Number(b.dataset.view)
+   update()
+   dialog.querySelector('[data-view="'+variant+'"]').focus({preventScroll:true})
+   return
+  }
+  if(b.hasAttribute('data-listen')){
+   const line=mode==='direction'?lifeLines[viewpoints[key].options[variant][1]][0]:mode==='tree'?treeState(key).ja:stanceLines[key]
+   return listen(b,dialog.querySelector('[role=status]'),plainLine(line))
+  }
+  if(b.dataset.option!==undefined){key=b.dataset.option;variant=0;update()}
  })
  dialog.addEventListener('close',stop)
  return kind=>{
-  mode=kind
-  key=kind==='spec'?'infer':'0'
+  mode=kind==='check'?'direction':kind
+  variant=0
+  key=kind==='spec'?'infer':kind==='check'?'2':'0'
   render()
   dialog.showModal()
   dialog.scrollTop=0

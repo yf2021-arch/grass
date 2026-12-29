@@ -1,3 +1,5 @@
+import {viewpoints} from '../js/life-direction.js'
+import {treeState,treeCases} from '../js/life-tree.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
@@ -9,18 +11,42 @@ import { sceneArt } from '../js/essence-stars.js'
 import { stanceLines, lifeLines, lessonJobs, plainLine } from '../js/essence-lessons.js'
 
 const jobs=new Set(lessonJobs().map(job=>job.key))
+assert.deepEqual(treeCases.map((_,i)=>{
+ const {node,children,visible,ja}=treeState(i)
+ assert(jobs.has(ja))
+ return [node,children,visible]
+}),[['B','DE','DE'],['B','DE',''],['B','D','D'],['B','',''],['A','','']])
+assert.match(lifeLines.acrossDepts[0],/本部をまたいで.*想定ですか/)
+assert.match(lifeLines.manyDepts[0],/同じ本部内で/)
+const viewIds=viewpoints.map(({options})=>options.map(([,id])=>id))
+assert.deepEqual(viewIds,[
+ ['pupHere','pupAway'],['riseToNow','riseAhead'],['checkReturn','checkInOrder','checkBefore']
+])
+assert.deepEqual(viewIds[2].map(id=>lifeLines[id][0].match(/【(.+?)】/)[1]),[
+ '確認してきます','確認していきます','確認しておきます'
+])
+for(const [id,kind] of [['riseToNow','実績'],['riseAhead','予測']]){
+ const frame=drawings[id](1)
+ for(const text of [kind,'3月','18 件','今'])assert(frame.includes('>'+text+'<'))
+}
+for(const t of [0,.4,1]){
+ const dog=drawings.pupHere(t)
+ const away=drawings.pupAway(t)
+ assert(dog.includes('>私<')&&away.includes('>私<'))
+ assert.notEqual(dog,away)
+}
 const stills=new Set()
-assert.equal(scenes.length,48)
-assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6,6,6])
+assert.equal(scenes.length,84)
+assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6,6,6,6,6,6,6,6,6])
 const ids=scenes.map(s=>s.id)
-assert.equal(new Set(ids).size,48)
+assert.equal(new Set(ids).size,84)
 assert.deepEqual(groups.flat(),ids)
 assert.deepEqual(new Set(Object.keys(lifeLines)),new Set(ids))
 const mixed=shuffled(ids,()=>0)
 assert.notDeepEqual(mixed,ids)
 assert.deepEqual(new Set(mixed),new Set(ids))
 assert.deepEqual(ids,groups.flat())
-assert.equal(contrasts.length,20)
+assert.equal(contrasts.length,38)
 for(const pair of contrasts){
  assert(pair.title && pair.text)
  assert.equal(pair.ids.length,pair.labels.length)
@@ -46,10 +72,10 @@ for(const scene of scenes){
  assert.notEqual(end,drawings[id](0))
  stills.add(end)
 }
-assert.equal(stills.size,48)
+assert.equal(stills.size,84)
 assert.equal(Object.keys(intentions).length,9)
 assert.match(stanceLines.verify,/仕様どおりなら.*はずですが.*認識/)
-assert.deepEqual(Object.keys(intentions).sort(),Object.keys(stanceLines).sort())
+assert.deepEqual(Object.keys(intentions).sort(),Object.keys(stanceLines).filter(k=>!k.startsWith('tree')).sort())
 for(const line of Object.values(stanceLines))assert(jobs.has(plainLine(line)))
 assert.equal(checks.length,5)
 assert.deepEqual(examples.map(([,obj])=>evaluate(obj).results.map(Number).join('')),[
@@ -122,11 +148,11 @@ async function check(path){
  }
 }
 for(const {id} of scenes)assert.equal(await offline('life.html?scene='+id,true),read('life.html'))
-assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','7','8','mix','all'])
-assert.equal(choices.at(-1)[1],'全部 48')
+assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','7','8','9','10','11','12','13','14','mix','all'])
+assert.equal(choices.at(-1)[1],'全部 84')
 for(const [key] of choices){
  assert.equal(await offline('life.html?set='+key,true),read('life.html'))
 }
-for(const lab of ['spec','values'])assert.equal(await offline('life.html?lab='+lab,true),read('life.html'))
+for(const lab of ['spec','values','tree','direction','check'])assert.equal(await offline('life.html?lab='+lab,true),read('life.html'))
 for(const page of ['life','essence','fit','org','verbs','flow'])await check(page+'.html')
-console.log('48 scenes, 2928 frames, 96 example lines, 9 intentions, 60 offline entry links and',visited.size,'cached resources OK')
+console.log('84 scenes, 5124 frames, 168 example lines, 9 intentions, 105 offline entry links and',visited.size,'cached resources OK')

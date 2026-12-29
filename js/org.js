@@ -1,6 +1,6 @@
 import { children, byId, path, scope, quizzes, compare } from './org-model.js'
 import { deck, scene } from './org-scenes.js'
-import { orgReview, orgExamples, LESSON_ID, plainLine } from './essence-lessons.js?v=1.49.0'
+import { orgReview, orgExamples, LESSON_ID, plainLine } from './essence-lessons.js?v=1.50.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
