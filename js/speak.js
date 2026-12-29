@@ -1,3 +1,4 @@
+import {routes as lifeRoutes,sceneLink} from './life-links.js'
 // 話す練習（v1.3.0／自分の文は v1.5.0）
 //   #/speak … 話すのホーム：チャンク練習の入口と「詰まりメモ」
 //   #/drill … 1問ずつの練習（ナビを隠す）
@@ -276,6 +277,9 @@ export function createSpeak({ app, esc, go, nav, store, todayStr, addDays, ICON,
   /* ---------------- 話すのホーム ---------------- */
 
   function renderSpeak() {
+    const fromLife=location.hash.match(/^#\/speak\/life\/([a-zA-Z]+)$/)?.[1];
+    const related=Object.hasOwn(lifeRoutes,fromLife)?lifeRoutes[fromLife]:null;
+    const promptIds=related?.speak.filter(id=>chunkById(id))||[];
     voice.release();
     const st = weekStats();
     const fns = ['すべて', ...(SP.mine.length ? [MINE] : []), ...new Set(SP.chunks.map(c => c.fn).filter(f => f && f !== MINE))];
@@ -342,6 +346,9 @@ export function createSpeak({ app, esc, go, nav, store, todayStr, addDays, ICON,
             <div><p class="date">言う → 確かめる → 言い直す</p><h1>話す</h1></div>
           </header>
           <main class="home">
+            ${related?`<section class="card-box"><p class="label">FROM LIFE · ${esc(related.word)}</p>
+             ${promptIds.length?`<button class="primary" data-act="sp-life" data-scene="${fromLife}">関連する場面で話す（${promptIds.length}問）</button>`:'<p>練習素材を読み込めませんでした。</p>'}
+             <a class="row-link" href="${sceneLink(fromLife)}">絵に戻る ↗</a></section>`:''}
             ${drillBox}
             <section class="card-box stuck" aria-label="詰まりメモ">
               <div style="display:flex;flex-direction:column;gap:6px">
@@ -616,6 +623,7 @@ export function createSpeak({ app, esc, go, nav, store, todayStr, addDays, ICON,
           ${d.mode === 'expand' ? `<section class="panel fit"><h3>各段階の文字起こし</h3>${[0,1,2].map(i => `<p>${[5,15,30][i]}秒：${esc((d.expandTexts[i] ? d.expandTexts[i] + (d.expandStatus[i] && d.expandStatus[i] !== '完了' ? ' [' + d.expandStatus[i] + ']' : '') : (d.expandStatus[i] || '（録音なし）')))}</p>`).join('')}<p class="small">自分の言葉で説明できていれば、模範解答との文字一致は必要ありません。</p></section>` : ''}
           ${c.pattern ? `<section class="panel fit"><h3>型</h3><p class="pattern">${fx(c, c.pattern)}</p></section>` : ''}
           ${c.note ? `<p class="scene" style="font-size:15px">${fx(c, c.note)}</p>` : ''}
+          ${Object.keys(lifeRoutes).filter(id=>lifeRoutes[id].speak.includes(c.id)).map(id=>`<a class="row-link" href="${sceneLink(id)}">From Life · ${esc(lifeRoutes[id].word)} ↗</a>`).join('')}
           ${vars ? `<section class="sec"><h2>1か所変えて、言い直す</h2><ul class="variants">${vars}</ul></section>` : ''}
         </main>
         <footer class="rate-foot">
@@ -1061,6 +1069,7 @@ export function createSpeak({ app, esc, go, nav, store, todayStr, addDays, ICON,
 
   const actions = {
     'sp-filter': el => { SP.filter = el.dataset.v; renderSpeak(); },
+    'sp-life': el => startWith(lifeRoutes[el.dataset.scene].speak),
     'sp-start': el => startDrill(el.dataset.mode),
     'sp-again': () => startDrill(SP.drill?.mode || 'scene'),
     'sp-home': () => { dropRec(SP.drill); SP.drill = null; voice.release(); go('#/speak'); },

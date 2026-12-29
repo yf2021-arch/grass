@@ -162,3 +162,19 @@ export async function settings(patch) {
   }
   return next;
 }
+
+// Update only this local exercise. A second tab cannot overwrite a newer attempt.
+export async function updateLife(id, update) {
+  const db = await open();
+  const tx = db.transaction('meta', 'readwrite');
+  const meta = tx.objectStore('meta');
+  const req = meta.get('lifeRecall1');
+  let history;
+  req.onsuccess = () => {
+    history = req.result || {};
+    history[id] = update(history[id]);
+    meta.put(history, 'lifeRecall1');
+  };
+  await done(tx);
+  return history;
+}

@@ -1,7 +1,9 @@
+import {routes as lifeRoutes, scenesForTerm, practiceLinks} from './life-links.js'
+import {scenes as lifeScenes} from './life-deck.js'
 import { starArt, sceneArt } from './essence-stars.js?v=1.46.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.50.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.51.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -543,6 +545,8 @@ function paintWord(){
   box.append(h,group)
  }
  if(!names.length)box.textContent=copy('家族タグなし','No family tag yet')
+ const sceneIds=scenesForTerm(card['表現'])
+ if(sceneIds.length)box.append(pictureGroup(sceneIds))
  $('fullWord').href='./index.html?from=atlas#/card/'+encodeURIComponent(card.ID)
  $('fullWord').textContent=card.ID
  $('fullWord').setAttribute('aria-label',copy(card.ID+' のカードを開く','Open full card '+card.ID))
@@ -636,7 +640,17 @@ function showComparisons(){
   box.append(row)
  }
 }
+function pictureGroup(ids){
+ return practiceLinks(ids,id=>{
+  const d=lifeScenes.find(s=>s.id===id)
+  return d.topic+' · '+d.where
+ })
+}
 function links(){
+ const scenes=Object.keys(lifeRoutes).filter(id=>lifeRoutes[id].star===map[c][0])
+ $('pictureDeck').hidden=!scenes.length
+ $('pictureCount').textContent=copy('絵を見て話す','From Life')+' · '+scenes.length
+ $('pictures').replaceChildren(pictureGroup(scenes))
  showComparisons()
  const box=$('local')
  box.replaceChildren()

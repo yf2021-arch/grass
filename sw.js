@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.50.0';
+const VERSION = 'grass-v1.51.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -15,6 +15,10 @@ const SHELL = [
   './life.html',
   './css/life.css',
   './js/life.js',
+  './js/life-branches.js',
+  './js/life-links.js',
+  './js/life-notebook.js',
+  './js/life-memory.js',
   './js/life-deck.js',
   './js/life-new.js',
   './js/life-review.js',
@@ -46,11 +50,11 @@ const SHELL = [
   './js/org.js',
   './js/org-model.js',
   './js/org-scenes.js',
-  './js/essence.js?v=1.50.0',
+  './js/essence.js?v=1.51.0',
   './js/essence-journey.js',
   './js/essence-stars.js?v=1.46.0',
   './js/essence-rehearse.js?v=1.41.0',
-  './js/essence-lessons.js?v=1.50.0',
+  './js/essence-lessons.js?v=1.51.0',
   './js/essence-audio.js',
   './manifest.webmanifest',
   './css/app.css',

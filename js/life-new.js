@@ -1,3 +1,4 @@
+import {branchPairs} from './life-branches.js'
 import {directionPairs} from './life-direction.js'
 import {countPairs,spanPairs} from './life-count.js'
 import {treePairs} from './life-tree.js'
@@ -66,7 +67,7 @@ export const newScenes=[
 ]
 import {reviewPairs} from './life-review.js'
 export const contrasts=[
- ...reviewPairs, ...countPairs, ...spanPairs, ...treePairs, ...directionPairs,
+ ...reviewPairs, ...countPairs, ...spanPairs, ...treePairs, ...directionPairs, ...branchPairs,
  {ids:['arch','approval'],title:'说桥下的路线和申请的结果',
   labels:['橋の下を通る','申請が通る'],text:'说路线，想“经过哪里”。说审核结果，想“什么获批了”。前一句的主角是骑车的人，后一句的主角是申请。'},
  {ids:['relay','clay'],title:'经谁转达，从中学到什么',
