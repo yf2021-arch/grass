@@ -108,7 +108,7 @@ const ICON = {
 async function loadAll() {
   const [cards, settings, intervals, sync, outbox, daily] = await Promise.all([
     store.getAll('cards'),
-    store.get('meta', 'settings'),
+    store.settings(),
     store.get('meta', 'intervals'),
     store.get('meta', 'sync'),
     store.count('outbox'),
@@ -124,8 +124,7 @@ async function loadAll() {
 }
 
 async function saveSettings(patch) {
-  S.settings = { ...S.settings, ...patch };
-  await store.put('meta', S.settings, 'settings');
+  S.settings = { ...DEFAULT_SETTINGS, ...await store.settings(patch) };
 }
 
 async function bumpNewDone(n = 1) {
@@ -166,7 +165,7 @@ async function runSync() {
 
 function syncStatus() {
   if (S.settings.demo) return { dot: 'off', text: 'デモ中 · シートとは同期しません' };
-  if (!configured()) return { dot: 'off', text: '未接続 · 設定でシートとつなぐ' };
+  if (!configured()) return { dot: 'off', text: S.cards.length || S.sync?.at ? '接続情報を確認 · 設定で再読み込み' : '接続情報なし · 設定でシートとつなぐ' };
   if (S.syncing) return { dot: 'wait', text: '同期中…' };
   const unsent = `未送信 ${S.outbox}`;
   if (S.sync && S.sync.ok === false) return { dot: 'err', text: `同期できません · ${unsent}` };
@@ -1147,7 +1146,8 @@ function renderSettings() {
             ${cardAudioStatus()}
             <input type="file" id="ca-file" class="sr" tabindex="-1" aria-hidden="true">
             <button class="outline" data-act="ca-drive" ${S.ui.caBusy || !configured() || S.settings.demo ? 'disabled' : ''}>Drive から同期</button>
-            <p class="small" id="ca-progress">${S.ui.caBusy ? esc(S.ui.caBusy) : configured() && !S.settings.demo ? 'タップしたときだけ最新版を確認します。' : '先にシートに接続してください。'}</p>
+            <p class="small" id="ca-progress">${S.ui.caBusy ? esc(S.ui.caBusy) : configured() && !S.settings.demo ? '変更・不足分だけを保存します。起動時の自動転送はありません。' : '先にシートに接続してください。'}</p>
+            <button class="outline quiet" data-act="ca-check" ${S.ui.caBusy ? 'disabled' : ''}>端末の音声を点検</button>
             <button class="outline quiet" data-act="ca-import" ${S.ui.caBusy ? 'disabled' : ''}>音声パックを読み込む</button>
             ${cardAudio.count() && !S.ui.caBusy ? '<button class="outline quiet" data-act="ca-clear">このスマホの音声を消す</button>' : ''}
             <div class="line">
@@ -1170,6 +1170,8 @@ function renderSettings() {
         <section>
           <h2>接続</h2>
           <form class="group" data-form="conn">
+            <div class="kv"><span>この端末の接続情報</span><b>${configured() ? '保存済み' : '見つかりません'}</b></div>
+            ${configured() ? '' : '<p class="small">普段のブラウザ・プロフィールで開いてください。再接続のために音声を消す必要はありません。</p><button type="button" class="outline" data-act="conn-reload">保存した接続情報を再読み込み</button>'}
             <label class="field">API URL
               <input type="url" name="apiUrl" value="${esc(draft.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" inputmode="url">
             </label>
@@ -1205,11 +1207,12 @@ function cardAudioStatus() {
   const allIds = [...new Set(Object.keys(h.files || {}).map(k => k.slice(0, k.lastIndexOf(':'))))];
   const ids = allIds.filter(id => !/^(SP-|KT-|ES-atlas$)/.test(id));
   const spoken = allIds.filter(id => id.startsWith('SP-')).length;
-  const matched = ids.map(id => byId(id)).filter(Boolean);
+  const cards = new Map(S.cards.map(c => [c.ID, c]));
+  const matched = ids.map(id => cards.get(id)).filter(Boolean);
   const missing = ids.length - matched.length;
   const when = h.loadedAt ? timeLabel(h.loadedAt) : '';
   const open = S.ui.caList;
-  const list = matched.map(c => `
+  const list = !open ? '' : matched.map(c => `
       <a class="result" href="#/card/${encodeURIComponent(c.ID)}">
         <span class="l"><span class="w"><b>${esc(val(c, '表現'))}</b><span>${esc(val(c, '主分類'))}</span></span><span>${esc(val(c, '日本語の意味'))}</span></span>
         <span class="r"><span class="st s-${esc(val(c, '状態'))}">${esc(val(c, '状態') || '—')}</span><small>${srs.nextLabel(c)}</small></span>
@@ -1229,6 +1232,42 @@ function cardAudioStatus() {
     ${open && matched.length ? `<div class="results ca-list">${list}</div>` : ''}`;
 }
 
+async function checkLessons(summary) {
+  // Do not load any study data on the Today screen.
+  const {lessonJobs} = await import('./essence-lessons.js?v=1.50.0');
+  const missing = lessonJobs().filter(({id,key}) => !cardAudio.has(id,key)).length;
+  const tip = missing ? ` 星図・練習の未収録例文 ${missing}件。PCで「音声を更新.bat」を実行後、Drive から同期してください。`
+    : ' 星図・練習の例文はすべて収録済みです。';
+  S.ui.caMsg = {ok:!missing, text:summary + tip};
+}
+
+async function inspectAudio() {
+  if (S.ui.caBusy) return;
+  S.ui.caBusy = '端末の音声を点検中…';
+  const progress = document.getElementById('ca-progress');
+  if (progress) progress.textContent = S.ui.caBusy;
+  try {
+    await cardAudio.load();
+    const {total,missing,saved} = await cardAudio.inspect();
+    if (!total) {
+      S.ui.caMsg = {ok:false, text:`音声の目次がありません。保存済み ${saved}件。同期またはパックの読み込みで、残っている録音を再利用できます。`};
+    } else if (missing) {
+      S.ui.caMsg = {ok:false, text:`${total}件のうち端末にない録音が ${missing}件あります。Drive から同期するか、同じパックを読み込んでください。`};
+    } else {
+      await checkLessons(`録音 ${total}件を端末で確認。`);
+    }
+  } catch (err) {
+    S.ui.caMsg = {ok:false, text:err.message};
+  } finally {
+    S.ui.caBusy = null;
+    if (route().name === 'settings') {
+      const top = app.querySelector('.scroll')?.scrollTop || 0;
+      await render();
+      app.querySelector('.scroll')?.scrollTo(0, top);
+    }
+  }
+}
+
 async function importCardAudio(file) {
   if (S.ui.caBusy || (!file && (!configured() || S.settings.demo))) return;
   const refresh = () => {
@@ -1240,15 +1279,20 @@ async function importCardAudio(file) {
   S.ui.caBusy = file ? '読み込み中…' : 'Drive を確認中…';
   S.ui.caMsg = null;
   refresh();
-  const progress = (k,total) => {
-    S.ui.caBusy = `音声を同期中… ${k} / ${total}`;
+  const progress = (k,total,reused) => {
+    S.ui.caBusy = `差分を保存中… ${k} / ${total} · 再利用 ${reused}件`;
     const label = document.getElementById('ca-progress');
     if (label) label.textContent = S.ui.caBusy;
   };
   try {
+    await cardAudio.load();
     const n = file ? await cardAudio.importPack(file, progress)
       : await (await import('./audio-drive.js')).syncAudio({...S.settings}, cardAudio, progress);
-    S.ui.caMsg = { ok:true, text:n === null ? '最新の音声です' : `${n}個の音声を読み込みました` };
+    const stats = cardAudio.info()?.lastImport;
+    const summary = n === null ? 'Drive と同じ版です。転送 0 件。' :
+      `保存 ${stats.written}件 · 再利用 ${stats.reused}件。`;
+    S.ui.caMsg = { ok:true, text:summary };
+    await checkLessons(summary).catch(() => {});
   } catch (e) {
     S.ui.caMsg = { ok:false, text:e.message };
   } finally {
@@ -1279,6 +1323,7 @@ async function saveConnection(form) {
       await Promise.all([store.clear('cards'), store.clear('outbox'), store.clear('log')]);
     }
     await saveSettings({ apiUrl, token, demo: false });
+    requestPersistence();
     S.ui.connDraft = null;
     S.ui.connMsg = { ok: true, text: `つながりました（${n}枚）` };
     await runSync();
@@ -1351,6 +1396,18 @@ Object.assign(actions, {
     if (ok && ss && route().name === 'review' && !ss.flipped && el.dataset.k === 'ex') { ss.plays = (ss.plays || 0) + 1; render(); }
   },
   'ca-drive': () => importCardAudio(null),
+  'ca-check': inspectAudio,
+  'conn-reload': async () => {
+    try {
+      await reloadConnection();
+      if (configured()) S.ui.connDraft = null;
+      S.ui.connMsg = configured() ? {ok:true, text:'保存済みの接続情報を読み込みました。'} :
+        {ok:false, text:'この環境には接続情報がありません。いつものブラウザ・プロフィールで開くか、10_API設定から再接続してください。'};
+    } catch {
+      S.ui.connMsg = {ok:false,text:'端末の保存領域を開けません。データを消さずにアプリを開き直してください。'};
+    }
+    render();
+  },
   'ca-import': () => document.getElementById('ca-file')?.click(),
   'ca-list': () => {
     S.ui.caList = !S.ui.caList;
@@ -1466,13 +1523,30 @@ function setupBackToExit() {
     if (route().name !== 'today') render();
   });
 }
+function requestPersistence() {
+  // Best effort, on a successful connection or after first paint, never a startup dependency.
+  navigator.storage?.persisted?.().then(ok => ok || navigator.storage.persist?.()).catch(() => {});
+}
+async function reloadConnection() {
+  const prev = S.settings;
+  const saved = await store.settings();
+  if (prev !== S.settings || !saved.apiUrl || !saved.token) return false;
+  const changed = saved.apiUrl !== prev.apiUrl || saved.token !== prev.token || saved.demo !== prev.demo;
+  if (changed) S.settings = { ...DEFAULT_SETTINGS, ...saved };
+  return changed;
+}
 window.addEventListener('online', () => runSync());
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
+document.addEventListener('visibilitychange', async () => {
+  if (!started || document.visibilityState !== 'visible') return;
+  const changed = await reloadConnection().catch(() => false);
+  if (changed) {
+    if (route().name === 'review') refreshSyncBits();
+    else if (route().name !== 'settings' || !app.querySelector('input:focus')) render();
+  }
   const today = srs.todayStr();
   if (S.daily.date !== today) { S.daily = { date: today, newDone: 0 }; if (route().name === 'today') render(); }
   const last = S.sync?.at || 0;
-  if (Date.now() - last > 5 * 60 * 1000) runSync();
+  if (changed || Date.now() - last > 5 * 60 * 1000) runSync();
 });
 
 /* ============================== 起動 ============================== */
@@ -1500,7 +1574,11 @@ document.addEventListener('visibilitychange', () => {
   afterPaint(() => {
     const fonts = document.getElementById('grass-fonts');
     if (fonts) fonts.media = 'all';
-    if (configured() && !S.settings.demo) runSync();
+    if (configured() && !S.settings.demo) {
+      store.settings({}).catch(() => {});
+      requestPersistence();
+      runSync();
+    }
   });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.addEventListener('message', e => {
@@ -1512,7 +1590,7 @@ document.addEventListener('visibilitychange', () => {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (document.getElementById('grass-version')) requestVersion();
-      if (!hadController || reloaded || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk?.active()) return;   // 復習・練習の途中では再読み込みしない
+      if (!hadController || reloaded || S.ui.caBusy || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk?.active()) return;   // 復習・練習の途中では再読み込みしない
       reloaded = true;
       location.reload();
     });

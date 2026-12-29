@@ -1,3 +1,4 @@
+import {directionArt} from './life-direction-art.js'
 import { creek } from './creek.js'
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
 const ink='#193e46',jade='#136657',mint='#9bcfbd',paper='#fff9e8',orange='#c65330',gold='#ffc065',blue='#2c7b8c'
@@ -691,3 +692,165 @@ function column(t){
   G(0,0,T(245,263,'1 / 3',jade,21),v)
 }
 Object.assign(drawings,{fixture,locked,expected,inference,observed,request,carton,unfilled,spaces,property,falsy,column})
+
+// 11. A single continuous subject across a boundary.
+function borderLake(t){
+ const edge='M262 -8 Q210 46 249 95 T236 195 Q202 241 233 309'
+ const lake='M92 176C59 151 82 112 127 124S161 54 221 84S264 130 321 101S418 132 401 164S364 177 338 209S273 205 230 194S144 244 120 204Z'
+ const pine=(x,y)=>G(x,y,R(-2,-10,4,15,ink)+P('M0-34L-12-6H12Z',jade)+P('M0-25L-14 0H14Z','#38836e'))
+ return R(0,0,480,300,'#e2e9be')+P(edge+'H490V-8Z','#ffe6ba')+
+ seq(7,i=>G(-i*13,i*12,stroke('M0 40Q99 54 94-90','#adc895',2)+stroke('M520 171Q404 200 420 330','#ebbc92',2)))+
+ [[53,114],[75,91],[163,73],[367,72],[405,99],[58,229],[80,252],[363,258],[385,241]].map(p=>pine(...p)).join('')+
+ P(lake,'url(#water)',paper,6)+seq(11,i=>G(0,0,light(122+i*41%240+7*t,140+i*17%42,16),.44))+
+ G(0,0,dots(edge,orange,4)+label(238,259,80,'県境',orange),ease(t,.18,.66))+
+ label(117,42,92,'青葉県')+label(353,42,92,'若葉県')+
+ G(158+t*25,162,P('M-15 0H15L9 7H-10Z',gold)+P('M0-28L-13-3H0ZM3-20V-3H13Z',paper))+
+ T(306,174,'湖',paper,24)
+}
+function monthEnd(t){
+ const n=ease(t,.06,.88),x=84+312*n
+ return R(0,0,480,300,ink)+seq(2,i=>G(20+i*224,34,R(0,0,216,228,paper,15)+R(0,0,216,52,i?blue:jade,12)+seq(2,j=>R(38+j*126,-11,11,23,mint,5))+T(108,36,i?'4月1日':'3月31日',paper,26)+T(i?152:64,102,i?'00:10':'23:50',ink,23)))+
+ dots('M240 96V215',orange)+label(240,236,80,'0:00',orange)+
+ stroke('M84 173H396','#c9d8cf',14)+stroke('M84 173H'+x,jade,14)+C(84,173,11,jade)+C(x,173,14,gold)+C(x,173,6,ink)+
+ T(84,220,'開始',jade,19)+G(0,0,T(396,220,'終了',jade,19)+T(240,289,'20 min',paper,20),ease(t,.78,1))
+}
+function orgTest(t,cross){
+ const ids=cross?[0,2]:[0,1]
+ const branches=seq(2,i=>G(124+232*i,101,
+ R(-109,-31,218,167,i?'#ffdfb5':'#cbe8db',18)+stroke('M0-29Q0-49 '+(i?-116:116)+'-49',ink)+
+ stroke('M0 7C0 46-52 20-52 59M0 7C0 46 52 20 52 59',i?orange:jade)+label(0,1,113,i?'西本部':'東本部',i?orange:jade)))
+ const positions=[72,176,304,408]
+ return R(0,0,480,300,paper)+branches+label(240,33,138,'青空事業部')+dots('M240 71V241',orange)+
+ seq(4,i=>{
+  const k=ids.indexOf(i),on=k>=0&&t>k*.4+.1
+  return G(positions[i],193,R(-46,-38,92,75,on?ink:'#fffdf4',10)+T(0,-10,'第'+'一二三四'[i]+'部',on?paper:ink,19)+R(-12,1,24,24,on?gold:'#ccd7d0',5)+(on?check(0,13,ink):''))
+ })+G(0,0,stroke(`M72 231C72 280 ${positions[ids[1]]} 280 ${positions[ids[1]]} 231`,jade,4)+label((72+positions[ids[1]])/2,267,83,'2 件'),ease(t,.51,.79))
+}
+const manyDepts=t=>orgTest(t,false),acrossDepts=t=>orgTest(t,true)
+function orderJoin(t){
+ const k=ease(t,.14,.63)
+ return R(0,0,480,300,'#dbeae5')+seq(2,i=>G(20+234*i,16,R(0,0,206,162,paper,14)+R(0,0,206,40,i?blue:jade,10)+T(103,28,i?'明細':'注文',paper,21)+T(48,66,i?'番号':'注文日')+T(155,66,i?'商品名':'番号')+
+ seq(2,j=>G(0,94+42*j,R(6,-18,194,37,i===j?'#e0e9df':'#ffe1ab',6)+T(48,7,i?(j?'45':'42'):(j?'3/31':'3/30'),ink,20)+T(155,7,i?(j?'ノート':'ペン'):(j?'42':'41'),ink,20)))))+
+ G(0,0,stroke('M197 152C252 152 214 110 277 110',orange,4)+stroke('M239 133Q232 198 240 219',orange,4)+arrowTip(240,219,90,orange),k)+
+ G(0,16*(1-k),R(63,230,354,52,ink,12)+T(124,263,'3/31',paper,22)+T(240,263,'42',gold,22)+T(352,263,'ペン',paper,22),ease(t,.5,.9))
+}
+function wideHeading(t){
+ const k=ease(t,.12,.7)
+ return R(0,0,480,300,'#dbe5da')+R(21,23,438,254,paper,17)+seq(3,i=>T(108+132*i,55,'ABC'[i],blue,19)+R(43+132*i,144,130,52,'#b5dcd1')+T(108+i*132,178,(i+1)+'月',ink,21)+T(108+i*132,235,[120,160,140][i],ink,22))+
+ R(42,68,396,73,jade,6)+seq(2,i=>R(172+132*i,68,4,73*(1-k),paper,0)+R(173+132*i,197,2,56,mint))+
+ G(0,0,T(240,114,'第1四半期',paper,25)+stroke('M54 129H426',gold,3)+arrowTip(54,129,180,gold)+arrowTip(426,129,0,gold),ease(t,.55,.95))
+}
+Object.assign(drawings,{borderLake,monthEnd,manyDepts,acrossDepts,orderJoin,wideHeading})
+
+// 12. Change only the relation being inspected on the same asymmetric tree.
+const treePoints={A:[240,46],B:[117,146],C:[273,146],F:[401,146],D:[53,245],E:[181,245],G:[273,245]}
+function treeDiagram(t,mode){
+ const selected={tips:'DEGF',innerNode:'ABC',treeEdge:'',forkNode:'B',treeRoot:'A'}[mode]
+ const routes={treeEdge:['BD'],forkNode:['BD','BE'],treeRoot:['EB','BA']}[mode]||[]
+ const links=['AB','AC','AF','BD','BE','CG']
+ const line=([p,q],k=0)=>{
+  const [x,y]=treePoints[p],[u,v]=treePoints[q],m=(y+v)/2
+  return stroke(`M${x} ${y}C${x} ${m} ${u} ${m} ${u} ${v}`,k?orange:'#94b4a8',k?10:5)
+ }
+ const motion=routes.map((route,i)=>{
+  const k=mode==='treeRoot'?ease(t,i*.4,i*.4+.45):ease(t,.1,.86)
+  const [x,y]=treePoints[route[0]],[u,v]=treePoints[route[1]]
+  return G(0,0,line(route,1),k)+C(x+(u-x)*ease(k),y+(v-y)*(1.5*k-1.5*k*k+k*k*k),9,gold)
+ }).join('')
+ return R(0,0,480,300,'#e3ecdf')+links.map(l=>line(l)).join('')+motion+
+ Object.entries(treePoints).map(([id,[x,y]])=>{
+  const index=selected.indexOf(id),k=index<0?0:ease(t,(mode==='treeRoot' ? .63 : index*.13),mode==='treeRoot' ? .96 : .4+index*.13)
+  const ring=mode==='tips'?leaf(18,-14,41,.82*k):mode==='innerNode'&&index>=0?label(56,0,44,({A:3,B:2,C:1})[id]+'',jade):''
+  return G(x,y,C(0,0,28,paper)+G(0,0,C(0,0,32,gold)+C(0,0,27,jade)+ring,k)+T(0,9,id,k>.65?paper:ink,25))
+ }).join('')+(mode==='innerNode'?G(0,0,T(408,47,'子の数',jade,19),t):'')
+}
+const tips=t=>treeDiagram(t,'tips'),innerNode=t=>treeDiagram(t,'innerNode'),treeEdge=t=>treeDiagram(t,'treeEdge'),forkNode=t=>treeDiagram(t,'forkNode'),treeRoot=t=>treeDiagram(t,'treeRoot')
+function foldNode(t){
+ const k=ease(t,.28,.75)
+ return R(0,0,480,300,foam)+seq(2,i=>G(18+i*234,20,R(0,0,210,260,paper,16)+T(105,38,i?'データ':'画面',ink,21)+R(16,60,178,47,jade,10)+T(91,92,'B',paper,24)+
+ (i?T(155,90,'2 件',paper,19):turn(40,83,-90*k,P('M-10-6H10L0 8Z',gold)))+
+ G(0,i?0:-15*k,stroke('M40 115V187Q40 210 65 210M40 131Q40 150 65 150',mint,4)+seq(2,j=>label(112,150+60*j,90,'DE'[j],blue)),i?1:1-k)))
+}
+Object.assign(drawings,{tips,innerNode,treeEdge,forkNode,treeRoot,foldNode})
+
+// 09. Observe the total, a subset, a choice or individual recipients.
+function ducklings(t){
+ const bird=(x,y,s,c)=>turn(x,y,0,oval(0,17,40,8,'#b1d9c9')+P('M-34-9Q-20 0 11-10Q36-12 25 8Q-8 31-34-9Z',c)+C(19,-15,16,c)+P('M32-18L46-12L32-9Z',orange)+C(22,-19,2.6,ink)+oval(-7,4,15,7,'#edab50'),s)
+ return R(0,0,480,300,'url(#sunset)')+C(338,55,35,paper)+P('M0 78Q80 33 157 72T340 67Q430 34 480 65V102H0Z','#85a88b')+R(0,88,480,212,'url(#water)')+
+ seq(25,i=>G(0,0,light(i*71%444,96+i*31%197,21),.47))+P('M480 123Q393 141 398 190Q349 199 335 300H480Z','#b7c987')+
+ seq(8,i=>leaf(389+i*14,231+i%3*15,i*13-50,1.2))+
+ bird(377,127,1.34,paper)+seq(3,i=>bird(141-i*57+(157-i*9)*ease(t,i*.18,.52+i*.21),144+37*i+4*Math.sin(i+9*t),.81,gold))
+}
+function blooms(t){
+ return R(0,0,480,300,'url(#sunset)')+C(402,54,32,paper)+seq(11,i=>R(i*47,155+i*17%40,42,110,'#8aaea4'))+R(0,251,480,49,ink)+
+ seq(5,i=>{
+  const k=i%2?ease(t,i*.1,.5+i*.15):0,y=86+i%3*18
+  return G(60+90*i,y,stroke('M0 135Q-8 75 0 0',jade,6)+leaf(-4,82,-49,.95)+leaf(-3,64,49,.83,'#42855b')+
+   oval(0,-3,14,23,jade)+seq(8,j=>turn(0,-8,45*j,oval(0,-23,13,20,i===1?paper:'#ff9269'),k))+C(0,-8,13*k,gold))
+ })+P('M35 206H445L425 277H55Z','#ab5037')+R(24,199,432,19,'#de7751',6)+seq(6,i=>light(70+60*i,235,41))
+}
+function cafeChoice(t){
+ return R(0,0,480,300,'#e7e2cb')+R(0,195,480,105,'#c99369')+oval(122,235,89,14,'#9e6951')+oval(355,236,72,12,'#9e6951')+
+ C(181,169,32,paper)+C(181,169,19,'#e7e2cb')+oval(113,224,90,14,foam)+P('M45 131H181Q181 225 113 225T45 131Z',paper)+oval(113,131,68,16,paper)+oval(113,133,59,12,'#743e2c')+
+ seq(3,i=>G(85+28*i,103-18*t,stroke('M0 0C-23-21 20-32 0-55',paper,6)))+
+ stroke('M345 176L389 38L426 23',jade,8)+P('M293 76H423L407 230H309Z','#c6e1dd',paper,4)+P('M302 113H414L402 223H314Z','#754130')+
+ seq(5,i=>turn(328+i%2*51+8*Math.sin(t*5+i),123+19*i,19*i,R(-17,-16,34,32,'#d9f3ed',7),.92))+T(239,105,'?',ink,44+4*t)
+}
+function biscuits(t){
+ return R(0,0,480,300,'#dcc09a')+seq(14,i=>stroke('M0 '+(i*24)+'h480','#dbaf87',3))+
+ R(76,21,328,61,ink,12)+seq(3,i=>G(88+i*152,191,C(0,4,69,blue)+C(0,0,69,paper)+C(0,0,57,foam)))+
+ seq(6,i=>{const k=ease(t,i*.115,.36+i*.115),x=111+i*52
+ return G(x+(65+152*Math.floor(i/2)+i%2*46-x)*k,51+k*(127+i%2*26),C(0,2,23,'#a65333')+C(0,0,22,gold)+seq(5,j=>turn(0,0,j*72,C(0,-13,3.4,'#7f452c')))+C(1,0,3,orange))})
+}
+function postboxes(t){
+ return R(0,0,480,300,foam)+seq(3,i=>G(88+152*i,195,R(-10,58,20,59,ink)+R(-64,-44,128,110,[jade,blue,orange][i],16)+R(-52,-26,104,18,ink,6)+T(0,39,101+i,paper,24)))+
+ seq(3,i=>{const k=ease(t,i*.23,.45+i*.23),j=[2,0,1][i]
+ return G(88+152*(j+(i-j)*k),42+65*k,R(-45,-28,90,56,paper,4)+P('M-45-28L0 1L45-28Z','#e1c49b')+T(0,20,101+i,ink,20)+G(0,0,stroke('M0 32V55',jade,3)+arrowTip(0,55,90,jade),ease(k,.91,1)))})+
+ seq(3,i=>G(88+152*i,45,ok(0,0),ease(t,.91,.99)))
+}
+function angler(t){
+ const y=231-112*ease(t,.17,.89)
+ return R(0,0,480,300,'url(#sunset)')+C(360,124,47,'#fff2be')+R(0,157,480,143,'url(#water)')+
+ seq(16,i=>light(340+i*23%60,160+i*9,21))+seq(3,i=>R(21+74*i,126,20,162,'#74493d'))+R(0,122,209,28,'#9d5d3e')+
+ stroke('M2 82Q170-12 289 39',ink,8)+stroke('M289 39V'+y,ink,2)+G(289,y,stroke('M0 0v18a12 12 0 0 1-24 0v-5l6 5',ink,4))+
+ P('M75 62H165L155 122H85Z',orange)+oval(120,62,45,14,paper)+oval(120,62,39,10,ink)+T(120,108,'0',paper,24)+
+ seq(3,i=>G(85+i*85+87*t,205+i*32,oval(0,0,24,10,mint)+P('M-19 0L-35-10V10Z',mint)+C(12,-2,2,ink)))
+}
+Object.assign(drawings,{ducklings,blooms,cafeChoice,biscuits,postboxes,angler})
+
+// 10. Transfer the same distinctions to software.
+function csvChoice(t){
+ return R(0,0,480,300,foam)+label(87,52,112,'CSV')+
+ seq(3,i=>G(87,108+i*53,R(-60,-21,120,42,i===1?orange:paper,9)+T(-23,8,'0'+(i+1),i===1?paper:ink,22)+(i===1?T(29,8,'×',paper,25):ok(29,0))))+
+ stroke('M153 160C224 160 209 75 283 75M153 160C224 160 209 225 283 225',ink,3)+C(215,150,26,ink)+T(215,159,'?',paper,26)+
+ seq(2,i=>G(355,75+i*150,R(-81,-55,162,110,paper,14)+T(0,-22,'AB'[i]+' · 登録',ink,18)+G(0,0,i?label(-33,17,57,'01',jade)+label(33,17,57,'03',jade):T(0,25,'0 件',orange,24),ease(t,.13,.6))))
+}
+function threeHits(t){
+ return R(0,0,480,300,parchment)+seq(2,i=>label(121+239*i,49,142,i?'検索結果':'指定 ID'))+
+ [12,27,41].map((id,i)=>G(121,112+i*61,R(-81,-24,162,48,paper,8)+ok(-47,0)+T(10,8,id,ink,25)+G(0,0,stroke('M88 0h60',jade)+arrowTip(148,0,0,jade)+R(159,-24,162,48,jade,8)+T(240,8,id,paper,25),ease(t,.04+i*.27,.35+i*.27)))).join('')
+}
+function dispatch(t){
+ return R(0,0,480,300,foam)+seq(2,i=>{
+  const k=ease(t,i*.32,.59+i*.32),color=i?blue:jade
+  return G(0,79+142*i,stroke('M138 0Q200-37 290 0',color,4)+arrowTip(290,0,19,color)+R(300,-50,156,100,color,13)+T(378,8,i?'経理部':'営業部',paper,24)+
+  R(26,-50,109,100,paper,9)+T(81,10,i?'経費表':'売上表',ink,23)+G(155+113*k,-13-11*Math.sin(k*3.14),R(-23,-17,46,34,gold,4)+stroke('M-22-15L0 2 22-15',ink,2),1-ease(k,.89,1))+G(245,-11,ok(0,0),ease(k,.94,1)))
+ })
+}
+function noHits(t){
+ return R(0,0,480,300,foam)+label(240,47,216,'金額 ≥ ¥2,000')+
+ [500,750,950].map((v,i)=>G(93,116+i*58,R(-71,-23,142,46,paper,9)+T(-12,8,'¥'+v,ink,22)+G(48,0,T(0,9,'×',orange,26),ease(t,i*.2,.27+i*.2)))).join('')+
+ P('M176 112H288L249 169V217L218 230V169Z',gold)+stroke('M261 184h43',ink)+arrowTip(304,184,0)+R(315,91,142,174,paper,12)+
+ G(386,177,T(0,-42,'検索完了',jade,19)+ok(0,-11)+T(0,58,'0 件',ink,31),ease(t,.68,.95))
+}
+function chunks(t){
+ return R(0,0,480,300,foam)+seq(6,i=>G(52+75*i,57,label(0,0,61,'0'+(i+1),ink)))+
+ seq(3,i=>{const k=ease(t,i*.28,.39+i*.28)
+ return G(89+i*150,184,R(-70,-24,140,117,paper,13)+T(0,73,(i+1)+' 回目',ink,20)+G(0,-86+110*k,label(-32,0,59,'0'+(2*i+1),jade)+label(32,0,59,'0'+(2*i+2),jade),k)+stroke('M0-96V-45',blue)+arrowTip(0,-45,90,blue))})
+}
+function twoErrors(t){
+ return R(0,0,480,300,ink)+T(240,50,'CSV · 取込結果',paper,22)+seq(5,i=>G(60+i*90,140,R(-39,-52,78,104,paper,10)+T(0,-10,'0'+(i+1),ink,21)+G(0,22,i%2?C(0,0,16,orange)+T(0,8,'×',paper,23):ok(0,0),ease(t,i*.13,.24+i*.13))))+
+ G(0,0,T(155,253,'成功   3',mint,23)+T(325,253,'失敗   2',gold,23),ease(t,.73,.99))
+}
+Object.assign(drawings,{csvChoice,threeHits,dispatch,noHits,chunks,twoErrors})
+
+Object.assign(drawings,directionArt({R,C,P,T,G,seq,stroke,oval,turn,leaf,ok,check,label,arrowTip,dots,ease,ink,blue,jade,gold,orange,mint,paper,foam}))

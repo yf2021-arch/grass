@@ -1,5 +1,5 @@
 import { round, current, rate } from './recall-round.js'
-import { flowLines, verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.49.0'
+import { flowLines, verbLines, fitLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.50.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'

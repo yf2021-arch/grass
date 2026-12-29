@@ -19,8 +19,13 @@ function open() {
       if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
       if (!db.objectStoreNames.contains('log')) db.createObjectStore('log', { autoIncrement: true });
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => { dbPromise = null; };
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => { dbPromise = null; reject(req.error); };
   });
   return dbPromise;
 }
@@ -131,4 +136,29 @@ export async function saveProgress(card, progress, { queue = true } = {}) {
 export async function count(store) {
   const db = await open();
   return result(db.transaction(store).objectStore(store).count());
+}
+// A stale page may change a preference after another page connected. Read and
+// patch in one transaction. Only saveConnection supplies a new credential pair.
+export async function settings(patch) {
+  const db = await open();
+  const tx = db.transaction('meta', patch ? 'readwrite' : 'readonly');
+  const meta = tx.objectStore('meta');
+  const [current, connection] = await Promise.all([
+    result(meta.get('settings')), result(meta.get('sheetConnection'))
+  ]);
+  const next = { ...current };
+  if (!next.apiUrl && !next.token && connection?.apiUrl && connection?.token)
+    Object.assign(next, {apiUrl:connection.apiUrl, token:connection.token});
+  const missingBackup = next.apiUrl && next.token &&
+    (connection?.apiUrl !== next.apiUrl || connection?.token !== next.token);
+  if (patch && (missingBackup || Object.keys(patch).length)) {
+    if (('apiUrl' in patch || 'token' in patch) && !(patch.apiUrl && patch.token))
+      throw Error('接続情報が不足しています');
+    Object.assign(next, patch);
+    if (next.apiUrl && next.token)
+      meta.put({apiUrl:next.apiUrl, token:next.token}, 'sheetConnection');
+    meta.put(next, 'settings');
+    await done(tx);
+  }
+  return next;
 }

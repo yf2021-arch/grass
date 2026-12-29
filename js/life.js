@@ -2,7 +2,7 @@ import { setupLab } from './life-lab.js'
 import { contrasts } from './life-new.js'
 import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.49.0'
+import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.50.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'
@@ -19,7 +19,7 @@ const initialLab=params.get('lab')
 const fromScene=groups.findIndex(a=>a.includes(first))
 const valid=new Set(choices.map(([key])=>key))
 $('packs').innerHTML=choices.map(([key,name])=>`<button data-set="${key}">${name}</button>`).join('')
-let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':'7'
+let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':initialLab==='spec'?'7':initialLab==='tree'?'12':initialLab==='check'?'14':'13'
 function makeRound(key){
  if(key==='all')return shuffled(order)
  if(key==='mix')return shuffled(order).slice(0,6)
@@ -64,7 +64,7 @@ function play(){
  cancelAnimationFrame(anim)
  const id=current(),art=root.querySelector('.art')
  if(!id||!art||shown)return
- const duration={rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:5100,regatta:4600,passing:4300,retreat:5200,detour:4900,forgotten:5300,reroute:4600,backlog:5000,clay:4900,relay:4600,gateway:4700}[id]||3800
+ const duration={rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:5100,regatta:4600,passing:4300,retreat:5200,detour:4900,forgotten:5300,reroute:4600,backlog:5000,clay:4900,relay:4600,gateway:4700,waterReturn:5100,waterOnward:5000,checkReturn:4900,checkInOrder:4500}[id]||3800
  const start=performance.now()
  let last=-100
  function step(now){
@@ -102,8 +102,8 @@ function render(restart=true){
  stop()
  for(const b of $('packs').children)b.setAttribute('aria-pressed',String(b.dataset.set===activeSet))
  const entry=$('labEntry')
- entry.hidden=!['7','8'].includes(activeSet)
- entry.innerHTML=activeSet==='7'?'<button data-lab="spec">同一操作，换个说法 ↗</button>':'<button data-lab="values">试一试 · JavaScript 空值判断 ↗</button>'
+ entry.hidden=!['7','8','12','13','14'].includes(activeSet)
+ entry.innerHTML=activeSet==='13'?'<button data-lab="direction">换个位置 · 小狗还是向右跑 ↗</button>':activeSet==='14'?'<button data-lab="check">同一个「確認する」，换三种说法 ↗</button>':activeSet==='12'?'<button data-lab="tree">动手试 · 折叠和删除有何不同？ ↗</button>':activeSet==='7'?'<button data-lab="spec">同一操作，换个说法 ↗</button>':'<button data-lab="values">试一试 · JavaScript 空值判断 ↗</button>'
  const d=deck[current()]
  if(!d){summary();return}
  root.innerHTML=`<div class="layout ${shown?'revealed':''}"><figure>${graphic(d.id)}
@@ -156,15 +156,15 @@ function comparisons(){
 function revisit(){return results.filter(r=>r.value!==0||r.hint||r.seen||r.guide).map(r=>r.id)}
 function summary(){
  const retry=revisit()
- const linked=!parentRound&&({'5':'6','6':'5','7':'8','8':'7'})[activeSet]
+ const linked=!parentRound&&({'5':'6','6':'5','7':'8','8':'7','9':'10','10':'9','11':'12','12':'11','13':'14','14':'13'})[activeSet]
  const next=linked&&suspended.get(linked)
- const action=!next?(linked==='8'?'继续练空值':linked==='7'?'继续练规格讨论':'换个场景，再说 6 幕'):next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
+ const action=!next?(linked==='13'?'回到河边看方向':linked==='14'?'换到开发现场':linked==='11'?'试试跨范围表达':linked==='12'?'继续练树结构':linked==='8'?'继续练空值':linked==='7'?'继续练规格讨论':'换个场景，再说 6 幕'):next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
  const pairs=comparisons()
  const both=['data','permit'].every(id=>run.includes(id))
  root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
  <p style="margin-bottom:16px">${pairs?'点开对照，看看画面里哪些细节会影响选词。':both?'「該当する」在两幕里都用得上。说到补贴时，你是自然想到了它，还是说了「対象になる」？两种都能把意思说清楚。':'换一种说法也能完成沟通。还想练的场景，点右侧单独重说。'}</p>
  ${parentRound?'<button class="wide" id="previous">回到整组回顾</button>':''}
- ${linked?`<button class="primary wide" data-linked="${linked}">${action} · 0${linked} →</button>`:''}
+ ${linked?`<button class="primary wide" data-linked="${linked}">${action} · ${linked.padStart(2,'0')} →</button>`:''}
  ${pairs}
  ${results.map(r=>`<div class="item">${graphic(r.id)}<div><b lang="ja">${deck[r.id].topic}</b><small>${[r.guide&&'读图',r.hint&&'半句提示',r.seen&&'看后重说',['想起了','换了说法','还想再试'][r.value]].filter(Boolean).join(' · ')}</small></div><button data-scene="${r.id}">重说</button></div>`).join('')}
  ${retry.length?'<button class="primary wide" id="retry">再练这 '+retry.length+' 幕</button>':''}
@@ -208,5 +208,5 @@ window.addEventListener('pagehide',stop)
 reduced.addEventListener('change',()=>render())
 window.speechSynthesis?.getVoices()
 render()
-if(initialLab==='spec'||initialLab==='values')openLab(initialLab)
+if(['spec','values','tree','direction','check'].includes(initialLab))openLab(initialLab)
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
