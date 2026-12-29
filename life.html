@@ -7,6 +7,12 @@
 <header><div class="brand"><a href="./essence.html#map" aria-label="返回星图"><svg viewBox="0 0 34 36" aria-hidden="true"><path d="M16 34Q-5 22 3 9Q13 13 16 34M17 34Q14 10 31 2Q34 19 17 34" fill="#186a56"/><path fill="#b95530" d="M10 0l1.4 4L16 6l-4.6 1.5L10 12 8 7.5 4 6l4-2Z"/></svg>GRASS</a><span>From Life</span></div>
 <label class="sel"><select aria-label="场景提示语言" id="language"><option value="en">EN 提示</option><option value="zh">中文提示</option><option value="pic" selected>只看图</option></select></label></header>
 <nav id="packs" aria-label="选择练习组"></nav>
+<div class="lifeTools"><button id="due" class="quiet">提取记录</button><button id="health" class="quiet">词库体检</button></div>
+<p id="saveNotice" role="status"></p>
+<dialog id="notebook" aria-label="连接与提取">
+ <form method="dialog" class="row"><button id="review" type="button">提取记录</button><button id="audit" type="button">词库体检</button><button class="quiet" aria-label="关闭">✕</button></form>
+ <div id="pages"></div>
+</dialog>
 <div id="labEntry" hidden></div>
 <dialog id="lab" aria-labelledby="labTitle"></dialog>
 <main id="root"></main>

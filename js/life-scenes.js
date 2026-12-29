@@ -1,3 +1,4 @@
+import {branchArt} from './life-branches.js'
 import {directionArt} from './life-direction-art.js'
 import { creek } from './creek.js'
 const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("")
@@ -854,3 +855,4 @@ function twoErrors(t){
 Object.assign(drawings,{csvChoice,threeHits,dispatch,noHits,chunks,twoErrors})
 
 Object.assign(drawings,directionArt({R,C,P,T,G,seq,stroke,oval,turn,leaf,ok,check,label,arrowTip,dots,ease,ink,blue,jade,gold,orange,mint,paper,foam}))
+Object.assign(drawings,branchArt({R,C,P,T,G,seq,stroke,oval,turn,leaf,ok,check,label,arrowTip,dots,ease,ink,blue,jade,gold,orange,mint,paper,foam}))

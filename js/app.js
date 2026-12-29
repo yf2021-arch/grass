@@ -1052,11 +1052,25 @@ function renderDetail(id) {
         ${val(card, '関連タグ').split(/[,、]/).map(t => t.trim()).filter(t => /^概念[:：].+/.test(t)).map(t =>
           `<a class="row-link" href="./essence.html#concept=${encodeURIComponent(t.slice(3).trim())}"><span class="t"><b>${esc(t)}</b></span>${ICON.chevron}</a>`
         ).join('')}
+        <div id="cardPictures"></div>
         ${backBody(card, S.ui.detailPanels[id])}
         <section class="sec"><h2>意味</h2><p class="scene">${fx(card, val(card, '日本語の意味'))}</p></section>
         ${val(card, '使用場面・語感') ? `<section class="sec"><h2>場面</h2><p class="scene">${fx(card, val(card, '使用場面・語感'))}</p></section>` : ''}
       </main>
     </div>`;
+  const pictures=document.getElementById('cardPictures');
+  Promise.all([import('./life-links.js'),import('./life-deck.js')]).then(([{scenesForTerm,sceneLink},{scenes}])=>{
+    if(!pictures?.isConnected)return;
+    const ids=scenesForTerm(card['表現']);
+    for(const id of ids){
+      const a=document.createElement('a');
+      a.className='row-link';
+      a.href=sceneLink(id);
+      const scene=scenes.find(item=>item.id===id);
+      a.textContent='From Life · '+scene.topic+'　'+scene.where+' ↗';
+      pictures.append(a);
+    }
+  }).catch(()=>{});
 }
 
 /* ============================== 語の家族 ============================== */
@@ -1234,7 +1248,7 @@ function cardAudioStatus() {
 
 async function checkLessons(summary) {
   // Do not load any study data on the Today screen.
-  const {lessonJobs} = await import('./essence-lessons.js?v=1.50.0');
+  const {lessonJobs} = await import('./essence-lessons.js?v=1.51.0');
   const missing = lessonJobs().filter(({id,key}) => !cardAudio.has(id,key)).length;
   const tip = missing ? ` 星図・練習の未収録例文 ${missing}件。PCで「音声を更新.bat」を実行後、Drive から同期してください。`
     : ' 星図・練習の例文はすべて収録済みです。';
@@ -1568,8 +1582,11 @@ document.addEventListener('visibilitychange', async () => {
   const r = route().name;
   if (r === 'review' || r === 'done') location.replace('#/today');
   if (r === 'drill') location.replace('#/speak');
-  // 星図からのカード詳細では、戻る操作で直接プレビューへ戻す。
-  if (r !== 'card' || new URLSearchParams(location.search).get('from') !== 'atlas') setupBackToExit();
+  // 星図・場面から来たときは、戻る操作でその練習に直接戻す。
+  const source = new URLSearchParams(location.search).get('from');
+  const fromPractice = (r === 'card' && ['atlas','life'].includes(source))
+    || (r === 'speak' && route().arg.startsWith('life/'));
+  if (!fromPractice) setupBackToExit();
   await render();
   afterPaint(() => {
     const fonts = document.getElementById('grass-fonts');

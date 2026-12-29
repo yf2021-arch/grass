@@ -36,17 +36,17 @@ for(const t of [0,.4,1]){
  assert.notEqual(dog,away)
 }
 const stills=new Set()
-assert.equal(scenes.length,84)
-assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6,6,6,6,6,6,6,6,6])
+assert.equal(scenes.length,90)
+assert.deepEqual(groups.map(g=>g.length),[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6])
 const ids=scenes.map(s=>s.id)
-assert.equal(new Set(ids).size,84)
+assert.equal(new Set(ids).size,90)
 assert.deepEqual(groups.flat(),ids)
 assert.deepEqual(new Set(Object.keys(lifeLines)),new Set(ids))
 const mixed=shuffled(ids,()=>0)
 assert.notDeepEqual(mixed,ids)
 assert.deepEqual(new Set(mixed),new Set(ids))
 assert.deepEqual(ids,groups.flat())
-assert.equal(contrasts.length,38)
+assert.equal(contrasts.length,41)
 for(const pair of contrasts){
  assert(pair.title && pair.text)
  assert.equal(pair.ids.length,pair.labels.length)
@@ -72,7 +72,7 @@ for(const scene of scenes){
  assert.notEqual(end,drawings[id](0))
  stills.add(end)
 }
-assert.equal(stills.size,84)
+assert.equal(stills.size,90)
 assert.equal(Object.keys(intentions).length,9)
 assert.match(stanceLines.verify,/仕様どおりなら.*はずですが.*認識/)
 assert.deepEqual(Object.keys(intentions).sort(),Object.keys(stanceLines).filter(k=>!k.startsWith('tree')).sort())
@@ -148,11 +148,11 @@ async function check(path){
  }
 }
 for(const {id} of scenes)assert.equal(await offline('life.html?scene='+id,true),read('life.html'))
-assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','7','8','9','10','11','12','13','14','mix','all'])
-assert.equal(choices.at(-1)[1],'全部 84')
+assert.deepEqual(choices.map(([key])=>key),['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','mix','all'])
+assert.equal(choices.at(-1)[1],'全部 90')
 for(const [key] of choices){
  assert.equal(await offline('life.html?set='+key,true),read('life.html'))
 }
 for(const lab of ['spec','values','tree','direction','check'])assert.equal(await offline('life.html?lab='+lab,true),read('life.html'))
 for(const page of ['life','essence','fit','org','verbs','flow'])await check(page+'.html')
-console.log('84 scenes, 5124 frames, 168 example lines, 9 intentions, 105 offline entry links and',visited.size,'cached resources OK')
+console.log('90 scenes, 5490 frames, 180 example lines, 9 intentions, 112 offline entry links and',visited.size,'cached resources OK')

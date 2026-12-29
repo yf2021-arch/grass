@@ -1,8 +1,9 @@
+import {notebook} from './life-notebook.js'
 import { setupLab } from './life-lab.js'
 import { contrasts } from './life-new.js'
 import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.50.0'
+import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.51.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'
@@ -19,7 +20,7 @@ const initialLab=params.get('lab')
 const fromScene=groups.findIndex(a=>a.includes(first))
 const valid=new Set(choices.map(([key])=>key))
 $('packs').innerHTML=choices.map(([key,name])=>`<button data-set="${key}">${name}</button>`).join('')
-let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':initialLab==='spec'?'7':initialLab==='tree'?'12':initialLab==='check'?'14':'13'
+let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':initialLab==='spec'?'7':initialLab==='tree'?'12':initialLab==='check'?'14':initialLab==='direction'?'13':'15'
 function makeRound(key){
  if(key==='all')return shuffled(order)
  if(key==='mix')return shuffled(order).slice(0,6)
@@ -30,6 +31,8 @@ const offset=Math.max(0,initial.indexOf(first))
 let run=initial.slice(offset).concat(initial.slice(0,offset)),results=[]
 const suspended=new Map()
 let parentRound=null
+const parents=[]
+let translated=false
 let shown=false,hint=false,guide=false,seen=false,anim,voice,active
 const current=()=>run[results.length]
 const mark=s=>s.replace(/【(.+?)】/g,'<mark>$1</mark>')
@@ -86,10 +89,12 @@ function answer(d){
  <div id="info" role="status" class="muted"></div>
  <p class="question">${seen?'收起例句后，你说得怎么样？':hint?'看过提示后，你说得怎么样？':'看到例句前，你说得怎么样？'}</p>
  <div class="ratings">${['用到了第一句的重点表达','换了说法，也说清了','还没说清，想再试'].map((s,i)=>'<button data-rate="'+i+'">'+s+'</button>').join('')}</div>
- <p class="muted">选完进入${results.length+1===run.length?'回顾':'下一幕'} · 只记录本轮感受</p></section>`
+ <p class="muted">选完进入${results.length+1===run.length?'回顾':'下一幕'} · 自评保存在本机</p>
+ <section class="beyond"><div class="cap">换个角度 · ${d.topic}</div><div id="connections"></div></section></section>`
 }
 function prompt(d){
  const mode=$('language').value
+ if(mode!=='pic')translated=true
  return `<h1 class="${mode==='en'?'':'zh'}" lang="${mode==='en'?'en':'zh'}">${mode==='pic'?'这一幕，你会怎么说？':d[mode]}</h1>
  <p class="lead">用日语说一句。说清意思就好。</p>
  ${guide?'<div class="hint guide">'+d.description+'</div>':''}
@@ -102,40 +107,55 @@ function render(restart=true){
  stop()
  for(const b of $('packs').children)b.setAttribute('aria-pressed',String(b.dataset.set===activeSet))
  const entry=$('labEntry')
- entry.hidden=!['7','8','12','13','14'].includes(activeSet)
+ entry.hidden=!!parents.length||!!parentRound||!['7','8','12','13','14'].includes(activeSet)
  entry.innerHTML=activeSet==='13'?'<button data-lab="direction">换个位置 · 小狗还是向右跑 ↗</button>':activeSet==='14'?'<button data-lab="check">同一个「確認する」，换三种说法 ↗</button>':activeSet==='12'?'<button data-lab="tree">动手试 · 折叠和删除有何不同？ ↗</button>':activeSet==='7'?'<button data-lab="spec">同一操作，换个说法 ↗</button>':'<button data-lab="values">试一试 · JavaScript 空值判断 ↗</button>'
  const d=deck[current()]
  if(!d){summary();return}
  root.innerHTML=`<div class="layout ${shown?'revealed':''}"><figure>${graphic(d.id)}
  <figcaption><span lang="ja">${d.where}</span>${shown||reduced.matches?'':'<button class="quiet" id="replay">'+icon+'重看</button>'}</figcaption></figure>
  <div class="respond"><div class="row"><span class="cap">SCENE　${String(results.length+1).padStart(2,'0')} / ${String(run.length).padStart(2,'0')}</span>${shown?'<button class="quiet" id="again">收起再说</button>':''}</div>
+ ${parents.length&&!parentRound?'<button class="quiet" id="returnScene">← 回到原来的练习</button>':''}
  ${shown?answer(d):prompt(d)}</div></div>`
- if(restart&&!shown)play()
+ if(shown)book.connect(d.id,$('connections'))
+ if(restart&&!shown&&!$('notebook').open)play()
  if(restart||shown)window.scrollTo(0,0)
 }
 function start(ids){
  run=ids;results=[]
- shown=hint=guide=seen=false
+ shown=hint=guide=seen=translated=false
  render()
 }
 function practice(ids){
+ if(current()){
+  if(parents.length>=12)parents.splice(1,1)
+  parents.push({run,results,shown,hint,guide,seen,translated,parentRound})
+  parentRound=null
+  start(ids)
+  return
+ }
  if(!parentRound)parentRound={run,results}
  start(ids)
 }
 function returnToReview(){
+ if(!parentRound&&parents.length){
+  ;({run,results,shown,hint,guide,seen,translated,parentRound}=parents.pop())
+  render()
+  return
+ }
  if(!parentRound)return
  ;({run,results}=parentRound)
  parentRound=null
- shown=hint=guide=seen=false
+ shown=hint=guide=seen=translated=false
  render()
 }
 $('packs').addEventListener('click',event=>switchSet(event.target.closest('button')?.dataset.set))
 function switchSet(next){
  if(!valid.has(next)||next===activeSet)return
- suspended.set(activeSet,{run,results,shown,hint,guide,seen,parentRound})
+ suspended.set(activeSet,{run,results,shown,hint,guide,seen,translated,parentRound,parents:parents.splice(0)})
  activeSet=next
  if(suspended.has(next)){
-  ;({run,results,shown,hint,guide,seen,parentRound}=suspended.get(next))
+  ;({run,results,shown,hint,guide,seen,translated,parentRound}=suspended.get(next))
+  parents.push(...suspended.get(next).parents)
   suspended.delete(next)
   render()
  }else{
@@ -153,23 +173,23 @@ function comparisons(){
    <button class="quiet" data-pair="${i}">收起文字，重说这${ids.length}幕</button></details>`
  }).join('')
 }
-function revisit(){return results.filter(r=>r.value!==0||r.hint||r.seen||r.guide).map(r=>r.id)}
+function revisit(){return results.filter(r=>r.value!==0||r.hint||r.seen||r.guide||r.translated).map(r=>r.id)}
 function summary(){
  const retry=revisit()
- const linked=!parentRound&&({'5':'6','6':'5','7':'8','8':'7','9':'10','10':'9','11':'12','12':'11','13':'14','14':'13'})[activeSet]
+ const linked=!parents.length&&!parentRound&&({'5':'6','6':'5','7':'8','8':'7','9':'10','10':'9','11':'12','12':'11','13':'14','14':'13'})[activeSet]
  const next=linked&&suspended.get(linked)
  const action=!next?(linked==='13'?'回到河边看方向':linked==='14'?'换到开发现场':linked==='11'?'试试跨范围表达':linked==='12'?'继续练树结构':linked==='8'?'继续练空值':linked==='7'?'继续练规格讨论':'换个场景，再说 6 幕'):next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
  const pairs=comparisons()
  const both=['data','permit'].every(id=>run.includes(id))
  root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
  <p style="margin-bottom:16px">${pairs?'点开对照，看看画面里哪些细节会影响选词。':both?'「該当する」在两幕里都用得上。说到补贴时，你是自然想到了它，还是说了「対象になる」？两种都能把意思说清楚。':'换一种说法也能完成沟通。还想练的场景，点右侧单独重说。'}</p>
- ${parentRound?'<button class="wide" id="previous">回到整组回顾</button>':''}
+ ${parentRound||parents.length?'<button class="wide" id="previous">'+(parentRound?'回到整组回顾':'回到原来的练习')+'</button>':''}
  ${linked?`<button class="primary wide" data-linked="${linked}">${action} · ${linked.padStart(2,'0')} →</button>`:''}
  ${pairs}
- ${results.map(r=>`<div class="item">${graphic(r.id)}<div><b lang="ja">${deck[r.id].topic}</b><small>${[r.guide&&'读图',r.hint&&'半句提示',r.seen&&'看后重说',['想起了','换了说法','还想再试'][r.value]].filter(Boolean).join(' · ')}</small></div><button data-scene="${r.id}">重说</button></div>`).join('')}
+ ${results.map(r=>`<div class="item">${graphic(r.id)}<div><b lang="ja">${deck[r.id].topic}</b><small>${[r.translated&&'情境提示',r.guide&&'读图',r.hint&&'半句提示',r.seen&&'看后重说',['想起了','换了说法','还想再试'][r.value]].filter(Boolean).join(' · ')}</small></div><button data-scene="${r.id}">重说</button></div>`).join('')}
  ${retry.length?'<button class="primary wide" id="retry">再练这 '+retry.length+' 幕</button>':''}
  <button class="wide" style="margin-top:8px" id="shuffle">${activeSet==='mix'&&!parentRound?'再抽 6 幕':'本组打乱，再来一轮'}</button>
- <p class="muted center" style="margin-top:20px">关闭或刷新后清空记录</p></div>`
+ <p class="muted center" style="margin-top:20px">自评已纳入本机提取记录 · 明天再来试试</p></div>`
  window.scrollTo(0,0)
 }
 root.addEventListener('click',e=>{
@@ -181,8 +201,10 @@ root.addEventListener('click',e=>{
  if(scene)return practice([scene])
  if(pair!==undefined)return practice(shuffled(contrasts[Number(pair)].ids))
  if(rate!==undefined){
-  results.push({id:current(),hint,guide,seen,value:Number(rate)})
-  shown=hint=guide=seen=false
+  const attempt={id:current(),hint,guide,seen,translated,value:Number(rate)}
+  book.remember(attempt)
+  results.push(attempt)
+  shown=hint=guide=seen=translated=false
   render()
   return
  }
@@ -192,7 +214,7 @@ root.addEventListener('click',e=>{
   case 'again':shown=false;seen=true;render();break
   case 'hint':hint=true;render(false);break
   case 'guide':guide=true;render(false);break
-  case 'previous':returnToReview();break
+  case 'returnScene':case 'previous':returnToReview();break
   case 'retry':practice(revisit());break
   case 'shuffle':start(activeSet==='mix'&&!parentRound?makeRound('mix'):shuffled(run));break
  }
@@ -206,6 +228,10 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',stop)
 reduced.addEventListener('change',()=>render())
+const book=notebook({deck,stop,graphic,resume:()=>{if(!shown&&current())play()},practice:ids=>{
+ $('language').value='pic'
+ practice(ids)
+}})
 window.speechSynthesis?.getVoices()
 render()
 if(['spec','values','tree','direction','check'].includes(initialLab))openLab(initialLab)

@@ -144,6 +144,8 @@ body:has(#studio[open]){overflow:hidden}
 .skyMission{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 12px;margin-bottom:10px;border:1px solid #91b5ac;border-radius:14px;background:#f6fcf9c9;color:#235849;text-decoration:none;font-size:14px;font-weight:600}
 .skyMission b{font:600 10px system-ui;letter-spacing:.12em;color:#98512f}
 .skyMission span{flex:1}
+.pictureLinks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pictureLinks a{background:#e4ede7;color:#1b574a;font-size:14px;border-radius:12px;padding:11px;min-height:44px;text-decoration:none}
 </style>
 <header><a href="./index.html#/today"><b>‹ Grass</b></a><small>Concepts · 68</small><button id=lang onclick="toggleLang()" aria-label="Switch navigation language">EN</button><button id=mix onclick="quiz()">Shuffle recall ↗</button></header>
 <main><nav id=navigation aria-label="Concept navigation">
@@ -155,6 +157,7 @@ body:has(#studio[open]){overflow:hidden}
 <dialog id=sky aria-labelledby=skyTitle>
 <div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
 <nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button><button id=recallStart>Recall</button></nav>
+<a class="skyMission" href="./life.html#review"><b>RECALL</b><span>今日の復習 · カードの点検</span>→</a>
 <a class="skyMission" id="lifeMission" href="./life.html"><b>✦ FROM LIFE</b><span id="lifeLabel">絵を見て自分の言葉で</span>→</a>
 <a class="skyMission" id="flowMission" href="./flow.html"><b>✦ FLOW</b><span id="flowLabel">流れと詰まりの実験</span>→</a>
 <a class="skyMission" id="verbMission" href="./verbs.html"><b>✦ VERBS</b><span id="verbLabel">偏・欠・継・限・結</span>→</a>
@@ -201,6 +204,7 @@ body:has(#studio[open]){overflow:hidden}
 <button id=rehearseStart hidden>Rehearse</button>
 <section id=connect hidden><small>✦ Connect</small><div id=connections></div></section>
 <details id=compare><summary>Explore related meanings</summary><div id=related></div></details>
+<details id=pictureDeck hidden><summary id=pictureCount></summary><div id=pictures></div></details>
 <details id=deck><summary id=count></summary><div id=local></div></details>
 </div>
 <button id="practicePair" class="pairBtn" hidden onclick="startPair()">下回る ↔ 上回る</button>
@@ -234,4 +238,4 @@ body:has(#studio[open]){overflow:hidden}
 </dialog>
 </div>
 <section id=finish hidden></section></main>
-<script type="module" src="./js/essence.js?v=1.50.0"></script></html>
+<script type="module" src="./js/essence.js?v=1.51.0"></script></html>
