@@ -1,3 +1,4 @@
+import {walkArt} from './life-walk.js'
 import {branchArt} from './life-branches.js'
 import {directionArt} from './life-direction-art.js'
 import { creek } from './creek.js'
@@ -86,7 +87,7 @@ function incident(t){
   seq(13,i=>C(240,50+i*12,1.8,'#7aaba3'))+
   G(0,0,P('M109 228Q119 257 193 257 M365 228Q355 257 287 257','none','#639b8c',3)+G(240,257,bulb),clamp(t*5-3.8))
 }
-export const gradients=grad('sunset','#90c8cf','#ffd293')+grad('water','#669f9d','#236376')
+export const gradients=grad('walkDusk','#bb8797','#ffd18c')+grad('sunset','#90c8cf','#ffd293')+grad('water','#669f9d','#236376')
 export const drawings={rail,data,listen,incident,permit,creek}
 
 // All sets use the same 480 × 300 drawing surface as the original set.
@@ -856,3 +857,5 @@ Object.assign(drawings,{csvChoice,threeHits,dispatch,noHits,chunks,twoErrors})
 
 Object.assign(drawings,directionArt({R,C,P,T,G,seq,stroke,oval,turn,leaf,ok,check,label,arrowTip,dots,ease,ink,blue,jade,gold,orange,mint,paper,foam}))
 Object.assign(drawings,branchArt({R,C,P,T,G,seq,stroke,oval,turn,leaf,ok,check,label,arrowTip,dots,ease,ink,blue,jade,gold,orange,mint,paper,foam}))
+
+Object.assign(drawings,walkArt({R,C,P,G,oval,ease,ink,jade,paper}))

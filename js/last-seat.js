@@ -1,6 +1,6 @@
 import {frame,lengths,titles} from './last-seat-deck.js'
 import {bridge,position,seat} from './last-seat-art.js'
-import {LESSON_ID,plainLine} from './essence-lessons.js?v=1.55.0'
+import {LESSON_ID,plainLine} from './essence-lessons.js?v=1.56.0'
 import {createCardAudio} from './cardaudio.js'
 import {createLessonVoice} from './essence-audio.js'
 import * as store from './store.js'

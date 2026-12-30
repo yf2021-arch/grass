@@ -97,6 +97,5 @@ main{padding-top:clamp(20px,6vh,72px)}
  #packs button[aria-pressed=true]{background:var(--green)}
  #packs button[data-set="mix"]{grid-row:1}
  #packs button[data-set="all"]{grid-row:2}
- #packs button[data-set="15"]{grid-column:span 2}
  .lifeTools{max-width:530px;justify-content:space-evenly}
 }

@@ -1,4 +1,4 @@
-import {lifeLines,plainLine,treeLabLines} from './essence-lessons.js?v=1.55.0'
+import {lifeLines,plainLine,treeLabLines} from './essence-lessons.js?v=1.56.0'
 // Child counts always come from the data, including collapsed branches.
 export const treeScenes=[
  {

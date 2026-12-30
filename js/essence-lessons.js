@@ -990,7 +990,19 @@ export const labLines = {
 }
 
 
+export const walkDiary = [
+ '夕暮れ時、公園を散歩していた。',
+ '芝生の周りを歩いていると、あずまやの脇に自転車が止めてあった。',
+ 'そのそばで、一組のカップルが夢中でキスをしていた。',
+ '僕は芝生の周りを歩いていた。',
+ '二人には、もう周りが見えていなかった。',
+ '人目を気にしていたのは、なぜか僕のほうだった。',
+ '二周目は、少し遠回りした。'
+]
 export const lifeLines = {
+ lawnLap:['僕は芝生の【周りを歩いていた】。','芝生の周りを【一周した】。'],
+ lostInKiss:['二人には、もう【周りが見えていなかった】。','すっかり【二人の世界に入っていた】。'],
+ secondLap:['二周目は、少し【遠回りした】。','二周目は、あずまやの前を【通らないようにした】。'],
  riverFork: ["川がここで二つに【枝分かれしています】。","この先で川が左右に【分かれます】。"],
  statusRoute: ["承認状況によって処理が【分岐します】。","承認済みなら送信し、未承認なら【保留にします】。"],
  traceUp: ["E部から親を一つずつ【たどる】と、A事業部に行き着きます。","E部からB本部を経て、A事業部まで【さかのぼります】。"],
@@ -1293,6 +1305,7 @@ function lessonJobs() {
   if(!word[2] && (bits&1)) continue
   lines.push(labForm(word,{want:bits&1,negative:bits&2,past:bits&4,explain:bits&8}).line)
  }
+ lines.push(walkDiary.join(''))
  lines.push(...labCases().map(c=>c.line))
  for(const line of seatLines.flat()) lines.push(seatOrder(line),seatOrder(line,true))
  for(const scene of grammarScenes) for(const past of [false,true]) for(const explain of [false,true]) {

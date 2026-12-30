@@ -45,7 +45,7 @@ assert.equal(first.due,86400100)
 assert.deepEqual(record(first,null,200),first)
 assert.equal(record(first,null,first.due).due,first.due+3*86400000)
 const sw=read('sw.js')
-for(const file of ['grammar-lab.html','css/grammar-lab.css','js/grammar-lab.js','js/lab-model.js','js/lab-art.js','js/essence-lessons.js?v=1.55.0']){
+for(const file of ['grammar-lab.html','css/grammar-lab.css','js/grammar-lab.js','js/lab-model.js','js/lab-art.js','js/essence-lessons.js?v=1.56.0']){
  assert(sw.includes("'./"+file+"'"),file)
 }
 const nodes=Object.fromEntries([...read('grammar-lab.html').matchAll(/ id="(.*?)"/g)].map(m=>[m[1],{

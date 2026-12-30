@@ -5,6 +5,9 @@ function route(ids,word,star,near='',speak=''){
  for(const id of ids.split(' '))routes[id]={word,star,near:near?near.split(' '):[],speak:speak?speak.split(' '):[]}
 }
 const path='移動・経路', change='状態変化', qty='数量・程度', tree='構造・役割', time='時間・順序', select='選別',edge='境界・基準',act='操作・実行'
+route('lawnLap','周りを歩く',path,'周り 一周する 遠回りする')
+route('lostInKiss','周りが見えない','感覚・印象','周り 夢中になる 人目を気にする')
+route('secondLap','遠回りする',path,'遠回り 迂回する 一周する')
 route('rail','渡る','通り道','通る くぐる')
 route('arch','くぐる',path,'通る 渡る')
 route('data','該当する',select,'条件を満たす 満たす 絞り込み 絞り込む 対象になる','dbms-23 dbms-24')
