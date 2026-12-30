@@ -1,4 +1,4 @@
-import {labWords,LESSON_ID} from './essence-lessons.js?v=1.54.0'
+import {labWords,LESSON_ID} from './essence-lessons.js?v=1.55.0'
 import {roles,questions,flags,makeForm,deck,forms,choices,splitChange,record} from './lab-model.js'
 import {face,prop} from './lab-art.js'
 import {createLessonVoice} from './essence-audio.js'

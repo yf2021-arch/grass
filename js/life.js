@@ -3,7 +3,7 @@ import { setupLab } from './life-lab.js'
 import { contrasts } from './life-new.js'
 import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.54.0'
+import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.55.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'

@@ -1249,6 +1249,44 @@ export function labCases(){
   ({id,key:id+'-'+i,verb,people:[a,b],mode,type,actor,line,note})))
 }
 
+// Last Seat: only dialogue goes into the portable audio data. Slots refer to the
+// thread that entered first (X) and its competitor (Y), not fixed speaker names.
+export const seatLines=[
+ [
+  '川沿いの道を歩いていると、鉄橋が【見えてきた】。',
+  'もうすぐ橋の下を【くぐる】ところで、都心に向かう電車が鉄橋に【差しかかった】。',
+  '電車が鉄橋を【渡っている間に】、私はその下を【くぐった】。',
+  '電車は橋の上を、私はその下を。ほんの一瞬、私と電車の進路が【交差した】。'
+ ],
+ [
+  '二件の予約リクエストが【ほぼ同時に】届いた。',
+  'どちらも、まだ一席【空いている】と判断した。',
+  'A が【先に】予約を確定した。',
+  '一席しかないのに、予約が二件【通ってしまった】。'
+ ],
+ [
+  'X が先にロックを【取得した】。',
+  'X が処理している【間】、Y はロックが解放されるのを待つ。',
+  'X は予約を確定し、ロックを【解放した】。',
+  'Y が確認した【時点で】、すでに満席だった。'
+ ],
+ [
+  'A は席が空く【まで】待つ。',
+  'A はロックを【手放して】、待機に入った。',
+  'キャンセルが出て、一席【空いた】。',
+  'A は通知で【起こされた】が、B がまだロックを持っているため、処理を再開できない。',
+  'B が同期メソッドを【抜けた】。',
+  'A はロックを【取り直し】、空席を再確認した。',
+  'A はようやく席を【確保できた】。'
+ ],
+ [
+  'どちらも、残り一席の場合に【限り】、残席数をゼロにする。',
+  'X が【一足先に】最後の一席を確保した。',
+  '期待値と現在値が【一致しなかった】ため、Y は更新できなかった。'
+ ]
+]
+export const seatOrder=(s,flip=false)=>s.replace(/\b[XY]\b/g,t=>(t==='X')!==flip?'A':'B')
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
  for(const word of labWords) for(let bits=0;bits<16;bits++){
@@ -1256,6 +1294,7 @@ function lessonJobs() {
   lines.push(labForm(word,{want:bits&1,negative:bits&2,past:bits&4,explain:bits&8}).line)
  }
  lines.push(...labCases().map(c=>c.line))
+ for(const line of seatLines.flat()) lines.push(seatOrder(line),seatOrder(line,true))
  for(const scene of grammarScenes) for(const past of [false,true]) for(const explain of [false,true]) {
   const {question,answer} = grammarTurn(scene,past,explain)
   lines.push(question,answer)

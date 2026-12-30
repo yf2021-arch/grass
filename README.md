@@ -594,3 +594,9 @@ if (/^audioUpload/.test(action)) return audioUploadApi_(action, payload);
 - [誰がした？](./grammar-lab.html#act) では能動・受け身・使役・使役受け身を、[誰のため？](./grammar-lab.html#give) では授受と許可を練習します。人物を順にタップし、答えの「同じ場面で比べる」から視点を変えられます。
 - 復習対象は各モード内で端末に保存します。音声は既存の例文音声に含まれます。新しい文は更新したパックか端末内の日本語音声で再生します。
 - 回帰テストは `node tests/grammar-lab.test.mjs` と `node tests/grammar-life.test.mjs` で実行します。
+
+### MISSION · The last seat（v1.55.0）
+
+[鉄橋から、最後の一席へ](./last-seat.html) は「概念で覚える」の MISSION から。河岸の道と線路が直角に交わる場面から始まり、二重予約、同じインスタンスの同期メソッド、キャンセル待ち、最後の一席の CAS を順に扱います。各場面は一つの実行例です。実際の JVM や予約システムは使いません。
+
+英語のヒントでまず発話し、Listen または Show Japanese で確認します。Lock と CAS は先に進むスレッドを切り替えられます。既存の音声パックの更新対象です。確認には `node tests/last-seat.test.mjs` を使います。
