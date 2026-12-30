@@ -3,7 +3,7 @@ import { setupLab } from './life-lab.js'
 import { contrasts } from './life-new.js'
 import { scenes, groups, choices, shuffled } from './life-deck.js'
 import { drawings, gradients } from './life-scenes.js'
-import { lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.55.0'
+import { walkDiary, lifeLines, plainLine, LESSON_ID } from './essence-lessons.js?v=1.56.0'
 import { createLessonVoice } from './essence-audio.js'
 
 import { createCardAudio } from './cardaudio.js'
@@ -20,7 +20,12 @@ const initialLab=params.get('lab')
 const fromScene=groups.findIndex(a=>a.includes(first))
 const valid=new Set(choices.map(([key])=>key))
 $('packs').innerHTML=choices.map(([key,name])=>`<button data-set="${key}">${name}</button>`).join('')
-let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':initialLab==='spec'?'7':initialLab==='tree'?'12':initialLab==='check'?'14':initialLab==='direction'?'13':'15'
+let activeSet=fromScene>=0?String(fromScene+1):valid.has(params.get('set'))?params.get('set'):initialLab==='values'?'8':initialLab==='spec'?'7':initialLab==='tree'?'12':initialLab==='check'?'14':initialLab==='direction'?'13':'16'
+let preferredLanguage=null
+function setLanguage(){
+ $('language').value=preferredLanguage??(activeSet==='16'?'en':'pic')
+}
+setLanguage()
 function makeRound(key){
  if(key==='all')return shuffled(order)
  if(key==='mix')return shuffled(order).slice(0,6)
@@ -67,7 +72,7 @@ function play(){
  cancelAnimationFrame(anim)
  const id=current(),art=root.querySelector('.art')
  if(!id||!art||shown)return
- const duration={rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:5100,regatta:4600,passing:4300,retreat:5200,detour:4900,forgotten:5300,reroute:4600,backlog:5000,clay:4900,relay:4600,gateway:4700,waterReturn:5100,waterOnward:5000,checkReturn:4900,checkInOrder:4500}[id]||3800
+ const duration={lawnLap:6600,lostInKiss:5200,secondLap:7300,rail:4400,incident:4700,listen:4100,creek:5200,each:6300,arch:5100,regatta:4600,passing:4300,retreat:5200,detour:4900,forgotten:5300,reroute:4600,backlog:5000,clay:4900,relay:4600,gateway:4700,waterReturn:5100,waterOnward:5000,checkReturn:4900,checkInOrder:4500}[id]||3800
  const start=performance.now()
  let last=-100
  function step(now){
@@ -76,6 +81,12 @@ function play(){
   if(t<1)anim=requestAnimationFrame(step)
  }
  step(start)
+}
+function diaryView(open=false){
+ return `<details ${open?'open':''}><summary>${open?'':'<span lang="ja">二周目の散歩</span> · '}整篇朗读</summary>
+ <div class="row"><span class="tag" lang="ja">周りが見えない二人</span><button class="quiet" data-diary>▶ Listen</button></div>
+ <div id="diaryStatus" role="status" class="muted"></div>
+ <div lang="ja" class="jp">${walkDiary.map(s=>'<p>'+s+'</p>').join('')}</div></details>`
 }
 function answer(d){
  const [one,two]=lifeLines[d.id]
@@ -90,6 +101,7 @@ function answer(d){
  <p class="question">${seen?'收起例句后，你说得怎么样？':hint?'看过提示后，你说得怎么样？':'看到例句前，你说得怎么样？'}</p>
  <div class="ratings">${['用到了第一句的重点表达','换了说法，也说清了','还没说清，想再试'].map((s,i)=>'<button data-rate="'+i+'">'+s+'</button>').join('')}</div>
  <p class="muted">选完进入${results.length+1===run.length?'回顾':'下一幕'} · 自评保存在本机</p>
+ ${d.id==='secondLap'?diaryView():''}
  <section class="beyond"><div class="cap">换个角度 · ${d.topic}</div><div id="connections"></div></section></section>`
 }
 function prompt(d){
@@ -153,6 +165,7 @@ function switchSet(next){
  if(!valid.has(next)||next===activeSet)return
  suspended.set(activeSet,{run,results,shown,hint,guide,seen,translated,parentRound,parents:parents.splice(0)})
  activeSet=next
+ setLanguage()
  if(suspended.has(next)){
   ;({run,results,shown,hint,guide,seen,translated,parentRound}=suspended.get(next))
   parents.push(...suspended.get(next).parents)
@@ -180,12 +193,14 @@ function summary(){
  const next=linked&&suspended.get(linked)
  const action=!next?(linked==='13'?'回到河边看方向':linked==='14'?'换到开发现场':linked==='11'?'试试跨范围表达':linked==='12'?'继续练树结构':linked==='8'?'继续练空值':linked==='7'?'继续练规格讨论':'换个场景，再说 6 幕'):next.results.length===next.run.length?'查看另一组回顾':'继续另一组练习'
  const pairs=comparisons()
+ const stroll=run.length===3&&['lawnLap','lostInKiss','secondLap'].every(id=>run.includes(id))
  const both=['data','permit'].every(id=>run.includes(id))
- root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
- <p style="margin-bottom:16px">${pairs?'点开对照，看看画面里哪些细节会影响选词。':both?'「該当する」在两幕里都用得上。说到补贴时，你是自然想到了它，还是说了「対象になる」？两种都能把意思说清楚。':'换一种说法也能完成沟通。还想练的场景，点右侧单独重说。'}</p>
+ root.innerHTML=`<div class="tally enter"><p class="tag">回顾这一轮</p><h1 class="zh">${stroll?'二周目の散歩':pairs?'放在一起，再看一次':both?'七条记录和两位同事':'刚才你是怎么说的？'}</h1>
+ <p style="margin-bottom:16px">${stroll?'听听两处「周り」各指什么。最后，到底是谁更在意别人的目光？':pairs?'点开对照，看看画面里哪些细节会影响选词。':both?'「該当する」在两幕里都用得上。说到补贴时，你是自然想到了它，还是说了「対象になる」？两种都能把意思说清楚。':'换一种说法也能完成沟通。还想练的场景，点右侧单独重说。'}</p>
  ${parentRound||parents.length?'<button class="wide" id="previous">'+(parentRound?'回到整组回顾':'回到原来的练习')+'</button>':''}
  ${linked?`<button class="primary wide" data-linked="${linked}">${action} · ${linked.padStart(2,'0')} →</button>`:''}
  ${pairs}
+ ${stroll?diaryView(true):''}
  ${results.map(r=>`<div class="item">${graphic(r.id)}<div><b lang="ja">${deck[r.id].topic}</b><small>${[r.translated&&'情境提示',r.guide&&'读图',r.hint&&'半句提示',r.seen&&'看后重说',['想起了','换了说法','还想再试'][r.value]].filter(Boolean).join(' · ')}</small></div><button data-scene="${r.id}">重说</button></div>`).join('')}
  ${retry.length?'<button class="primary wide" id="retry">再练这 '+retry.length+' 幕</button>':''}
  <button class="wide" style="margin-top:8px" id="shuffle">${activeSet==='mix'&&!parentRound?'再抽 6 幕':'本组打乱，再来一轮'}</button>
@@ -197,6 +212,7 @@ root.addEventListener('click',e=>{
  if(!b)return
  const {rate,scene,line,pair}=b.dataset
  if(b.dataset.linked)return switchSet(b.dataset.linked)
+ if(b.hasAttribute('data-diary'))return listen(b,$('diaryStatus'),walkDiary.join(''))
  if(line!==undefined)return listen(b,$('info'),plainLine(lifeLines[current()][Number(line)]))
  if(scene)return practice([scene])
  if(pair!==undefined)return practice(shuffled(contrasts[Number(pair)].ids))
@@ -219,7 +235,7 @@ root.addEventListener('click',e=>{
   case 'shuffle':start(activeSet==='mix'&&!parentRound?makeRound('mix'):shuffled(run));break
  }
 })
-$('language').onchange=()=>{if(!shown&&current())render(false)}
+$('language').onchange=()=>{preferredLanguage=$('language').value;if(!shown&&current())render(false)}
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+gradients+'</defs></svg>')
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)return

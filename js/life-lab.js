@@ -1,7 +1,7 @@
 import {viewpoints,directionDay,directionWork} from './life-direction.js'
 import {drawings} from './life-scenes.js'
 import {treeCases,treeState,treeExperiment} from './life-tree.js'
-import { lifeLines, stanceLines, plainLine } from './essence-lessons.js?v=1.55.0'
+import { lifeLines, stanceLines, plainLine } from './essence-lessons.js?v=1.56.0'
 
 export const intentions={
  discuss:['探讨可能性','规则还没定。把“三条都会显示”作为一种可能性，请同事一起想。','给对方留下讨论余地。语气仍有倾向，但没有宣称已经确定。'],

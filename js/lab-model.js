@@ -1,4 +1,4 @@
-import {labWords,labForm,labCases} from './essence-lessons.js?v=1.55.0'
+import {labWords,labForm,labCases} from './essence-lessons.js?v=1.56.0'
 
 export const roles={
  active:   ['能動'],

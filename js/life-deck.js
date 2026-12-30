@@ -1,3 +1,4 @@
+import {walkScenes} from './life-walk.js'
 import {branchScenes} from './life-branches.js'
 import {directionDay,directionWork} from './life-direction.js'
 import {dayScenes,countWorkScenes,spanScenes} from './life-count.js'
@@ -79,7 +80,7 @@ const original = [
  },
 ]
 
-export const packs=[original,newScenes,moreScenes,physicalScenes,motionScenes,transferScenes,reviewScenes,emptyScenes,dayScenes,countWorkScenes,spanScenes,treeScenes,directionDay,directionWork,branchScenes]
+export const packs=[original,newScenes,moreScenes,physicalScenes,motionScenes,transferScenes,reviewScenes,emptyScenes,dayScenes,countWorkScenes,spanScenes,treeScenes,directionDay,directionWork,branchScenes,walkScenes]
 export const scenes=packs.flat()
 export const groups=packs.map(items=>items.map(item=>item.id))
 export const choices=groups.map((_,i)=>[String(i+1),String(i+1).padStart(2,'0')])

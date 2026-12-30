@@ -1,4 +1,4 @@
-import {seatLines,seatOrder} from './essence-lessons.js?v=1.55.0'
+import {seatLines,seatOrder} from './essence-lessons.js?v=1.56.0'
 export const titles=['Along the river','Two requests · No lock','One instance · synchronized','One waiter · wait / notify','Last seat · compareAndSet']
 // One possible interleaving. The status and timeline refer to the end of
 // each illustrated step. + runs, ~ waits, . is idle.

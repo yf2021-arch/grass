@@ -42,7 +42,7 @@ assert.equal(frame(3,5).status,'A holds the lock')
 assert.equal(frame(4,2,true).code,'A: seats.compareAndSet(1, 0) → false')
 assert.equal(frame(4,2,true).open,0)
 const sw=file('sw.js')
-for(const path of ['last-seat.html','css/last-seat.css','js/last-seat.js','js/last-seat-art.js','js/last-seat-deck.js','js/essence-lessons.js?v=1.55.0']){
+for(const path of ['last-seat.html','css/last-seat.css','js/last-seat.js','js/last-seat-art.js','js/last-seat-deck.js','js/essence-lessons.js?v=1.56.0']){
  assert(sw.includes("'./"+path+"'"))
 }
 assert(file('essence.html').includes('href="./last-seat.html"'))
