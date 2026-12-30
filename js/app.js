@@ -200,6 +200,12 @@ function nav(current) {
 }
 
 const cardAudio = createCardAudio({ store });
+let cloud;
+async function initCloud() {
+  const {setupCloud}=await import('./audio-r2.js');
+  cloud ??= setupCloud(cardAudio);
+  return cloud;
+}
 // A cold Today launch has no dependency on any practice deck or audio index.
 // One promise per module also deduplicates a quick tap during preparation.
 let speak, raw, bjt, walk, katsuyo, repro, parseVisual, visualHtml, wordFromCard, conj, masuStem;
@@ -1166,6 +1172,7 @@ function renderSettings() {
           <h2>カードの音声</h2>
           <div class="group">
             ${cardAudioStatus()}
+            <div id="r2-panel"></div>
             <input type="file" id="ca-file" class="sr" tabindex="-1" aria-hidden="true">
             <button class="outline" data-act="ca-drive" ${S.ui.caBusy || !configured() || S.settings.demo ? 'disabled' : ''}>Drive から同期</button>
             <p class="small" id="ca-progress">${S.ui.caBusy ? esc(S.ui.caBusy) : configured() && !S.settings.demo ? '変更・不足分だけを保存します。起動時の自動転送はありません。' : '先にシートに接続してください。'}</p>
@@ -1223,6 +1230,12 @@ function renderSettings() {
 }
 
 function cardAudioStatus() {
+  setTimeout(async () => {
+    const el=document.getElementById('r2-panel');
+    if (!el) return;
+    el.innerHTML=(await initCloud()).panel();
+    cloud.restore();
+  },0);
   const h = cardAudio.info();
   const msg = S.ui.caMsg ? `<p class="msg ${S.ui.caMsg.ok ? 'ok' : 'err'}">${esc(S.ui.caMsg.text)}</p>` : '';
   if (!h) return `<div class="kv"><span>音声</span><b>未読み込み</b></div>${msg}`;
@@ -1417,6 +1430,13 @@ Object.assign(actions, {
     const ss = S.session;
     if (ok && ss && route().name === 'review' && !ss.flipped && el.dataset.k === 'ex') { ss.plays = (ss.plays || 0) + 1; render(); }
   },
+  'r2-link': () => { cloud.connect(); render(); },
+  'r2-mode': () => { cloud.mode(); render(); },
+  'r2-off': () => { cloud.stop(); render(); },
+  'r2-sync': async () => {
+    await cloud.sync(true);
+    if (route().name==='settings' && !app.querySelector('input:focus')) render();
+  },
   'ca-drive': () => importCardAudio(null),
   'ca-check': inspectAudio,
   'conn-reload': async () => {
@@ -1445,6 +1465,7 @@ Object.assign(actions, {
   },
   'ca-clear': async () => {
     if (S.ui.caBusy) return;
+    cloud?.stop();
     await cardAudio.clear();
     S.ui.caMsg = { ok: true, text: 'このスマホの音声を消しました' };
     render();
@@ -1597,6 +1618,7 @@ document.addEventListener('visibilitychange', async () => {
   if (!fromPractice) setupBackToExit();
   await render();
   afterPaint(() => {
+    setTimeout(()=>initCloud().catch(()=>{}),2000);
     const fonts = document.getElementById('grass-fonts');
     if (fonts) fonts.media = 'all';
     if (configured() && !S.settings.demo) {

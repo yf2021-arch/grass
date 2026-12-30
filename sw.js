@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.56.0';
+const VERSION = 'grass-v1.56.1';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -108,6 +108,7 @@ const SHELL = [
   './data/raw/clips.json',
   './js/cardaudio.js',
   './js/audio-drive.js',
+  './js/audio-r2.js',
   './js/furi.js',
   './js/lead.js',
   './data/visuals.json',

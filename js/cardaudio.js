@@ -181,5 +181,20 @@ export function createCardAudio({ store }) {
     }
   }
 
-  return { load, has, count, info, inspect, complete, importPack, clear, play, url };
+  function installCloud(prepare) {
+    return exclusive(async () => {
+      const previous=await store.get('meta','cardAudio');
+      const cache=await caches.open(CACHE);
+      const result=await prepare({previous,cache,clipURL});
+      if (!result) return null;
+      await store.put('meta',result.header,'cardAudio');
+      setHeader(result.header);
+      const stale=[...result.stale];
+      for (let i=0;i<stale.length;i+=8)
+        await Promise.allSettled(stale.slice(i,i+8).map(url=>cache.delete(url)));
+      return result.header;
+    });
+  }
+
+  return { installCloud, load, has, count, info, inspect, complete, importPack, clear, play, url };
 }
