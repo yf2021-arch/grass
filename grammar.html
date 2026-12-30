@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<title>ことばの場面 · Grass</title>
+<link rel="stylesheet" href="./css/grammar.css">
+</head>
+<body>
+<main>
+<header><a href="./#/today">‹ 今日</a><span lang="en">GRASS　/　DIALOGUE</span><a href="./#/katsuyo">活用ドリル ›</a></header>
+<h1>ことばの場面 <small>〜んです</small></h1>
+<div class="filters">
+<label>練習<select id="kind"><option>すべて</option><option>名詞</option><option>い形容詞</option><option>な形容詞</option><option>動詞</option></select></label>
+<button id="mixed">おまかせ</button><button id="review">復習</button>
+</div>
+<section id="stage" aria-label="会話練習">
+<div class="tabs"><button id="why">事情を説明</button><button id="fact">事実を伝える</button></div>
+<div id="illustration"></div>
+<div class="row period"><span id="count"></span><button id="now"></button><button id="past"></button></div>
+<div class="content">
+<div class="row"><p id="question" aria-live="polite"></p><button id="hear" aria-label="質問を聞く">▶</button></div>
+<p id="instruction"></p>
+<button id="hint" aria-expanded="false">ヒント · EN</button>
+<p id="clue" lang="en" hidden></p>
+<div id="practice" hidden></div>
+<div id="prompt" class="row"><button id="choose">形を選ぶ</button><button id="reveal" class="strong">答えを見る</button></div>
+<div id="solution" hidden aria-live="polite">
+<div class="row"><p id="answer"></p><button id="listen">▶ Listen</button></div>
+<p id="rule"></p><p id="note"></p>
+<div class="row"><button id="again">もう一度</button><button id="good" class="strong">言えた　→</button></div>
+</div>
+<p id="voiceStatus" role="status" hidden></p>
+</div>
+</section>
+<div class="row nav"><button id="prev">‹ 前へ</button><span id="schedule" role="status"></span><button id="next">次へ ›</button></div>
+<details id="guide"><summary>形を比べる · 基本形と過去形</summary>
+<p>事情を説明するとき、普通形に「んです」を付けます。名詞・な形容詞の肯定・非過去だけ、最後の「だ」が「な」に変わります。</p>
+<div class="table"><table><thead><tr><th>基本形</th><th>非過去</th><th>過去</th></tr></thead><tbody id="forms"></tbody></table></div>
+<p>「〜です／ます」でも自然な場面があります。「〜んです」は、相手の疑問や目の前の状況に結び付けて事情を伝える言い方です。</p>
+<a href="./#/katsuyo/nd">動詞・形容詞の「んです」をドリルで練習 ›</a>
+</details>
+<footer>復習はこの端末に保存されます。録音がない場合は端末の日本語音声を使います。</footer>
+<noscript>JavaScript を有効にしてください。</noscript>
+</main>
+<script type="module" src="./js/grammar.js"></script>
+</body></html>

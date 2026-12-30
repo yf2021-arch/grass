@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+:root{--paper:#fffefa;--bg:#f6f5ef;--ink:#173f40;--muted:#556963;--accent:#116b61;--soft:#e6f0e9;--line:#d8e1db;--focus:#a74628}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{width:min(100%,560px);margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+button,select{font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:44px;border:1px solid var(--line);color:inherit;background:var(--paper);border-radius:13px;padding:7px 12px;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #d19336;outline-offset:2px}
+a{color:var(--accent);text-decoration:none;font-weight:650;font-size:14px}
+header,.row,.filters,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header span{font:700 10px system-ui;letter-spacing:.12em;color:var(--muted)}
+header a{padding:6px 0}
+h1{font-family:serif;font-size:clamp(24px,6vw,32px);margin:10px 0}
+small{color:var(--accent);font:600 17px system-ui}
+.filters{margin:0 0 14px;flex-wrap:wrap}
+label{font-size:13px;color:var(--muted);margin-right:auto}
+select{margin-left:6px;color:var(--ink);padding-inline:7px;max-width:115px}
+section,details{background:var(--paper);border:1px solid var(--line);border-radius:21px;overflow:hidden}
+.tabs{padding:5px;gap:4px}
+.tabs button,.period button{border:none;flex:1}
+button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.period{padding:7px 14px;border-bottom:1px solid var(--line)}
+.period button{font-size:13px;padding:5px;min-height:40px}
+#count{font:600 13px system-ui;color:var(--muted);min-width:22%;font-variant-numeric:tabular-nums}
+#illustration svg{display:block;width:100%}
+.content{padding:14px 18px 17px}
+p{margin:6px 0}
+#question,#answer{font-size:clamp(18px,4.8vw,22px);font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+#hear,#listen{border-radius:24px;flex-shrink:0;color:var(--accent);min-width:44px;padding:7px}
+#instruction,#clue,#note,#voiceStatus,details p{color:var(--muted);font-size:14px}
+#hint{color:var(--accent);background:none;border:none;padding:0;min-height:40px}
+#prompt,.content .row:last-child{margin-top:8px}
+#prompt button,#good,#again{flex:1;min-height:48px}
+.strong{background:var(--accent);color:var(--paper);border:0}
+#solution{border-top:1px dashed var(--line);padding-top:10px}
+mark{color:var(--focus);background:none;font-weight:bold}
+#rule{background:var(--soft);border-radius:12px;padding:12px;font-size:15px}
+#note{margin:10px 0 16px}
+#practice button{width:100%;margin:4px 0}
+#practice button.miss{opacity:1;color:var(--focus);text-decoration:line-through}
+.nav{margin:12px 0}
+.nav button{background:none;border:none}
+#schedule{font-size:12px;color:var(--muted);text-align:center}
+details{padding:14px 16px}
+summary{cursor:pointer;font-size:14px;font-weight:600}
+.table{overflow:auto;margin:12px 0}
+table{font-size:13px;border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+footer{font-size:12px;color:var(--muted);margin:18px 4px}
+[hidden]{display:none!important}
+@media(max-width:370px){main{padding-inline:10px}.filters{gap:4px}.filters button{padding-inline:7px}label{font-size:0}select{margin:0;font-size:14px}.content{padding-inline:12px}header span{font-size:9px}}
+@media(prefers-color-scheme:dark){:root{--paper:#172727;--bg:#101c1d;--ink:#f6f5ea;--muted:#b5c7bf;--accent:#8cddc6;--line:#344945;--soft:#253f3c;--focus:#ffbd93}}
+@media(prefers-reduced-motion:no-preference){
+.drop{animation:drop .85s ease-out}
+.drive{animation:drive 2s ease-out}
+.slide{animation:slide 1.3s ease-out}
+.rain{animation:rain 1.1s linear 3}
+@keyframes drop{from{transform:translateY(-32px);opacity:.35}70%{transform:translateY(3px)}}
+@keyframes drive{from{transform:translateX(-80px)}}
+@keyframes slide{from{transform:translateX(56px)}}
+@keyframes rain{from{transform:translate(9px,-15px);opacity:0}50%{opacity:1}to{transform:translate(-8px,22px);opacity:0}}
+}

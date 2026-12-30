@@ -379,6 +379,9 @@ function renderToday() {
   const total = p.queue.length;
   afterPaint(refreshTodayStats);
 
+  const dialogueLaunch = `<a class="row-link" href="./grammar.html">
+    <span class="t"><b>ことばの場面 · 〜んです</b><span>絵と会話で、今と過去の事情を説明する</span></span>
+    <span class="n">${ICON.chevron}</span></a>`;
   const atlasLaunch = `
     <a class="primary atlas-launch" href="./essence.html#map">
       <svg aria-hidden="true" width="32" height="24" viewBox="0 0 48 36" fill="currentColor">
@@ -401,6 +404,7 @@ function renderToday() {
         <a class="primary" href="#/settings">シートとつなぐ</a>
         <button class="text-btn" data-act="demo-on">デモデータで試す</button>
         ${atlasLaunch}
+        ${dialogueLaunch}
       </section>`;
   } else {
     // 書いて復習の入口のみ一時的に外し、同じ位置から星図を開く。
@@ -454,6 +458,7 @@ function renderToday() {
             <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
             <span class="n">${ICON.chevron}</span>
           </a>
+          ${dialogueLaunch}
           <a class="row-link" href="#/katsuyo">
             <span class="t"><b>活用ドリル</b><span>て・た・ない形・形容詞・受け身・使役・可能形・〜んです・〜ば〜ほど を10問ずつ。図で覚えるルールつき</span></span>
             <span class="n"><span id="katsuyo-count"></span> ${ICON.chevron}</span>
@@ -1248,7 +1253,7 @@ function cardAudioStatus() {
 
 async function checkLessons(summary) {
   // Do not load any study data on the Today screen.
-  const {lessonJobs} = await import('./essence-lessons.js?v=1.52.0');
+  const {lessonJobs} = await import('./essence-lessons.js?v=1.53.0');
   const missing = lessonJobs().filter(({id,key}) => !cardAudio.has(id,key)).length;
   const tip = missing ? ` 星図・練習の未収録例文 ${missing}件。PCで「音声を更新.bat」を実行後、Drive から同期してください。`
     : ' 星図・練習の例文はすべて収録済みです。';

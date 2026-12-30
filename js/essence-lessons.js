@@ -1102,8 +1102,73 @@ export const stanceLines={
 
 export const treeLabLines=[stanceLines.treeSingle, stanceLines.treeLeaf, stanceLines.treeSolo]
 
+// Each scene has two points in time. Keep all spoken lines here for the standalone audio exporter.
+// id, class, dictionary form, polarity, English cue, sentence lead, then two takes:
+// [time, request for background, ordinary question, plain predicate, polite predicate].
+export const grammarScenes = [
+ ['bakery','名詞','定休日',true,'The bakery closes every Tuesday.','あの店は',
+  ['今日','どうして隣のパン屋さんまで行くんですか。','今日、パン屋さんは営業日ですか。','定休日だ','定休日です'],
+  ['昨日','どうしてパンを買わずに帰ったんですか。','昨日、パン屋さんは営業日でしたか。','定休日だった','定休日でした']],
+ ['price','い形容詞','高い',true,'The price is higher than you expected.','思ったより',
+  ['今','そのコート、買わないんですか。','値段はどうですか。','高い','高いです'],
+  ['昨日','あのコート、結局買わなかったんですか。','値段はどうでしたか。','高かった','高かったです']],
+ ['room','な形容詞','静か',true,'You can concentrate here, away from the traffic.','この部屋は',
+  ['今','どうしてここで勉強するんですか。','この部屋はどうですか。','静かだ','静かです'],
+  ['昨日','昨日はずいぶん仕事が進みましたね。','昨日、この部屋はどうでしたか。','静かだった','静かでした']],
+ ['bus','動詞','出る',true,'Your bus leaves at seven.','バスは七時に',
+  ['明日','明日はどうしてそんなに早く起きるんですか。','明日のバスは何時に出ますか。','出る','出ます'],
+  ['今朝','今朝はどうして早く家を出たんですか。','今朝のバスは何時に出ましたか。','出た','出ました']],
+ ['ticket','名詞','指定席',false,'Seats are first come, first served.','この席は',
+  ['今日','なぜ早くから並ぶんですか。','今日は指定席ですか。','指定席じゃない','指定席じゃないです'],
+  ['昨日','どうして昨日は立っていたんですか。','昨日は指定席でしたか。','指定席じゃなかった','指定席じゃなかったです']],
+ ['soup','い形容詞','辛い',false,'The curry looks fiery, but it is mild.','見た目ほど',
+  ['今','子どもも食べられるんですか。','このカレーは辛いですか。','辛くない','辛くないです'],
+  ['さっき','辛い物が苦手なのに、全部食べたんですか。','カレーは辛かったですか。','辛くなかった','辛くなかったです']],
+ ['map','な形容詞','便利',false,'There is only one train an hour.','ここは交通があまり',
+  ['今','どうして車が必要なんですか。','駅までの交通は便利ですか。','便利じゃない','便利じゃないです'],
+  ['当時','なぜあの町から引っ越したんですか。','当時、交通は便利でしたか。','便利じゃなかった','便利じゃなかったです']],
+ ['mail','動詞','届く',false,'The verification email is missing.','確認メールが',
+  ['今','登録はどこで止まっているんですか。','確認メールは届きますか。','届かない','届きません'],
+  ['昨日','昨日、登録できなかったのはなぜですか。','昨日、確認メールは届きましたか。','届かなかった','届きませんでした']],
+ ['shift','名詞','当番',true,'It is your turn to lock up.','戸締まりの',
+  ['今日','今日は最後まで残るんですか。','今日は何の当番ですか。','当番だ','当番です'],
+  ['昨日','昨日はどうして帰りが遅くなったんですか。','昨日は何の当番でしたか。','当番だった','当番でした']],
+ ['wind','い形容詞','強い',true,'The wind makes cycling difficult.','風が',
+  ['今','今日は自転車で行かないんですか。','外の風はどうですか。','強い','強いです'],
+  ['今朝','今朝はどうして歩いてきたんですか。','今朝の風はどうでしたか。','強かった','強かったです']],
+ ['case','な形容詞','大切',true,'This watch has sentimental value.','この時計はとても',
+  ['今','古いのに修理して使うんですか。','この時計は大切ですか。','大切だ','大切です'],
+  ['子どもの頃','子どもの頃、どうして毎晩枕元に置いていたんですか。','子どもの頃もこの時計は大切でしたか。','大切だった','大切でした']],
+ ['rain','動詞','降る',true,'Rain explains the umbrella or the puddles.','雨が',
+  ['今夜','晴れているのに、傘を持っていくんですか。','今夜の天気はどうですか。','降る','降ります'],
+  ['昨夜','どうして道がぬれているんですか。','昨夜はどんな天気でしたか。','降った','降りました']],
+ ['glass','名詞','ガラス',false,'The cup is made of clear plastic.','このコップは',
+  ['今','落としても割れにくいんですか。','このコップはガラスですか。','ガラスじゃない','ガラスじゃないです'],
+  ['さっき','あれだけ派手に落として、割れなかったんですか。','さっきのコップはガラスでしたか。','ガラスじゃなかった','ガラスじゃなかったです']],
+ ['bag','い形容詞','重い',false,'The large parcel is almost empty.','見た目ほど',
+  ['今','一人で運べるんですか。','その荷物は重いですか。','重くない','重くないです'],
+  ['昨日','あの大きな箱を一人で運んだんですか。','荷物は重かったですか。','重くなかった','重くなかったです']],
+ ['puzzle','な形容詞','簡単',false,'The last puzzle takes several tries.','最後の問題は',
+  ['今','まだ考えているんですか。','最後の問題は簡単ですか。','簡単じゃない','簡単じゃないです'],
+  ['昨日','昨日はどうして時間が足りなかったんですか。','最後の問題は簡単でしたか。','簡単じゃなかった','簡単じゃなかったです']],
+ ['gate','動詞','開く',false,'The automatic door stays shut.','自動ドアが',
+  ['今','入口でどうしたんですか。','自動ドアは開きますか。','開かない','開きません'],
+  ['さっき','どうして裏口から入ったんですか。','さっき、自動ドアは開きましたか。','開かなかった','開きませんでした']]
+]
+export function grammarTurn(scene, past, explain = true) {
+ const [time,why,ask,plain,polite] = scene[past ? 7 : 6]
+ const na = plain.endsWith('だ') && (scene[1] === '名詞' || scene[1] === 'な形容詞')
+ const stem = na ? plain.slice(0,-1)+'な' : plain
+ const ending = explain ? stem+'んです' : polite
+ return {time, question:explain ? why : ask, plain, stem, na, ending, answer:scene[5]+ending+'。'}
+}
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
+ for(const scene of grammarScenes) for(const past of [false,true]) for(const explain of [false,true]) {
+  const {question,answer} = grammarTurn(scene,past,explain)
+  lines.push(question,answer)
+ }
  for(const star of Object.values(imagination)) lines.push(...star.scenes.map(scene=>scene[3]))
  for(const pair of Object.values(rehearsals)) lines.push(...pair.map(row=>row[2]))
  lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines), ...Object.values(lifeLines).flat(), ...Object.values(stanceLines))

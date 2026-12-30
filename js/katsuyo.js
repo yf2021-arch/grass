@@ -767,8 +767,13 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
 
   /* ---------- 描画 ---------- */
 
-  function render() {
+  function render(entry) {
     if (!location.hash.startsWith('#/katsuyo')) return;
+    // One focused round without changing the learner's usual form selection.
+    if (entry === 'nd' && !K.session) {
+      const targets = new Set(['nd','ndta','and','andta']);
+      return start(BANK.flatMap(word => formsFor(word).filter(form => targets.has(form)).map(form => ({word,form}))));
+    }
     const s = K.session;
     if (!s || s.done) stopReward();
     let body;
@@ -786,7 +791,9 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
             ${s && !s.done ? `<button class="text-btn" data-act="kt-quit">やめる</button>` : ''}
           </header>
           ${tabs}
-          <main class="home katsuyo">${body}</main>
+          <main class="home katsuyo">
+            ${tabs ? '<a class="row-link" href="./grammar.html"><span class="t"><b>ことばの場面 · 〜んです</b><span>絵を見て事情を説明する</span></span>›</a>' : ''}
+            ${body}</main>
         </div>
         ${nav('katsuyo')}
       </div>`;
