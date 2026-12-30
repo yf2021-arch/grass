@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5ee">
+<title>The last seat · Grass</title>
+<link rel="stylesheet" href="./css/last-seat.css">
+</head>
+<body>
+<main id="g-lastseat">
+<header class="mt"><a href="./essence.html#map">‹ Star map</a><div class="meta">GRASS　/　MISSION</div><a href="./#/today">Today ›</a></header>
+<div class="mt"><h2 lang="ja">鉄橋から、最後の一席へ</h2><button class="swap" hidden></button></div>
+<div class="modes" role="group" aria-label="Scenes">
+ <button>Bridge</button><button>Race</button><button>Lock</button><button>Notify</button><button>CAS</button>
+</div>
+<section class="canvas" aria-label="Scene and speaking practice">
+<div class="art"></div>
+<div class="strips"></div>
+<div class="jp" aria-live="polite">
+<div class="meta topic"></div>
+<code></code>
+<p class="cue"></p>
+<div class="mt actions"><button class="reveal" aria-expanded="false" aria-controls="answer">Show Japanese</button><button class="listen">▶ Listen</button></div>
+<p id="answer" lang="ja" hidden></p>
+<div class="status" role="status" hidden></div>
+<details><summary>Hint</summary><div></div></details>
+<div class="question" hidden><div class="ask"></div><div class="challenge"></div><div class="result"></div></div>
+</div>
+</section>
+<div class="mt bottom"><button class="prev">‹ Back</button><span class="meter"></span><button class="next">Next ›</button></div>
+<noscript>Enable JavaScript to play this mission.</noscript>
+</main>
+<script type="module" src="./js/last-seat.js"></script>
+</body></html>

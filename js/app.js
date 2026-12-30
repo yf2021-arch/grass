@@ -1256,7 +1256,7 @@ function cardAudioStatus() {
 
 async function checkLessons(summary) {
   // Do not load any study data on the Today screen.
-  const {lessonJobs} = await import('./essence-lessons.js?v=1.54.0');
+  const {lessonJobs} = await import('./essence-lessons.js?v=1.55.0');
   const missing = lessonJobs().filter(({id,key}) => !cardAudio.has(id,key)).length;
   const tip = missing ? ` 星図・練習の未収録例文 ${missing}件。PCで「音声を更新.bat」を実行後、Drive から同期してください。`
     : ' 星図・練習の例文はすべて収録済みです。';

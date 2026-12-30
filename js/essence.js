@@ -3,7 +3,7 @@ import {scenes as lifeScenes} from './life-deck.js'
 import { starArt, sceneArt } from './essence-stars.js?v=1.52.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.54.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.55.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -398,6 +398,7 @@ function paintSky(){
  $('flowLabel').textContent=copy('流れと詰まりの実験','Flow & Blockage')
  $('verbLabel').textContent=copy('偏・欠・継・限・結　動詞の星座','Meaning in Motion')
  $('fitLabel').textContent=copy('「合う」を使い分ける','Practice across scenes')
+ $('seatLabel').textContent=copy('鉄橋から、最後の一席へ','The last seat · Concurrency')
  $('orgLabel').textContent=copy('組織選択の仕様レビュー','Review organization scope')
  $('recallStart').textContent=copy('実践練習','Recall')
  $('allTab').textContent=(all?'':'‹ ')+copy('星座','Groups')+' · '+sectors.length
