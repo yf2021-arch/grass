@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.56.2';
+const VERSION = 'grass-v1.57.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -14,6 +14,7 @@ const SHELL = [
   './essence.html',
   './grammar.html',
   './grammar-lab.html',
+  './lab-talk.html', './js/lab-talk.js', './css/lab-talk.css',
   './css/grammar-lab.css',
   './js/grammar-lab.js',
   './js/lab-model.js',
