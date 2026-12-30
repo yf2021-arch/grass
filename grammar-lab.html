@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<title>ことばの実験室 · Grass</title>
+<link rel="stylesheet" href="./css/grammar.css">
+<link rel="stylesheet" href="./css/grammar-lab.css">
+</head>
+<body>
+<main>
+<header><a href="./#/today">‹ 今日</a><span lang="en">GRASS　/　GRAMMAR</span><a href="./grammar.html">〜んです ›</a></header>
+<h1>ことばの実験室</h1>
+<nav aria-label="練習を選ぶ">
+<a href="#form">形を変える</a><a href="#act">誰がした？</a><a href="#give">誰のため？</a>
+</nav>
+<div class="tools"><label for="topic" class="sr">場面・語を選ぶ</label><select id="topic"></select><button id="shuffle">おまかせ</button><button id="review">復習 0</button></div>
+<section id="lab" aria-label="文法練習"></section>
+<div class="tools bottom"><button id="listen">▶ Listen</button><span id="progress" role="status"></span><button id="next">次へ ›</button></div>
+<p id="voiceStatus" role="status" hidden></p>
+<details><summary>使い方と復習</summary>
+<p>「形を変える」で一つずつ条件を変えます。「予測する」では先に声に出してから答えを選びます。</p>
+<p>人物の問題は、最後まで聞いてから絵をタップ。答えた後は同じ場面の別の言い方も試せます。「耳だけ」で字幕を隠し、Listen で何度でも聞けます。</p>
+<p>間違えた問題は端末の「復習」に残ります。正解したら1・3・7・14・30日後に再出題。音声は保存した録音を優先し、なければ端末内の日本語音声を使います。</p>
+<a href="./#/katsuyo">活用ドリルへ ›</a></details>
+<noscript>JavaScript を有効にしてください。</noscript>
+</main>
+<script type="module" src="./js/grammar-lab.js"></script>
+</body></html>
