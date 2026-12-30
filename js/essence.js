@@ -1,9 +1,9 @@
 import {routes as lifeRoutes, scenesForTerm, practiceLinks} from './life-links.js'
 import {scenes as lifeScenes} from './life-deck.js'
-import { starArt, sceneArt } from './essence-stars.js?v=1.46.0'
+import { starArt, sceneArt } from './essence-stars.js?v=1.52.0'
 import { journeyArt } from './essence-journey.js'
 import { rehearsalArt } from './essence-rehearse.js?v=1.41.0'
-import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.51.0'
+import { rehearsals, imagination, crossings, additions, firstAddition, cards, map, study, prompts, comparisons, LESSON_ID, plainLine } from './essence-lessons.js?v=1.52.0'
 import { createLessonVoice } from './essence-audio.js'
 import { createCardAudio } from './cardaudio.js'
 import * as store from './store.js'
@@ -154,7 +154,8 @@ const routes = [
  ['流れを追う','Follow the flow',[19,66,65,33],'flow','#206768','1,3 2.4,1 3.6,3 5,1'],
  ['範囲とまとまり','Limits & groups',[0,65,8,62],'bounds','#874d32','1,1 1.8,3 4.2,3 5,1'],
  ['時と機会','Time & chances',[19,33,67],'chances','#5b537f','1,3 3,1 5,3'],
- ['障害対応','Incident response',[33,19,0,65],'incident','#425e87','1,3 1.6,1 4.4,1 5,3']
+ ['障害対応','Incident response',[33,19,0,65],'incident','#425e87','1,3 1.6,1 4.4,1 5,3'],
+ ['「付く」をたどる','From contact to ideas',[68,69,70,71,72],'tsuku','#266779','1,3 2,1 3,3 4,1 5,3']
 ]
 const sectors=[
  ['話の要点を伝える','Frame a point',[0,5,13,6,26]],
@@ -183,7 +184,8 @@ const neighbors=[
  [51,53,52],[50,52,2],[53,54,50],[52,54,50],[53,50,13],
  [56,57,26],[57,59,55],[56,55,7],[59,44,17],[58,56,44],
  [61,62,3],[60,62,64],[61,63,64],[62,64,60],[62,60,61],
- [0,66,19],[19,65,8],[33,62,0]
+ [0,66,19],[19,65,8],[33,62,0],
+ [69,43,72],[68,70,20],[69,71,20],[72,68,30],[71,25,68]
 ]
 const sky=$('sky')
 let trail=[],home=null,quizStart=null,view='near'
@@ -295,7 +297,7 @@ function star(n,detail=false){
 }
 // Three to five points per group. The same positions identify each concept in both views.
 // One stable Japanese mnemonic per concept, including when the UI is English.
-const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通時通経至再'+groups.map(g=>g[2]).join('')+'留滞機')
+const cues=Array.from('限続応境可焦対渡集分選位果換感量時結合動触変組条意解伝作評防得使出反通時通経至再'+groups.map(g=>g[2]).join('')+'留滞機付密食気思')
 for(const [id,cue] of [[19,'遡'],[8,'束'],[33,'都']])cues[id]=cue
 const figures=[
  ['#984326','1,3 1.5,1 4.5,1 5,3 3,3'],
@@ -715,7 +717,7 @@ function labels(){
  const names=ja?['場面','核となる意味','応用']:['Scene','Essence','Transfer']
  if(journey())names.push('✦ Imagine')
  buttons('modes',c<3?names:names.slice(1),c<3?m:m-1,i=>mode(i+(c<3?0:1)))
- const group=m!==IMAGINE && sectors.find(row=>row[3]&&!routes.includes(row)&&row[2].includes(c))
+ const group=m!==IMAGINE && sectors.find(row=>row[3]&&(!routes.includes(row)||row[3]==='tsuku')&&row[2].includes(c))
  $('route').hidden=!group
  if(group){
   const ids=group[2]

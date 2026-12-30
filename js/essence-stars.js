@@ -124,6 +124,32 @@ export function sceneArt(key,u){
  const check=(x,y)=>place(x,y,line('M-18 0l13 14 26 -33',teal,8))
  function picture(){
   switch(key){
+   case 'markInk':{
+    const lift=step((u-.42)*2.3)
+    return card+box(130,268,460,14,ink)+box(150,249,420,19,'#ddd5bf')+
+     fade(lift,line('M309 244h102',warm,9))+
+     place(360,242-128*lift,box(-62,-37,124,35,ink)+box(-54,-8,108,9,warm)+dot(0,-54,30,teal))
+   }
+   case 'magnetPair':{
+    const gap=127*(1-step(u*1.45)**3), drift=48*step((u-.7)*4)
+    return card+seq(2,i=>place(330+drift+(i?gap:-gap)+(i?0:-144),161,
+     box(0,0,144,72,teal,3)+box(72,0,72,72,warm,3)+label(36,46,'S',white,28)+label(108,46,'N',white,28)))
+   }
+   case 'riverBite':{
+    const bite=step(u*1.38), pull=step((u-.74)*4)
+    return sky+hills+box(0,163,720,240,'#72b8ba')+seq(6,i=>line('M'+(i*128)+' 177q35 -10 74 0',white,3))+
+     place(115+286*bite-68*pull,271-62*bite+42*pull,
+      line('M-62 0l-52 -35v70Z',ink,3,ink)+line('M-76 0Q0 -81 85 -7L'+(50+34*bite)+' 0 85 7Q0 81 -76 0Z',ink,3,teal)+dot(45,-14,9,white)+dot(48,-14,5,ink))+
+     dot(485-68*pull,209+42*pull,9,sun)
+   }
+   case 'spotGap':return card+seq(4,i=>place(204,89+i*70,label(0,9,[101,102,104,105][i],ink,30)+box(80,-10,210-i*17,18,'#c6ded8')))+
+    fade(step(2*u-.7),line('M152 194h367',warm,4)+label(566,204,'103?',warm,29))
+   case 'newBridge':return box(0,0,720,395,'#dbe7cc')+
+    line('M340 -30Q417 136 323 433','#75b9bd',115)+
+    line('M154 259V74H553V259',white,20)+line('M154 259V74H553V259',teal,4)+
+    dot(154,259,13,ink)+dot(553,259,13,warm)+fade(step(u*2-.6),
+     line('M174 259H534',sun,15)+box(278,237,163,44,'#976542',2)+seq(12,i=>box(282+i*13,239,10,40,'#f5cd89',1)))
+
    case 'river':
     return '<svg width="720" height="395" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">'+creek(u)+'</svg>'
    case 'town': {

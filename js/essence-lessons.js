@@ -516,7 +516,214 @@ const additions = [
   core: ["機会を生かす","A precious chance","You made the trip. What would make it worthwhile?","We came all this way. Let’s take a photo.","【せっかく】ここまで来たんだし、写真でも撮ろう。"],
   study: ["せっかく","What would you hate to waste?","A rare opportunity, someone’s effort or a kindness matters to you. The ending tells us how things turn out.","Decline a kind invitation because you already have plans.","【せっかく】誘ってくれたのに、その日は予定があるんだ。","のに lets the other person hear your regret."],
   compare: [["せっかく","Value the opportunity or effort."],["どうせなら","Given that we’re doing it anyway, choose the better option."]]
- }
+ },
+{
+  "phrase": "付く",
+  "motif": "markInk",
+  "terms": [
+    "付く",
+    "つく"
+  ],
+  "core": [
+    "付く",
+    "Leave a mark",
+    "Watch the wet seal lift from the paper.",
+    "A red mark was left on the paper.",
+    "紙に赤い印が【付きました】。"
+  ],
+  "study": [
+    "付く（つく）",
+    "What remains when the stamp lifts?",
+    "印が付く describes the result. 印を付ける names the action.",
+    "You marked the rows that need review.",
+    "確認が必要な行に印を【付けました】。",
+    "Use を for the mark you added."
+  ],
+  "compare": [
+    [
+      "付ける",
+      "Someone adds the mark.",
+      null,
+      [
+        "付ける"
+      ]
+    ],
+    [
+      "付く",
+      "Watch the wet seal lift from the paper.",
+      null,
+      [
+        "付く"
+      ]
+    ]
+  ]
+},
+{
+  "phrase": "くっつく",
+  "motif": "magnetPair",
+  "terms": [
+    "くっつく",
+    "くっ付く"
+  ],
+  "core": [
+    "くっつく",
+    "Stick together",
+    "Two magnets close the gap and move as a pair.",
+    "The two magnets stuck together.",
+    "二つの磁石が【くっつきました】。"
+  ],
+  "study": [
+    "くっつく",
+    "Do they stay together?",
+    "触れる can be a moment of contact. くっつく suggests close contact that lasts.",
+    "Two buttons are touching. Ask for a little space.",
+    "ボタンが【くっついている】ので、少し間隔を空けてもらえますか。",
+    "Buttons can be too close even without glue."
+  ],
+  "compare": [
+    [
+      "触れる",
+      "Touch, even briefly.",
+      null,
+      [
+        "触れる"
+      ]
+    ],
+    [
+      "くっつく",
+      "Two magnets close the gap and move as a pair.",
+      null,
+      [
+        "くっつく"
+      ]
+    ]
+  ]
+},
+{
+  "phrase": "食いつく",
+  "motif": "riverBite",
+  "terms": [
+    "食いつく",
+    "食い付く"
+  ],
+  "core": [
+    "食いつく",
+    "Take the bait",
+    "A fish lunges for a drifting insect.",
+    "A fish took the bait.",
+    "魚が餌に【食いつきました】。"
+  ],
+  "study": [
+    "食いつく（くいつく）",
+    "What caught their interest?",
+    "In casual conversation, an eager response can feel like a fish taking bait.",
+    "A teammate immediately showed interest in your idea.",
+    "同僚がその案にすぐ【食いつきました】。",
+    "案に names what drew the response. Use 興味を示す in a formal report."
+  ],
+  "compare": [
+    [
+      "くっつく",
+      "Stay close after contact.",
+      null,
+      [
+        "くっつく"
+      ]
+    ],
+    [
+      "食いつく",
+      "A fish lunges for a drifting insect.",
+      null,
+      [
+        "食いつく"
+      ]
+    ]
+  ]
+},
+{
+  "phrase": "気づく",
+  "motif": "spotGap",
+  "terms": [
+    "気づく",
+    "気付く",
+    "気が付く",
+    "気がつく"
+  ],
+  "core": [
+    "気づく",
+    "Notice",
+    "Look down the ID column. Which number is missing?",
+    "I noticed a gap in the numbering.",
+    "番号の抜けに【気づきました】。"
+  ],
+  "study": [
+    "気づく（きづく）",
+    "Was the clue already there?",
+    "The gap existed before you noticed it. に marks the discovery.",
+    "You noticed a duplicate while checking the logs.",
+    "ログを確認していて、データの重複に【気づきました】。",
+    "The duplicate was already there."
+  ],
+  "compare": [
+    [
+      "思いつく",
+      "A new idea comes to mind.",
+      null,
+      [
+        "思いつく"
+      ]
+    ],
+    [
+      "気づく",
+      "Look down the ID column. Which number is missing?",
+      null,
+      [
+        "気づく"
+      ]
+    ]
+  ]
+},
+{
+  "phrase": "思いつく",
+  "motif": "newBridge",
+  "terms": [
+    "思いつく",
+    "思い付く"
+  ],
+  "core": [
+    "思いつく",
+    "Think of a way",
+    "A new footbridge would save a long walk along the river.",
+    "I thought of a shortcut.",
+    "近道を【思いつきました】。"
+  ],
+  "study": [
+    "思いつく（おもいつく）",
+    "What new possibility came to mind?",
+    "方法を思いつく presents a new idea. 方法を思い出す retrieves one you knew.",
+    "Tell the team you thought of a way to reduce database calls.",
+    "データベースへのアクセス回数を減らす方法を【思いつきました】。",
+    "Use を for the solution you came up with."
+  ],
+  "compare": [
+    [
+      "気づく",
+      "Notice an existing clue.",
+      null,
+      [
+        "気づく"
+      ]
+    ],
+    [
+      "思いつく",
+      "A new footbridge would save a long walk along the river.",
+      null,
+      [
+        "思いつく"
+      ]
+    ]
+  ]
+}
 ]
 const firstAddition = map.length
 for (const star of additions) {
