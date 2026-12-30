@@ -1,0 +1,31 @@
+.top,.bar,nav,.line,.tools{display:flex;align-items:center;gap:8px}
+header,.top,.bar{justify-content:space-between}
+.top{margin:14px 0}
+h1{font-size:24px;margin:0}
+nav{background:var(--soft);border-radius:16px;padding:4px;gap:3px}
+nav button{flex:1;background:transparent;border:0;color:var(--muted);padding:5px}
+nav [aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:0 1px 4px #1849421c}
+#ears[aria-pressed=true],.primary,#next{background:#15594f;color:white}
+small,summary,#status{font-size:13px;color:var(--muted)}
+#scene{max-width:75%}
+#stage{background:var(--paper);border:1px solid var(--line);padding:16px;border-radius:21px}
+.scene{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.scene svg{width:52px;height:52px;flex:none}
+.scene b{display:block;font-size:15px}
+.line{margin:11px 0;align-items:flex-end}
+.line svg{width:38px;flex:none}
+.line.alt{flex-direction:row-reverse}
+.line button{background:#edf1ee;border:0;border-radius:16px 16px 16px 3px;max-width:83%;text-align:left;font-size:16px;font-weight:500;padding:11px 14px;line-height:1.6}
+.line.alt button{background:#faecd6;border-radius:16px 16px 3px 16px}
+.line button.playing{box-shadow:0 0 0 2px var(--accent)}
+.line button:after{content:'  ▶';color:#52786f;font-size:10px;white-space:nowrap}
+.cue{font-size:15px;padding:12px 0 0;border-top:1px dashed var(--line);margin:16px 0 10px}
+.cue strong{display:block;font-size:14px;color:var(--accent)}
+.tools{flex-wrap:wrap}
+.tools button,.bar button{flex:1;padding-inline:6px}
+.option,.compare{display:block;width:100%;margin-top:7px;text-align:left;font-weight:500}
+.option.miss{background:#fff3e8;color:#92461f;opacity:1}
+.insight{border-left:3px solid #d7974a;padding:2px 0 2px 12px;margin:14px 0;font-size:15px}
+.bar{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+@media(max-width:360px){#stage{padding:11px}.line svg{width:32px}.line button{font-size:15px}.bar button{font-size:13px}}
+.peer{width:100%;margin-top:10px;background:#eff5f0;color:var(--accent)}

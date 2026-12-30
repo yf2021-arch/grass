@@ -58,3 +58,4 @@ mark{display:inline-block}
 .flow{display:flex;align-items:center;justify-content:space-between;font-weight:650;padding:7px 11px;border-radius:10px;margin:10px 0;font-size:14px}
 .flow span{font-size:13px}
 .transfer{width:100%;font-size:13px;color:var(--accent);border-style:dashed}
+.talkLink{display:flex;justify-content:space-between;align-items:center;background:#174d48;color:#fff;border-radius:14px;padding:12px 16px;margin:12px 0;font-size:15px}.talkLink span{font-size:13px;color:#d3f5e7}

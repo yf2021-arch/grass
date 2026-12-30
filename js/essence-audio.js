@@ -19,11 +19,11 @@ export function createLessonVoice(urlFor, button, status) {
     button.textContent = '▶ Listen'
     message('')
   }
-  async function speak(text) {
+  async function speak(text, onEnd, voiceIndex = 0) {
     stop()
     const job = pending = {}
     button.textContent = '■ Stop'
-    const finish = () => { if (pending === job) stop() }
+    const finish = () => { if (pending === job) { stop(); if (typeof onEnd === "function") onEnd() } }
     const fail = () => {
       if (pending !== job) return
       stop()
@@ -46,7 +46,8 @@ export function createLessonVoice(urlFor, button, status) {
       }
       // Older packs may predate the lesson examples. Never use a remote voice.
       const synth = window.speechSynthesis
-      const local = synth?.getVoices().find(v => v.localService && /^ja(-|_|$)/i.test(v.lang))
+      const locals = synth?.getVoices().filter(v => v.localService && /^ja(-|_|$)/i.test(v.lang))
+      const local = locals?.[voiceIndex] || locals?.[0]
       if (!local) { fail(); return }
       const utterance = job.utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = local.lang

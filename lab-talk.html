@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<title>会話で試す · ことばの実験室</title>
+<link rel="stylesheet" href="./css/grammar.css">
+<link rel="stylesheet" href="./css/lab-talk.css">
+<main>
+<header><a href="./grammar-lab.html">‹ ことばの実験室</a><a href="./#/today">今日 ›</a></header>
+<div class="top"><h1>会話で試す</h1><button id="ears" aria-pressed="false">耳だけ</button></div>
+<nav aria-label="テーマ"></nav>
+<div class="top"><select id="scene" aria-label="場面"></select><small id="num"></small></div>
+<section id="stage"></section>
+<div class="bar"><button id="listen">▶ Listen</button><button id="role">役を交代</button><button id="next">次へ ›</button></div>
+<p id="status" role="status" hidden></p>
+<details><summary>使い方</summary><p>吹き出しを押すと一文ずつ、Listen で表示中の会話を続けて聞けます。相手の最後の一言を聞いて声に出し、返事を比べてみましょう。役を交代するともう一人の台詞を練習できます。正解は一つとは限りません。</p></details>
+</main><script type="module" src="./js/lab-talk.js"></script></html>
