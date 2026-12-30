@@ -58,6 +58,7 @@ export async function pull({url,key}, audio, manual, status, signal) {
 export function setupCloud(audio) {
   const slot='grass.cloud.audio.v1';
   let busy, timer;
+  const checked = slot+'.checkedAt';
   const config=()=>JSON.parse(localStorage.getItem(slot)||'null');
   function status(msg) {
     const el=document.getElementById('r2-status');
@@ -72,12 +73,17 @@ export function setupCloud(audio) {
     const cfg=config();
     if (busy || !cfg) return;
     if (!manual && (document.hidden || !navigator.onLine || cfg.mode==='manual')) return;
+    if (!manual) {
+      const remaining=600000-(Date.now()-Number(sessionStorage.getItem(checked)));
+      if (remaining>0 && remaining<=600000) return schedule(remaining);
+    }
     if (!manual && cfg.mode==='wifi' && navigator.connection?.type!=='wifi')
       return status('Wi-Fi 未確認 · 手動同期できます');
     busy=new AbortController();
     status('確認中…');
     try {
       const result=await pull(cfg,audio,manual,status,busy.signal);
+      if (!busy.signal.aborted) sessionStorage.setItem(checked,String(Date.now()));
       status('同期済み · 受信 '+(result?.lastImport.written||0)+' 件');
     } catch (e) {
       if (!busy.signal.aborted) status('同期失敗 · '+e.message);
@@ -85,6 +91,7 @@ export function setupCloud(audio) {
   }
   function stop() {
     busy?.abort();
+    sessionStorage.removeItem(checked);
     localStorage.removeItem(slot);
     status('未接続');
   }
@@ -95,6 +102,7 @@ export function setupCloud(audio) {
     if (!/^https:\/\/grass-private-audio\.[a-z0-9-]+\.workers\.dev$/.test(url) || !valid(key))
       return status('コードが正しくありません');
     busy?.abort();
+    sessionStorage.removeItem(checked);
     localStorage.setItem(slot,JSON.stringify({url,key,mode:'manual'}));
     status('接続設定済み · 初回は手動同期');
   }

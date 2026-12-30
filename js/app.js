@@ -151,12 +151,23 @@ function scheduleSync(delay = 2500) {
   syncTimer = setTimeout(runSync, delay);
 }
 
+// A return from a standalone practice document creates a new JS instance.
+const sheetVisit = 'grass.sheet.syncedAt';
+function needsSheetSync() {
+  if (S.outbox || !S.sync?.ok || !S.sync.at) return true;
+  try { return sessionStorage.getItem(sheetVisit) !== String(S.sync.at); }
+  catch { return Date.now() - S.sync.at > 300000; }
+}
 async function runSync() {
   if (!started || !configured() || S.settings.demo || S.syncing) return;
   S.syncing = true;
   refreshSyncBits();
   try {
-    await syncNow(S.settings);
+    clearTimeout(syncTimer);
+    const result = await syncNow(S.settings);
+    if (result?.ok) {
+      try { sessionStorage.setItem(sheetVisit, String(result.at)); } catch {}
+    }
     await loadAll();
   } finally {
     S.syncing = false;
@@ -1554,12 +1565,7 @@ app.addEventListener('submit', e => {
 window.addEventListener('hashchange', render);
 
 /* ============================== 「戻る」2回で終了 ==============================
-   Android の「戻る」で「今日」まで戻ったら、1回目は「もう一度押すと終了します」と出すだけ。
-   2秒以内にもう一度押すとアプリを閉じる（うっかり閉じないように）。
-   しくみ：履歴のいちばん下に「起点」、その上に同じ「今日」の「止め」を置く。
-   「止め」から戻って「起点」に来たら案内を出して「止め」を積み直す。2秒以内ならそのまま起点から戻る＝終了。 */
-
-let lastBack = 0;
+   「今日」で一度戻ったら、2 秒間は起点に留める。次の操作は端末に任せる。 */
 let toastTimer = null;
 
 function toast(text, ms = 2000) {
@@ -1580,21 +1586,58 @@ function toast(text, ms = 2000) {
 
 function setupBackToExit() {
   const start = location.hash || '#/today';
-  history.replaceState({ grassRoot: true }, '', '#/today');
-  history.pushState({ grassTrap: true }, '', '#/today');
-  if (start !== '#/today') history.pushState(null, '', start);
-  window.addEventListener('popstate', e => {
-    if (!e.state?.grassRoot) return;
-    if (Date.now() - lastBack < 2000) {
-      document.getElementById('toast')?.classList.remove('show');
-      history.back();                                   // 起点からさらに戻る＝アプリを閉じる
-      return;
+  let timer;
+  function cancel() {
+    if (timer) document.getElementById('toast')?.classList.remove('show');
+    clearTimeout(timer);
+    timer = null;
+  }
+  function arm() {
+    cancel();
+    if (history.state?.grassRoot && route().name === 'today') {
+      history.pushState({ grassTrap: true }, '', '#/today');
+      markHome();
     }
-    lastBack = Date.now();
+  }
+  function markHome() {
+    const nav = window.navigation;
+    if (nav?.currentEntry && nav.updateCurrentEntry)
+      nav.updateCurrentEntry({state:{...nav.currentEntry.getState(),grassTrap:true,grassHomeKey:nav.currentEntry.key}});
+  }
+  // Reuse the first Today entry across reloads and returns from practice pages.
+  function homeEntry() {
+    const nav = window.navigation;
+    if (!nav?.currentEntry) return;
+    return nav.entries().find(e => e.index <= nav.currentEntry.index &&
+      e.url && new URL(e.url).pathname === location.pathname && e.getState()?.grassHomeKey === e.key);
+  }
+  function returnHome() {
+    if (route().name !== 'today' || history.state?.grassRoot) return;
+    const home = homeEntry();
+    if (home && home.index < window.navigation.currentEntry.index)
+      history.go(home.index - window.navigation.currentEntry.index);
+    else if (!home && !history.state?.grassTrap) {
+      history.replaceState({ grassRoot: true }, '', '#/today');
+      arm();
+    }
+  }
+  if (history.state?.grassTrap) markHome();
+  if (history.state?.grassRoot) arm();
+  else if (!history.state?.grassTrap && !homeEntry()) {
+    history.replaceState({ grassRoot: true }, '', '#/today');
+    arm();
+    if (start !== '#/today') history.pushState(null, '', start);
+  } else returnHome();
+  window.addEventListener('popstate', e => {
+    cancel();
+    if (!e.state?.grassRoot || route().name !== 'today') return;
     toast(walk?.active() ? 'もう一度「戻る」で終了します（散歩モードも止まります）' : 'もう一度「戻る」で終了します');
-    history.pushState({ grassTrap: true }, '', '#/today');
-    if (route().name !== 'today') render();
+    // history.back() cannot exit a standalone app at its first entry.
+    timer = setTimeout(arm, 2000);
   });
+  window.addEventListener('hashchange', returnHome);
+  window.addEventListener('pagehide', cancel);
+  window.addEventListener('pageshow', e => { if (e.persisted) arm(); });
 }
 function requestPersistence() {
   // Best effort, on a successful connection or after first paint, never a startup dependency.
@@ -1615,7 +1658,7 @@ async function reloadConnection() {
   if (changed) S.settings = { ...DEFAULT_SETTINGS, ...saved };
   return changed;
 }
-async function resumeSheet(force=false) {
+async function resumeSheet() {
   if (!started) return;
   const changed = await reloadConnection().catch(() => false);
   if (changed) {
@@ -1624,10 +1667,9 @@ async function resumeSheet(force=false) {
   }
   const today = srs.todayStr();
   if (S.daily.date !== today) { S.daily = { date: today, newDone: 0 }; if (route().name === 'today') render(); }
-  const last = S.sync?.at || 0;
-  if (force || changed || Date.now() - last > 5 * 60 * 1000) runSync();
+  if (changed || needsSheetSync()) runSync();
 }
-window.addEventListener('online', () => resumeSheet(true));
+window.addEventListener('online', () => resumeSheet());
 window.addEventListener('pageshow', e => { if (e.persisted) resumeSheet(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') resumeSheet();
@@ -1666,7 +1708,7 @@ document.addEventListener('visibilitychange', () => {
       rememberSheet();
       store.settings({}).catch(() => {});
       requestPersistence();
-      runSync();
+      if (needsSheetSync()) runSync();
     }
   });
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
