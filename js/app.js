@@ -381,7 +381,10 @@ function renderToday() {
 
   const dialogueLaunch = `<a class="row-link" href="./grammar.html">
     <span class="t"><b>ことばの場面 · 〜んです</b><span>絵と会話で、今と過去の事情を説明する</span></span>
-    <span class="n">${ICON.chevron}</span></a>`;
+    <span class="n">${ICON.chevron}</span></a>
+    <a class="row-link" href="./grammar-lab.html">
+      <span class="t"><b>ことばの実験室</b><span>〜たい・受け身・使役・授受を、形と人物で確かめる</span></span>
+      <span class="n">${ICON.chevron}</span></a>`;
   const atlasLaunch = `
     <a class="primary atlas-launch" href="./essence.html#map">
       <svg aria-hidden="true" width="32" height="24" viewBox="0 0 48 36" fill="currentColor">
@@ -1253,7 +1256,7 @@ function cardAudioStatus() {
 
 async function checkLessons(summary) {
   // Do not load any study data on the Today screen.
-  const {lessonJobs} = await import('./essence-lessons.js?v=1.53.0');
+  const {lessonJobs} = await import('./essence-lessons.js?v=1.54.0');
   const missing = lessonJobs().filter(({id,key}) => !cardAudio.has(id,key)).length;
   const tip = missing ? ` 星図・練習の未収録例文 ${missing}件。PCで「音声を更新.bat」を実行後、Drive から同期してください。`
     : ' 星図・練習の例文はすべて収録済みです。';

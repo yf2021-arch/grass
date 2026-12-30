@@ -1163,8 +1163,99 @@ export function grammarTurn(scene, past, explain = true) {
  return {time, question:explain ? why : ask, plain, stem, na, ending, answer:scene[5]+ending+'。'}
 }
 
+// Keep the lab inventory here so the standalone audio kit can enumerate every line.
+// [dictionary form, context, stem before たい, negative, past, English cue]
+// A missing verb stem selects the い-adjective path.
+export const labWords = [
+ ['高い','このコートは','','','','coat price'],
+ ['行く','山に','行き','行かない','行った','go to the mountains'],
+ ['食べる','カレーを','食べ','食べない','食べた','eat curry'],
+ ['いい','天気が','','','','good weather'],
+ ['買う','切符を','買い','買わない','買った','buy a ticket'],
+ ['書く','手紙を','書き','書かない','書いた','write a letter'],
+ ['見る','映画を','見','見ない','見た','watch a movie'],
+ ['する','練習を','し','しない','した','practice'],
+ ['読みやすい','この本は','','','','easy to read'],
+ ['使いにくい','この道具は','','','','hard to use']
+]
+export function labForm(word,{want=false,negative=false,past=false,explain=false}={}){
+ const [base,lead,stem,neg,ta]=word
+ const steps=[base]
+ let value=base
+ const adjectiveStem=s=>s==='いい'?'よ':s.slice(0,-1)
+ const change=s=>{ steps.push(s); value=s }
+ if(stem && want) change(stem+'たい')
+ const adjective=!stem||want
+ if(negative) change(adjective?adjectiveStem(value)+'くない':neg)
+ if(past) change(adjective||negative?adjectiveStem(value)+'かった':ta)
+ if(explain) change(value+'んです')
+ return {steps,value,line:lead+value+'。'}
+}
+// Each event specifies the performer, plus the role of the second person.
+// The tuple order of the two names is fixed within one scene, independent of sentence order.
+export const labEvents = [
+ ['clock','残業した','私','課長',[
+  ['give','help',1,'私は課長に残業してもらった。','課長が残業。私はその助けを受けた。'],
+  ['give','help',0,'課長は私に残業してもらった。','私が残業。助かったのは課長。'],
+  ['give','allow',0,'私は課長に残業させてもらった。','私は希望して残業。課長が許可した。'],
+  ['act','force',0,'私は課長に残業させられた。','課長の指示で私が残業。自分の意に反する響きがある。'],
+  ['act','cause',0,'課長は私に残業させた。','課長が指示を出し、残業したのは私。'],
+  ['act','active',1,'課長が残業した。','「が」の前が残業した人。']
+ ]],
+ ['paper','設計書を直した','課長','私',[
+  ['act','affected',0,'私は課長に設計書を直された。','課長が私の設計書を直した。私はその影響を受けた。'],
+  ['act','cause',1,'課長は私に設計書を直させた。','修正を指示したのは課長。手を動かしたのは私。'],
+  ['act','force',1,'私は課長に設計書を直させられた。','私が修正を指示された。「直された」とは実行者が逆。'],
+  ['give','help',0,'私は課長に設計書を直してもらった。','課長が修正したことを、私が助けとして受け取る。'],
+  ['give','allow',1,'私は課長に設計書を直させてもらった。','課長の許可を得て私が修正した。'],
+  ['give','kind',0,'課長が私のために設計書を直してくれた。','修正した課長を主語にして、私への助けを伝える。']
+ ]],
+ ['camera','写真を撮った','私','友達',[
+  ['act','passive',1,'私は友達に写真を撮られた。','カメラを持っていたのは友達。私は写真に写った。'],
+  ['act','active',0,'私は友達の写真を撮った。','私がシャッターを押した。'],
+  ['give','help',1,'私は友達に写真を撮ってもらった。','友達が私のために撮影した。'],
+  ['give','favor',0,'私は友達のために写真を撮ってあげた。','撮影したのは私。友達のためにしたこと。'],
+  ['give','kind',1,'友達が私のために写真を撮ってくれた。','「くれた」は私の側に届いた好意を表す。'],
+  ['give','allow',0,'私は友達に写真を撮らせてもらった。','許可をもらい、私が撮影した。']
+ ]],
+ ['pan','夕食を作った','兄','私',[
+  ['act','cause',0,'私は兄に夕食を作らせた。','兄に料理をさせたのは私。鍋を持ったのは兄。'],
+  ['act','force',1,'私は兄に夕食を作らされた。','「作らされた」は「作らせられた」の短い形。私が作った。'],
+  ['give','help',1,'兄は私に夕食を作ってもらった。','兄が受け取ったのは私の手助け。'],
+  ['give','kind',0,'兄が私に夕食を作ってくれた。','料理をしたのは兄で、私は食べる側。'],
+  ['give','favor',1,'私は兄に夕食を作ってあげた。','私が料理をして兄を助けた。']
+ ]],
+ ['book','本を読んだ','子ども','父',[
+  ['act','active',1,'父が本を読んだ。','「父が」で読む人を示している。'],
+  ['act','cause',0,'父は子どもに本を読ませた。','子どもが読んだ。使役は文脈によって許可にもなる。'],
+  ['act','force',0,'子どもは父に本を読まされた。','「読まされた」は「読ませられた」の短い形。子どもが読んだ。'],
+  ['give','help',1,'子どもは父に本を読んでもらった。','父が読み、子どもが聞いている。'],
+  ['give','favor',1,'父は子どもに本を読んであげた。','父が子どものために読んだ。同じ場面を父の側から表す。']
+ ]],
+ ['stage','発表した','先生','私',[
+  ['act','cause',1,'先生は私に発表させた。','先生が私に発表するよう指示した。'],
+  ['act','force',1,'私は先生に発表させられた。','発表したのは私。先生に言われて仕方なく引き受けた。'],
+  ['give','allow',1,'私は先生に発表させてもらった。','先生が機会をくれた。発表できたことをありがたく感じている。'],
+  ['give','help',0,'私の代わりに先生に発表してもらった。','代役を引き受けたのは先生。私は助かった。']
+ ]],
+ ['star','ほめた','先生','生徒',[
+  ['act','direct',0,'生徒は先生にほめられた。','先生がほめ、生徒はほめられた。受け身でもうれしいことがある。'],
+  ['act','active',0,'先生が生徒をほめた。','先生がほめた。同じ出来事を先生の側から表す。'],
+  ['act','direct',1,'先生は生徒にほめられた。','今度は生徒が先生をほめた。']
+ ]]
+]
+export function labCases(){
+ return labEvents.flatMap(([id,verb,a,b,rows])=>rows.map(([mode,type,actor,line,note],i)=>
+  ({id,key:id+'-'+i,verb,people:[a,b],mode,type,actor,line,note})))
+}
+
 function lessonJobs() {
  const lines = [...cards.map(row => row[2]), ...map.map(row => row[4]), ...prompts.map(row => row[2]), ...additions.flatMap(star=>star.other?[star.other[2]]:[])]
+ for(const word of labWords) for(let bits=0;bits<16;bits++){
+  if(!word[2] && (bits&1)) continue
+  lines.push(labForm(word,{want:bits&1,negative:bits&2,past:bits&4,explain:bits&8}).line)
+ }
+ lines.push(...labCases().map(c=>c.line))
  for(const scene of grammarScenes) for(const past of [false,true]) for(const explain of [false,true]) {
   const {question,answer} = grammarTurn(scene,past,explain)
   lines.push(question,answer)

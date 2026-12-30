@@ -792,7 +792,7 @@ export function createKatsuyo({ app, esc, nav, store, todayStr, ICON, cards = ()
           </header>
           ${tabs}
           <main class="home katsuyo">
-            ${tabs ? '<a class="row-link" href="./grammar.html"><span class="t"><b>ことばの場面 · 〜んです</b><span>絵を見て事情を説明する</span></span>›</a>' : ''}
+            ${tabs ? '<a class="row-link" href="./grammar.html"><span class="t"><b>ことばの場面 · 〜んです</b><span>絵を見て事情を説明する</span></span>›</a><a class="row-link" href="./grammar-lab.html"><span class="t"><b>ことばの実験室</b><span>〜たい・受け身・使役・授受</span></span>›</a>' : ''}
             ${body}</main>
         </div>
         ${nav('katsuyo')}
