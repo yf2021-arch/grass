@@ -139,6 +139,8 @@ export async function count(store) {
 }
 // A stale page may change a preference after another page connected. Read and
 // patch in one transaction. Only saveConnection supplies a new credential pair.
+let connectionState = 'unknown';
+export function connectionStatus() { return connectionState; }
 export async function settings(patch) {
   const db = await open();
   const tx = db.transaction('meta', patch ? 'readwrite' : 'readonly');
@@ -147,18 +149,27 @@ export async function settings(patch) {
     result(meta.get('settings')), result(meta.get('sheetConnection'))
   ]);
   const next = { ...current };
-  if (!next.apiUrl && !next.token && connection?.apiUrl && connection?.token)
-    Object.assign(next, {apiUrl:connection.apiUrl, token:connection.token});
-  const missingBackup = next.apiUrl && next.token &&
-    (connection?.apiUrl !== next.apiUrl || connection?.token !== next.token);
-  if (patch && (missingBackup || Object.keys(patch).length)) {
+  const valid = v => typeof v?.apiUrl === 'string' && !!v.apiUrl.trim() &&
+    typeof v.token === 'string' && !!v.token.trim();
+  const primary = valid(current), backup = valid(connection);
+  // Never splice credentials from different deployments. A surviving field
+  // must match the backup, and recovery always takes both fields together.
+  const recover = !primary && backup &&
+    (!next.apiUrl || next.apiUrl === connection.apiUrl) &&
+    (!next.token || next.token === connection.token);
+  if (recover) Object.assign(next,{apiUrl:connection.apiUrl,token:connection.token});
+  connectionState = recover ? 'recovered' : primary ? (backup ? 'both' : 'primary') :
+    (next.apiUrl || next.token || connection?.apiUrl || connection?.token) ? 'partial' : 'missing';
+  const missingBackup = primary && (!backup || current.apiUrl !== connection.apiUrl || current.token !== connection.token);
+  if (patch && (recover || missingBackup || Object.keys(patch).length)) {
     if (('apiUrl' in patch || 'token' in patch) && !(patch.apiUrl && patch.token))
       throw Error('接続情報が不足しています');
     Object.assign(next, patch);
-    if (next.apiUrl && next.token)
+    if (valid(next) && (missingBackup || 'apiUrl' in patch))
       meta.put({apiUrl:next.apiUrl, token:next.token}, 'sheetConnection');
     meta.put(next, 'settings');
     await done(tx);
+    if (valid(next)) connectionState = 'both';
   }
   return next;
 }
