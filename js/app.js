@@ -106,6 +106,7 @@ const ICON = {
 /* ============================== データの読み込み ============================== */
 
 async function loadAll() {
+  const initialSettings = S.settings;
   const [cards, settings, intervals, sync, outbox, daily] = await Promise.all([
     store.getAll('cards'),
     store.settings(),
@@ -115,7 +116,7 @@ async function loadAll() {
     store.get('meta', 'daily'),
   ]);
   S.cards = cards;
-  S.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  if (S.settings === initialSettings) S.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
   S.intervals = Array.isArray(intervals) && intervals.length ? intervals : srs.DEFAULT_INTERVALS;
   S.sync = sync || null;
   S.outbox = outbox;
@@ -154,9 +155,13 @@ async function runSync() {
   if (!started || !configured() || S.settings.demo || S.syncing) return;
   S.syncing = true;
   refreshSyncBits();
-  await syncNow(S.settings);
-  S.syncing = false;
-  await loadAll();
+  try {
+    await syncNow(S.settings);
+    await loadAll();
+  } finally {
+    S.syncing = false;
+    refreshSyncBits();
+  }
   if (loading.has('speak')) await ensure('speak').then(() => speak.reloadMine()).catch(console.warn);
   const r = route().name;
   if (r === 'review') refreshSyncBits();   // 復習中は画面を作り直さない
@@ -289,6 +294,10 @@ async function render() {
   if (r.name !== 'bjt') bjt?.leaveLearning();
   if (r.name !== 'drill') speak?.releaseMic();          // 練習の外ではマイクを閉じる（「戻る」で抜けたときも）
   if (r.name !== 'repro') repro?.leave();
+  if (r.name === 'settings' && !configured()) {
+    await reloadConnection().catch(() => false);
+    if (revision !== screenRevision) return;
+  }
   const needs = dependencies.get(r.name) || [];
   const pending = needs.filter(key => !ready.has(key));
   if (r.name === 'review' && S.session?.writing && !ready.has('writing')) pending.push('writing');
@@ -1126,6 +1135,19 @@ function requestVersion() {
   navigator.serviceWorker?.controller?.postMessage('grass:get-version');
 }
 
+function sheetStatus() {
+  const state = store.connectionStatus();
+  let prior = false;
+  try { prior = localStorage.getItem('grass.sheet.seen') === '1'; } catch {}
+  return ({
+    both:'接続情報と予備の両方を保存済み',
+    primary:'接続情報あり・予備なし',
+    recovered:'予備から復元しました',
+    partial:'接続情報が不完全です。別の接続先の情報は使用しません。',
+    missing:prior ? '以前の接続記録あり・接続情報と予備が見つかりません' : 'この環境には接続記録がありません'
+  })[state] || '確認中';
+}
+
 function renderSettings() {
   const st = S.sync;
   const intervals = S.intervals.join(' → ');
@@ -1197,7 +1219,8 @@ function renderSettings() {
         </section>
 
         <section>
-          <h2>接続</h2>
+          <h2>Google シート・Drive 接続</h2>
+          <p class="small" id="sheet-status">${sheetStatus()} · ${matchMedia('(display-mode: standalone)').matches ? 'PWA' : 'ブラウザ'}</p>
           <form class="group" data-form="conn">
             <div class="kv"><span>この端末の接続情報</span><b>${configured() ? '保存済み' : '見つかりません'}</b></div>
             ${configured() ? '' : '<p class="small">普段のブラウザ・プロフィールで開いてください。再接続のために音声を消す必要はありません。</p><button type="button" class="outline" data-act="conn-reload">保存した接続情報を再読み込み</button>'}
@@ -1358,6 +1381,8 @@ async function saveConnection(form) {
       await Promise.all([store.clear('cards'), store.clear('outbox'), store.clear('log')]);
     }
     await saveSettings({ apiUrl, token, demo: false });
+    rememberSheet();
+    sheetChannel?.postMessage('saved');
     requestPersistence();
     S.ui.connDraft = null;
     S.ui.connMsg = { ok: true, text: `つながりました（${n}枚）` };
@@ -1505,6 +1530,11 @@ app.addEventListener('change', async e => {
 });
 
 app.addEventListener('input', e => {
+  if (e.target.form?.dataset.form === 'conn') {
+    const fields = e.target.form.elements;
+    S.ui.connDraft = {apiUrl:fields.apiUrl.value, token:fields.token.value};
+    S.ui.connMsg = null;
+  }
   if (e.target.id === 'q') {
     S.ui.search.q = e.target.value;
     const box = document.getElementById('results');
@@ -1570,6 +1600,13 @@ function requestPersistence() {
   // Best effort, on a successful connection or after first paint, never a startup dependency.
   navigator.storage?.persisted?.().then(ok => ok || navigator.storage.persist?.()).catch(() => {});
 }
+function rememberSheet() {
+  try { localStorage.setItem('grass.sheet.seen','1'); } catch {}
+}
+const sheetChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('grass-sheet') : null;
+if (sheetChannel) sheetChannel.onmessage = e => {
+  if (e.data === 'saved' && started) resumeSheet();
+};
 async function reloadConnection() {
   const prev = S.settings;
   const saved = await store.settings();
@@ -1578,9 +1615,8 @@ async function reloadConnection() {
   if (changed) S.settings = { ...DEFAULT_SETTINGS, ...saved };
   return changed;
 }
-window.addEventListener('online', () => runSync());
-document.addEventListener('visibilitychange', async () => {
-  if (!started || document.visibilityState !== 'visible') return;
+async function resumeSheet(force=false) {
+  if (!started) return;
   const changed = await reloadConnection().catch(() => false);
   if (changed) {
     if (route().name === 'review') refreshSyncBits();
@@ -1589,7 +1625,12 @@ document.addEventListener('visibilitychange', async () => {
   const today = srs.todayStr();
   if (S.daily.date !== today) { S.daily = { date: today, newDone: 0 }; if (route().name === 'today') render(); }
   const last = S.sync?.at || 0;
-  if (changed || Date.now() - last > 5 * 60 * 1000) runSync();
+  if (force || changed || Date.now() - last > 5 * 60 * 1000) runSync();
+}
+window.addEventListener('online', () => resumeSheet(true));
+window.addEventListener('pageshow', e => { if (e.persisted) resumeSheet(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') resumeSheet();
 });
 
 /* ============================== 起動 ============================== */
@@ -1622,6 +1663,7 @@ document.addEventListener('visibilitychange', async () => {
     const fonts = document.getElementById('grass-fonts');
     if (fonts) fonts.media = 'all';
     if (configured() && !S.settings.demo) {
+      rememberSheet();
       store.settings({}).catch(() => {});
       requestPersistence();
       runSync();
@@ -1637,6 +1679,7 @@ document.addEventListener('visibilitychange', async () => {
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (document.getElementById('grass-version')) requestVersion();
+      if (S.ui.connDraft) return;
       if (!hadController || reloaded || S.ui.caBusy || ['review', 'drill', 'bjt', 'katsuyo', 'repro', 'walk'].includes(route().name) || walk?.active()) return;   // 復習・練習の途中では再読み込みしない
       reloaded = true;
       location.reload();
