@@ -155,8 +155,8 @@ const routes = [
  ['範囲とまとまり','Limits & groups',[0,65,8,62],'bounds','#874d32','1,1 1.8,3 4.2,3 5,1'],
  ['時と機会','Time & chances',[19,33,67],'chances','#5b537f','1,3 3,1 5,3'],
  ['障害対応','Incident response',[33,19,0,65],'incident','#425e87','1,3 1.6,1 4.4,1 5,3'],
- ['「付く」をたどる','From contact to ideas',[68,69,70,71,72],'tsuku','#266779','1,3 2,1 3,3 4,1 5,3']
 ]
+const contactRoute =['「付く」をたどる','From contact to ideas',[68,69,70,71,72],'tsuku','#266779','1,3 2,1 3,3 4,1 5,3']
 const sectors=[
  ['話の要点を伝える','Frame a point',[0,5,13,6,26]],
  ['条件を説明する','Explain conditions',[1,23,2,4,3]],
@@ -167,7 +167,7 @@ const sectors=[
  ['考えや感覚を表す','Express a judgment',[24,28,14,15,31]],
  ['道のり','The journey',journeyIds,'journey'],
  ...groups.map(([jp,en,glyphs,slug],k)=>[jp,en,Array.from(glyphs,(_,i)=>firstAddition+k*5+i),slug]),
- ...routes
+ ...routes, contactRoute
 ]
 const phrases=['あくまで','〜うちは','〜に応じて','下回る','あり得る','自体','ありつつ','引き継ぐ','束ねる','切り分ける','絞り込み','ずらす','実害','っていうか','味わい','軽微','前倒し','因果関係','照合する','遡る','引っかかる','切り替わる','〜からなる','〜を前提に','狙い','手がかり','その旨','バッチを走らせる','こだわり','防ぐ','見失う','点・件','結果が出る','その都度','申請が通る',...journeyTerms,...additions.map(s=>s.phrase)]
 const neighbors=[
@@ -308,7 +308,7 @@ const figures=[
  ['#35578b','1,1 3,1 3,3 5,3 5,1'],
  ['#873d59','1,3 1,1 5,1 5,3 3,3'],
  ['#22655d','1,1 1,3 3,3 3,1 5,1'],
- ...groups.map(g=>g.slice(4)), ...routes.map(g=>g.slice(4))
+ ...groups.map(g=>g.slice(4)), ...routes.map(g=>g.slice(4)), contactRoute.slice(4)
 ]
 function flyTo(id,button,imagine){
  const origin=button.getBoundingClientRect()
@@ -412,17 +412,18 @@ function paintSky(){
  $('pin').disabled=c===home.c
  if(all){
   // Show the new modules together, then 道のり and the original atlas.
-  const boundary=sectors.length-routes.length
+  const contact=sectors.indexOf(contactRoute)
+  const boundary=contact-routes.length
   const first=boundary-groups.length
   const label=document.createElement('div')
   label.className='skyLabel'
   label.textContent='✦  IMAGINE'
   board.append(label)
-  for(let k=boundary;k<sectors.length;k++)board.append(cluster(k))
+  for(let k=boundary;k<contact;k++)board.append(cluster(k))
   const other=document.createElement('div')
   other.className='skyLabel'
   other.textContent=copy('星座をめぐる','Constellations')
-  board.append(other)
+  board.append(other,cluster(contact))
   for(let k=first;k<boundary;k++)board.append(cluster(k))
   board.append(cluster(first-1))
   for(let k=0;k<first-1;k++)board.append(cluster(k))
@@ -717,7 +718,7 @@ function labels(){
  const names=ja?['場面','核となる意味','応用']:['Scene','Essence','Transfer']
  if(journey())names.push('✦ Imagine')
  buttons('modes',c<3?names:names.slice(1),c<3?m:m-1,i=>mode(i+(c<3?0:1)))
- const group=m!==IMAGINE && sectors.find(row=>row[3]&&(!routes.includes(row)||row[3]==='tsuku')&&row[2].includes(c))
+ const group=m!==IMAGINE && sectors.find(row=>row[3]&&!routes.includes(row)&&row[2].includes(c))
  $('route').hidden=!group
  if(group){
   const ids=group[2]
