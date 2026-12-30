@@ -5,6 +5,15 @@ from playwright.sync_api import sync_playwright
 base='https://grass.test/'
 def serve(route):
     url=route.request.url
+    if url.startswith(base+'audio/'):
+        import hashlib,json
+        clip=b'test-clip'
+        sha=hashlib.sha256(clip).hexdigest()
+        data=json.dumps({'files':{'a:ex':{'hash':sha,'source':'a.mp3'}},'type':'audio/mpeg'}).encode()
+        rev=hashlib.sha256(data).hexdigest()
+        name=url.split('/audio/')[1]
+        audio.append(name)
+        return route.fulfill(body={'latest':rev.encode(),'objects/'+sha:clip,'index/'+rev:data}[name])
     if url.startswith('https://script.google.com/'):
         pulls.append(route.request.method)
         return route.fulfill(json={'ok':True,'cards':[]},headers={'Access-Control-Allow-Origin':'*'})
@@ -15,6 +24,7 @@ def serve(route):
         return route.fulfill(path=name)
     route.abort()
 pulls=[]
+audio=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or shutil.which('chromium'))
     ctx=browser.new_context(service_workers='block')
@@ -70,4 +80,16 @@ with sync_playwright() as pw:
     p.wait_for_timeout(400)
     assert pulls==['POST','POST'],pulls
     print('OK: one pull across documents, manual sync still works')
+    p.wait_for_selector('[data-act=r2-link]')
+    p.evaluate("localStorage.setItem('grass.cloud.audio.v1',JSON.stringify({url:location.origin+'/audio',key:'fixture',mode:'manual'}))")
+    p.reload()
+    p.wait_for_selector('[data-act=r2-sync]')
+    assert p.locator('section button').first.get_attribute('data-act')=='r2-sync'
+    p.get_by_role('button',name='今すぐ同期',exact=True).click()
+    p.wait_for_function("document.querySelector('#r2-status')?.textContent.includes('受信 1 件')")
+    assert len(audio)==3 and len(pulls)==2
+    p.click('[data-act=r2-sync]')
+    p.wait_for_function("document.querySelector('#r2-status')?.textContent.includes('受信 0 件')")
+    assert len(audio)==5 and len(pulls)==2
+    print('OK: top sync only requests R2, then reuses the clip')
     browser.close()

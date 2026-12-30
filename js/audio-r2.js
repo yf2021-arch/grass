@@ -60,7 +60,15 @@ export function setupCloud(audio) {
   let busy, timer;
   const checked = slot+'.checkedAt';
   const config=()=>JSON.parse(localStorage.getItem(slot)||'null');
+  function buttonState() {
+    const btn=document.querySelector('[data-act="r2-sync"]');
+    if (btn) {
+      btn.disabled=!!busy;
+      btn.textContent=busy?'同期中…':'今すぐ同期';
+    }
+  }
   function status(msg) {
+    buttonState();
     const el=document.getElementById('r2-status');
     if (el) el.textContent=msg;
     sessionStorage.setItem(slot,msg);
@@ -87,7 +95,7 @@ export function setupCloud(audio) {
       status('同期済み · 受信 '+(result?.lastImport.written||0)+' 件');
     } catch (e) {
       if (!busy.signal.aborted) status('同期失敗 · '+e.message);
-    } finally { busy=null; schedule(600000); }
+    } finally { busy=null; buttonState(); schedule(600000); }
   }
   function stop() {
     busy?.abort();
@@ -118,17 +126,20 @@ export function setupCloud(audio) {
   function panel() {
     const cfg=config();
     const label={manual:'手動',wifi:'Wi-Fi のみ',auto:'全回線'}[cfg?.mode];
-    return '<details><summary>Cloudflare 音声 · '+(label||'未接続')+'</summary>'+
+    const main=cfg?'<button class="primary" style="width:100%" data-act="r2-sync">今すぐ同期</button>':
+      '<button class="outline" style="width:100%" data-act="r2-link">PC とペアリング</button>';
+    return main+'<p class="small" id="r2-status" role="status"></p>'+
+      '<details><summary>音声の自動同期 · '+(label||'未設定')+'</summary>'+
       '<p class="small">初回は自宅で同期してください。自動同期はアプリ使用中のみ。Wi-Fi を判別できない端末では手動で同期できます。</p>'+
-      '<button class="outline" data-act="r2-link">PC とペアリング</button>'+
-      (cfg?'<button class="outline" data-act="r2-sync">今すぐ同期</button><button class="outline" data-act="r2-mode">切替 · '+label+'</button><button class="outline" data-act="r2-off">接続解除</button>':'')+
-      '<p class="small" id="r2-status"></p></details>';
+      (cfg?'<button class="outline" data-act="r2-link">再ペアリング</button><button class="outline" data-act="r2-mode">切替 · '+label+'</button><button class="outline" data-act="r2-off">接続解除</button>':'')+
+      '</details>';
   }
   window.addEventListener('online',()=>schedule());
   document.addEventListener('visibilitychange',()=>{if (!document.hidden) schedule();});
   schedule(10000);
   return {sync,stop,connect,mode,panel,restore(){
     const el=document.getElementById('r2-status');
-    if (el) el.textContent=sessionStorage.getItem(slot)||'';
+    buttonState();
+    if (el) el.textContent=sessionStorage.getItem(slot)||(config()?'新しい音声と変更分を取得します。':'PC のペアリングコードを入力してください。');
   }};
 }
