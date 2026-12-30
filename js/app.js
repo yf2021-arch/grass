@@ -1169,13 +1169,9 @@ function renderSettings() {
       <header class="top" style="padding:28px 20px 6px"><h1>設定</h1></header>
       <main class="scroll settings">
         <section>
-          <h2>同期</h2>
+          <h2>Cloudflare R2 · カードの音声</h2>
           <div class="group">
-            <div class="kv"><span>最終同期</span><b>${S.settings.demo ? 'デモ中' : timeLabel(st?.at)}</b></div>
-            <div class="kv"><span>未送信の評価</span><b>${S.outbox}件</b></div>
-            <div class="kv"><span>カード</span><b>${S.cards.length}枚</b></div>
-            ${st && st.ok === false && !S.settings.demo ? `<p class="msg err">${esc(st.error)}</p>` : ''}
-            <button class="outline" data-act="sync" data-sync-btn ${configured() && !S.settings.demo ? '' : 'aria-disabled="true"'}>${ICON.sync}${S.syncing ? '同期中…' : '今すぐ同期'}</button>
+            <div id="r2-panel">準備中…</div>
           </div>
         </section>
 
@@ -1205,7 +1201,6 @@ function renderSettings() {
           <h2>カードの音声</h2>
           <div class="group">
             ${cardAudioStatus()}
-            <div id="r2-panel"></div>
             <input type="file" id="ca-file" class="sr" tabindex="-1" aria-hidden="true">
             <button class="outline" data-act="ca-drive" ${S.ui.caBusy || !configured() || S.settings.demo ? 'disabled' : ''}>Drive から同期</button>
             <p class="small" id="ca-progress">${S.ui.caBusy ? esc(S.ui.caBusy) : configured() && !S.settings.demo ? '変更・不足分だけを保存します。起動時の自動転送はありません。' : '先にシートに接続してください。'}</p>
@@ -1231,6 +1226,13 @@ function renderSettings() {
 
         <section>
           <h2>Google シート・Drive 接続</h2>
+          <div class="group">
+            <div class="kv"><span>シート最終同期</span><b>${S.settings.demo ? 'デモ中' : timeLabel(st?.at)}</b></div>
+            <div class="kv"><span>未送信の評価</span><b>${S.outbox}件</b></div>
+            <div class="kv"><span>カード</span><b>${S.cards.length}枚</b></div>
+            ${st && st.ok === false && !S.settings.demo ? `<p class="msg err">${esc(st.error)}</p>` : ''}
+            <button class="outline" data-act="sync" data-sync-btn ${configured() && !S.settings.demo ? '' : 'disabled'}>${ICON.sync}${S.syncing ? '同期中…' : 'シートを同期'}</button>
+          </div>
           <p class="small" id="sheet-status">${sheetStatus()} · ${matchMedia('(display-mode: standalone)').matches ? 'PWA' : 'ブラウザ'}</p>
           <form class="group" data-form="conn">
             <div class="kv"><span>この端末の接続情報</span><b>${configured() ? '保存済み' : '見つかりません'}</b></div>
@@ -1267,8 +1269,10 @@ function cardAudioStatus() {
   setTimeout(async () => {
     const el=document.getElementById('r2-panel');
     if (!el) return;
-    el.innerHTML=(await initCloud()).panel();
-    cloud.restore();
+    try {
+      el.innerHTML=(await initCloud()).panel();
+      cloud.restore();
+    } catch { el.textContent='音声設定を読み込めません。アプリを開き直してください。'; }
   },0);
   const h = cardAudio.info();
   const msg = S.ui.caMsg ? `<p class="msg ${S.ui.caMsg.ok ? 'ok' : 'err'}">${esc(S.ui.caMsg.text)}</p>` : '';
