@@ -1,14 +1,4 @@
-// Every drawing is a pure function of the current line's playback position.
-const ink='#143c45', teal='#147269', coral='#d64839', gold='#ffd17e', mint='#a5ead1', paper='#fff8e9'
-const range=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
-const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`
-const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
-const path=(d,c,w=0)=>`<path d="${d}" fill="${w?'none':c}" stroke="${c}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${w}"/>`
-const text=(x,y,s,n=24,c=ink)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-size="${n}" font-weight="700" font-family="system-ui,sans-serif">${s}</text>`
-const group=(x,y,body,opacity=1,scale=1)=>`<g transform="translate(${x} ${y}) scale(${scale})" opacity="${opacity}">${body}</g>`
-const bg=c=>box(0,0,480,300,c)
-const tick=(x,y)=>dot(x,y,18,teal)+path(`M${x-9} ${y}l6 6 12-14`,paper,4)
+import {ink,teal,coral,gold,mint,paper,range,many,box,dot,path,text,group,bg,tick} from './art.js'
 function meet(t){
  const walk=range(t,0,.77),turn=range(t,.77,1)
  const tree=(x,y)=>dot(x+3,y+4,19,'#8abdad')+dot(x,y,18,'#54a080')+dot(x-4,y-5,10,'#79c39a')

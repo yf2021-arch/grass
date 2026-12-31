@@ -1,7 +1,7 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする。
 // アプリを更新したら VERSION を上げる（古いキャッシュは自動で消える）。
 
-const VERSION = 'grass-v1.60.0';
+const VERSION = 'grass-v1.61.0';
 self.addEventListener('message', event => {
   if (event.data === 'grass:get-version') {
     event.source?.postMessage({ type: 'grass:version', version: VERSION.slice('grass-'.length) });
@@ -11,7 +11,7 @@ self.addEventListener('message', event => {
 const SHELL = [
   './',
   './index.html',
-  './duo.html', './css/duo.css', './js/duo/player.js', './js/duo/pictures.js', './js/duo/second.js', './js/duo/dialogues.js',
+  './duo.html', './css/duo.css', './js/duo/player.js', './js/duo/pictures.js', './js/duo/art.js', './js/duo/second.js', './js/duo/third.js', './js/duo/dialogues.js',
   './theater.html', './css/theater.css', './js/theater.js',
   './js/theater-deck.js', './js/theater-cues.js', './js/atlas-art.js',
   './essence.html',

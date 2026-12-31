@@ -12,6 +12,12 @@ const jobs=new Set(lessonJobs().map(j=>j.key))
 const rows=source('js/essence-lessons.js').split('\n').filter(l=>l.startsWith(' ["Duo",')).map(l=>JSON.parse(l.trim().slice(0,-1)))
 assert.equal(rows.length,scenes.length)
 assert(scenes.every(s=>['work','life'].includes(s.set)&&Number.isInteger(s.batch)))
+const batch=scenes.filter(s=>s.batch===3)
+assert.equal(batch.length,18)
+const terms=new Set(batch.flatMap(s=>s.terms))
+for(const key of ['さえ','ですら','区別をつける','区別がつく','取ってくる','ああいう','立ち上がる','～につき','～にあたって','累積','洗い出す','改める','必要以上','いくつもの','みなす','をもって','塊','軒並み','～に縛られる','～に通じる','～つつ']){
+ assert(terms.has(key),key)
+}
 assert(!talkScenes.some(r=>r[0]==='Duo'))
 const slots=[[3,5,10],[4,6]]
 const roles=slots.map(indices=>new Set([...talkScenes,...rows].flatMap(r=>indices.map(i=>r[i].replace(/[【】]/g,'').trim()))))
@@ -21,8 +27,14 @@ for(const [index,s] of scenes.entries()){
   const key=spoken(row),role=((s.first||0)+turn)%2
   assert(jobs.has(key)&&roles[role].has(key)&&!roles[1-role].has(key),key)
   const [,drawing,start,end]=row
+  assert(0<=start&&start<=1&&0<=end&&end<=1,key)
+  if(s.batch===3){
+   assert.equal(start,turn?s.lines[turn-1][3]:0)
+   assert.equal(s.lines.at(-1)[3],1)
+  }
   for(const t of [start,(start+end)/2,end]){
    const svg=picture(drawing,t)
+   for(const [,r] of svg.matchAll(/<circle [^>]*?\br="([^"]*)"/g))assert(Number(r)>=0,key)
    assert(svg.startsWith('<svg')&&!/NaN|Infinity|="undefined"/.test(svg),key)
   }
  }

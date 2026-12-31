@@ -1,3 +1,4 @@
+import {third} from './third.js'
 import {second} from './second.js'
 import {drawings,gradients} from '../life-scenes.js'
 import {bridge} from '../last-seat-art.js'
@@ -14,6 +15,7 @@ function crossing(t){
 }
 const parked=drawings.parking(1).split('<g transform="translate(0 0)"')[0]
 export function picture(key,t){
+ if(Object.hasOwn(third,key))return frame(480,300,third[key](t))
  if(Object.hasOwn(second,key))return frame(480,300,second[key](t))
  if(key==='cross')return crossing(t)
  if(key==='correct'){
