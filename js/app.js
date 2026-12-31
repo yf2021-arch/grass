@@ -487,6 +487,7 @@ function renderToday() {
             <span class="t"><b>シアター · 自動再生</b><span>絵と大きな字幕で聞く · 星図、日記、会話など</span></span>
             <span class="n">${ICON.chevron}</span>
           </a>
+          <a class="row-link" href="./duo.html"><span class="t"><b>ふたりの会話</b><span>日常と仕事の10話 · 返事の練習</span></span><span class="n">${ICON.chevron}</span></a>
           <a class="row-link" href="#/repro">
             <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
             <span class="n">${ICON.chevron}</span>
@@ -1097,6 +1098,19 @@ function renderDetail(id) {
       </main>
     </div>`;
   const pictures=document.getElementById('cardPictures');
+  import('./duo/dialogues.js').then(({scenes})=>{
+    if(!pictures?.isConnected)return;
+    const normalize=v=>v.normalize('NFKC').replace(/[〜~、…\s]/g,'');
+    const term=normalize(val(card,'表現'));
+    scenes.forEach((scene,i)=>{
+      if(!term||!scene.terms.some(t=>normalize(t)===term))return;
+      const a=document.createElement('a');
+      a.className='row-link';
+      a.href='./duo.html#episode-'+(i+1);
+      a.textContent='ふたりの会話 · '+scene.title+'　▶';
+      pictures.append(a);
+    });
+  }).catch(()=>{});
   Promise.all([import('./life-links.js'),import('./life-deck.js')]).then(([{scenesForTerm,sceneLink},{scenes}])=>{
     if(!pictures?.isConnected)return;
     const ids=scenesForTerm(card['表現']);

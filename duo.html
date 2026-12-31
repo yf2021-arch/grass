@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2229">
+<title>ふたりの会話 · Grass Theater</title>
+<link rel="stylesheet" href="./css/duo.css">
+<main id="home">
+ <header><a href="./theater.html" style="color:inherit;text-decoration:none">‹ シアター</a><b><svg viewBox="0 0 28 28"><path d="M12 26Q8 11 26 3Q28 20 12 26M11 25Q0 23 1 9Q13 12 11 25" fill="currentColor"/></svg>GRASS</b><span>THEATER　/　DUO</span></header>
+ <div class="intro">
+  <div id="poster"></div>
+  <div class="introtext">
+   <div class="eyebrow">会話　 ·　 24 のことば</div>
+   <h1>ふたりの会話</h1>
+   <p id="desc">川辺の散歩から、職場のやりとりまで。</p>
+   <div class="row">
+    <label>番組<select id="set"><option value="all">全10話</option><option value="life">日常の5話</option><option value="work">仕事の5話</option></select></label>
+    <label>速さ<select id="rate"><option value=".8">0.8 倍</option><option selected value="1">1.0 倍</option><option value="1.15">1.15 倍</option></select></label>
+   </div>
+   <label class="check"><input type="checkbox" id="wait">返事の前に 4 秒待つ</label>
+   <button id="begin" class="primary">▶　続けて聞く</button>
+   <small id="sound"></small>
+   <label class="check" style="font-size:14px;cursor:pointer">＋ 端末の音声ファイルを開く<input id="pack" type="file" accept=".html" hidden></label><small id="message" role="status"></small>
+  </div>
+ </div>
+ <section class="library">
+  <h2>一話ずつ聞く</h2>
+  <div id="episodes"></div>
+ </section>
+</main>
+<section id="show" hidden>
+ <div id="top"><button id="exit" aria-label="一覧に戻る">‹ 一覧</button><span id="title"></span><span id="counter"></span></div>
+ <div id="stage">
+  <div id="view"><div id="art"></div></div>
+  <div id="speech">
+   <div id="cast"><div id="yui"></div><div id="sota"></div></div>
+   <div id="words"><div id="line"></div></div>
+   <div id="info"></div>
+  </div>
+ </div>
+ <nav id="controls">
+  <button id="previous" aria-label="前のセリフ">❮</button>
+  <button id="again" aria-label="この会話をもう一度">↻<small>一話</small></button>
+  <button id="pause" aria-label="一時停止">Ⅱ</button>
+  <button id="expand" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+  <button id="next" aria-label="次のセリフ">❯</button>
+ </nav>
+</section>
+<script type="module" src="./js/duo/player.js"></script>
+</html>
