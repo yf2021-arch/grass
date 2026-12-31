@@ -487,7 +487,7 @@ function renderToday() {
             <span class="t"><b>シアター · 自動再生</b><span>絵と大きな字幕で聞く · 星図、日記、会話など</span></span>
             <span class="n">${ICON.chevron}</span>
           </a>
-          <a class="row-link" href="./duo.html"><span class="t"><b>ふたりの会話</b><span>日常と仕事の36話 · 返事の練習</span></span><span class="n">${ICON.chevron}</span></a>
+          <a class="row-link" href="./duo.html"><span class="t"><b>ふたりの会話</b><span>日常と仕事の50話 · 返事の練習</span></span><span class="n">${ICON.chevron}</span></a>
           <a class="row-link" href="#/repro">
             <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
             <span class="n">${ICON.chevron}</span>
