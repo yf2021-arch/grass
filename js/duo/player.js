@@ -68,26 +68,60 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)cache.load().then(voices).catch(()=>{})
 })
 synth?.addEventListener?.('voiceschanged',voices)
+const selected=Number(location.hash.match(/^#episode-(\d+)$/)?.[1])-1
+if(data[selected])$('set').add(new Option(data[selected].title,'selected',true,true))
+const selection=()=>$('set').value==='selected'?[selected]:
+ data.map((_,i)=>i).filter(i=>matches(data[i],$('set').value))
 function poster(){
- if($('set').value==='new')return $('poster').innerHTML=picture(data.find(s=>s.batch===latest).lines[0][1],.82)
- if($('set').value==='selected')return $('poster').innerHTML=picture(data[Number(location.hash.split('-')[1])-1].lines[0][1],.52)
- $('poster').innerHTML=$('set').value==='work'?picture('observed',1):picture('cross',.52)
+ const set=$('set').value
+ const scene=data[selection()[0]]
+ const single=set==='selected'
+ $('begin').textContent=single?'▶　'+scene.title:'▶　続けて聞く'
+ $('desc').textContent=single?scene.terms.join(' · '):'川辺の散歩から、職場のやりとりまで。'
+ $('poster').innerHTML=set==='work'?picture('observed',1):
+  picture(scene.lines[0][1],scene.poster??(set==='new' ? .82 : .52))
 }
-poster()
-$('set').onchange=poster
-data.forEach((s,i)=>{
- const b=document.createElement('button')
- b.className='episode'
- const n=document.createElement('strong'),box=document.createElement('span'),title=document.createElement('b'),hint=document.createElement('small'),icon=document.createElement('i')
- title.textContent=s.title
- hint.textContent=s.terms.join(' · ')
- n.textContent=pad(i)
- icon.textContent='▶'
- box.append(title,hint)
- b.append(n,box,icon)
- b.onclick=()=>begin([i])
- $('episodes').append(b)
-})
+function scriptFor(scene){
+ const script=document.createElement('div')
+ script.className='script'
+ scene.lines.forEach(([line],n)=>{
+  const role=((scene.first||0)+n)%2
+  const row=document.createElement('p'),who=document.createElement('b'),words=document.createElement('span')
+  row.dataset.role=role
+  who.textContent=names[role]
+  line.split(/[【】]/).forEach((chunk,i)=>{
+   if(i%2===0){words.append(chunk);return}
+   const focus=document.createElement('mark')
+   focus.textContent=chunk
+   words.append(focus)
+  })
+  row.append(who,words)
+  script.append(row)
+ })
+ return script
+}
+function episodes(){
+ $('episodes').replaceChildren(...selection().map(i=>{
+  const s=data[i],article=document.createElement('article')
+  const b=document.createElement('button')
+  b.className='episode'
+  const n=document.createElement('strong'),box=document.createElement('span'),title=document.createElement('b'),hint=document.createElement('small'),icon=document.createElement('i')
+  title.textContent=s.title
+  hint.textContent=s.terms.join(' · ')
+  n.textContent=pad(i)
+  icon.textContent='▶'
+  box.append(title,hint)
+  b.append(n,box,icon)
+  b.onclick=()=>begin([i])
+  article.append(b)
+  if($('script').checked)article.append(scriptFor(s))
+  return article
+ }))
+}
+function refresh(){poster();episodes()}
+$('set').onchange=refresh
+$('script').onchange=episodes
+refresh()
 let list=[],pos=0,turn=0,job,paused=true,lock,hide,rate=1
 const active=()=>!show.hidden&&!paused
 function fit(){
@@ -335,7 +369,7 @@ function begin(ids){
  state(false)
  play()
 }
-$('begin').onclick=()=>begin(data.map((_,n)=>n).filter(n=>matches(data[n],$('set').value)))
+$('begin').onclick=()=>begin(selection())
 $('exit').onclick=exit
 $('pause').onclick=toggle
 $('again').onclick=()=>{turn=0;state(false);play()}
@@ -354,23 +388,3 @@ document.addEventListener('keydown',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active())toggle()})
 window.addEventListener('pagehide',()=>{if(!show.hidden)exit()})
-const selected=location.hash.match(/^#episode-(\d+)$/)
-if(selected&&data[Number(selected[1])-1]){
- const i=Number(selected[1])-1
- const all=$('begin').onclick
- const button=$('episodes').children[i]
- button.style.background='#24514e'
- $('episodes').prepend(button)
- $('begin').textContent='▶　'+data[i].title
- $('begin').onclick=()=>begin([i])
- $('desc').textContent=data[i].terms.join(' · ')
- $('poster').innerHTML=picture(data[i].lines[0][1],.52)
- $('set').add(new Option(data[i].title,'selected',true,true))
- $('set').onchange=()=>{
-  const single=$('set').value==='selected'
-  $('begin').textContent=single?'▶　'+data[i].title:'▶　続けて聞く'
-  $('begin').onclick=single?()=>begin([i]):all
-  $('desc').textContent=single?data[i].terms.join(' · '):'川辺の散歩から、職場のやりとりまで。'
-  poster()
- }
-}
