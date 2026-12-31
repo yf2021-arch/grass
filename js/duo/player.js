@@ -2,18 +2,35 @@ import {face} from '../lab-art.js'
 import {phrases,cuts,weight} from '../theater-cues.js'
 import {picture} from './pictures.js'
 const $=id=>document.getElementById(id)
-import {scenes as data} from './dialogues.js'
+import {createCardAudio} from '../cardaudio.js'
+import * as store from '../store.js'
+import {skipLead,LEAD_SEC} from '../lead.js'
+import {scenes as data,spoken} from './dialogues.js'
 const audio={}
 const media=new Audio(),synth=window.speechSynthesis,show=$('show'),line=$('line'),art=$('art')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const names=['ユイ','ソウタ']
 const pad=x=>String(x+1).padStart(2,'0')
-const plain=t=>t.replace(/[【】]/g,'')
-let embedded=false
+const cache=createCardAudio({store})
+const lesson='ES-atlas'
+const latest=Math.max(...data.map(s=>s.batch))
+const matches=(s,set)=>set==='all'||(set==='new'?s.batch===latest:s.set===set)
+for(const option of $('set').options){
+ const label={all:'全',new:'新着 ',life:'日常の',work:'仕事の'}[option.value]
+ option.textContent=label+data.filter(s=>matches(s,option.value)).length+'話'
+}
+$('termCount').textContent=new Set(data.flatMap(s=>s.terms)).size
+const cues=data.flatMap(s=>s.lines.map(spoken))
+const ready=cache.load().catch(()=>{})
 const local=()=>synth?.getVoices().filter(v=>v.localService&&/^ja(-|_|$)/i.test(v.lang))||[]
 const voices=()=>{
  const list=local()
- $('sound').textContent=embedded?'AivisSpeech　·　2つの音声を収録済み':list.length>=2?'端末の日本語音声　·　2人':list.length?'端末の日本語音声　·　1人分を調整':'日本語音声なし　·　字幕で再生'
+ const synced=cues.filter(key=>cache.has(lesson,key)).length
+ const parts=[]
+ if(audio.clips)parts.push('AivisSpeech '+audio.clips.length+'話')
+ if(synced)parts.push('同期音声 '+synced+' / '+cues.length)
+ if(synced<cues.length&&audio.clips?.length!==data.length)parts.push(list.length>=2?'端末の日本語音声　·　2人':list.length?'端末の日本語音声　·　1人分を調整':'日本語音声なし　·　字幕で再生')
+ $('sound').textContent=parts.join('　·　')
 }
 $('yui').innerHTML=face(0)+names[0]
 $('sota').innerHTML=face(1)+names[1]
@@ -31,24 +48,28 @@ $('pack').onchange=async e=>{
    return JSON.parse(html.slice(index+start.length).split('</script>',1)[0])
   }
   const rows=read('episodesData'),{clips}=read('soundData')
-  if(!Array.isArray(clips)||clips.length!==data.length)throw Error()
-  data.forEach((s,i)=>{
-   if(s.first!==rows[i].first||!Array.isArray(clips[i])||clips[i].length!==s.lines.length)throw Error()
+  if(!Array.isArray(rows)||!Array.isArray(clips)||clips.length!==rows.length||!clips.length||clips.length>data.length)throw Error()
+  data.slice(0,clips.length).forEach((s,i)=>{
+   if(s.first!==rows[i].first||rows[i].lines.length!==s.lines.length||!Array.isArray(clips[i])||clips[i].length!==s.lines.length)throw Error()
    s.lines.forEach(([text],n)=>{
     const url=clips[i][n]
     if(text!==rows[i].lines[n][0]||typeof url!=='string'||!/^data:audio\/wav;base64,UklGR[A-Za-z0-9+/]+=*$/.test(url))throw Error()
    })
   })
   audio.clips=clips
-  embedded=true
   voices()
   $('message').textContent='この画面を閉じるまで端末の音声を使います。'
  }catch{$('message').textContent='対応する Grass-Duo-Voiced.html を選んでください。'}
  e.target.value=''
 }
 voices()
+ready.then(voices)
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)cache.load().then(voices).catch(()=>{})
+})
 synth?.addEventListener?.('voiceschanged',voices)
 function poster(){
+ if($('set').value==='new')return $('poster').innerHTML=picture(data.find(s=>s.batch===latest).lines[0][1],.82)
  if($('set').value==='selected')return $('poster').innerHTML=picture(data[Number(location.hash.split('-')[1])-1].lines[0][1],.52)
  $('poster').innerHTML=$('set').value==='work'?picture('observed',1):picture('cross',.52)
 }
@@ -122,6 +143,7 @@ function clear(){
  cancelAnimationFrame(j.frame)
  media.onended=media.onerror=null
  media.pause()
+ if(j.url)URL.revokeObjectURL(j.url)
  if(j.voice)synth.cancel()
 }
 function later(j,fn,ms){
@@ -146,7 +168,8 @@ function animate(j){
  if(job!==j||!active()||j.finished)return
  const now=performance.now()
  if(now-j.lastTime>44){
-  const pos=j.file?(media.currentTime-.18)/Math.max(.15,(media.duration||1)-.32):
+  const lead=j.url?LEAD_SEC:.18
+  const pos=j.file?(media.currentTime-lead)/Math.max(.15,(media.duration||1)-lead-.14):
     (now-j.start)/j.estimate+(j.offset||0)
   frame(j,Math.max(0,Math.min(.999,pos)))
   j.lastTime=now
@@ -167,7 +190,7 @@ function fallback(j,silent=false){
  media.pause()
  j.file=false
  const all=local(),voice=!silent&&(all[j.person]||all[0])
- const text=j.row[4]||plain(j.row[0])
+ const text=spoken(j.row)
  j.start=performance.now()
  j.offset=0
  j.estimate=Math.max(1900,weight(text)*150)/rate
@@ -220,16 +243,27 @@ function play(offer=false){
  $('title').textContent=pad(i)+'　'+scene.place
  $('counter').textContent=(turn+1)+' / '+scene.lines.length
  $('info').textContent=scene.title
- const file=audio.clips?.[i]?.[turn]
- const speak=()=>{
+ const speak=async()=>{
   j.waiting=false
   $('info').textContent=scene.title
   j.edges=caption(j.row[0])
   frame(j,-1)
   fit()
+  let file=audio.clips?.[i]?.[turn]
+  if(!file){
+   await ready
+   if(job!==j||!active())return
+   file=await cache.url(lesson,spoken(j.row)).catch(()=>null)
+   if(job!==j||!active()){
+    if(file)URL.revokeObjectURL(file)
+    return
+   }
+   j.url=file
+  }
   if(!file){fallback(j);return}
   j.file=true
   media.src=file
+  if(j.url)skipLead(media)
   runFile(j)
  }
  if(offer&&turn%2===1&&$('wait').checked){
@@ -301,7 +335,7 @@ function begin(ids){
  state(false)
  play()
 }
-$('begin').onclick=()=>begin(data.map((_,n)=>n).filter(n=>$('set').value==='all'||($('set').value==='life'?n<5:n>=5)))
+$('begin').onclick=()=>begin(data.map((_,n)=>n).filter(n=>matches(data[n],$('set').value)))
 $('exit').onclick=exit
 $('pause').onclick=toggle
 $('again').onclick=()=>{turn=0;state(false);play()}
