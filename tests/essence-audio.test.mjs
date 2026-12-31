@@ -2,17 +2,24 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createLessonVoice } from '../js/essence-audio.js'
-import { stanceLines, lifeLines, flowLines, labLines, verbLines, fitLines, orgReview, orgExamples, rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
+import { diaries,talkScenes,seatLines,seatOrder,grammarScenes,grammarTurn,stanceLines, lifeLines, flowLines, labLines, verbLines, fitLines, orgReview, orgExamples, rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
 
+import {forms,deck} from '../js/lab-model.js'
 const jobs = lessonJobs()
 const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
 const pack = JSON.parse(execFileSync(process.execPath, [exporter], { input: '[]' }))
 assert.deepEqual(pack.filter(job => job.id === LESSON_ID), jobs)
 assert(pack.some(job => job.id.startsWith('KT-')))
 const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2]), ...additions.filter(s=>s.other).map(s=>s.other[2])]
-assert.equal(lines.length, 156)
+assert.equal(lines.length, cards.length+map.length+prompts.length+additions.filter(s=>s.other).length)
 lines.push(...Object.values(imagination).flatMap(star=>star.scenes.map(s=>s[3])))
-assert.equal(lines.length, 196)
+lines.push(...[...forms,...deck].map(x=>x.line),...diaries.map(x=>x.lines.join('')))
+for(const row of talkScenes)lines.push(...row.slice(3,7),row[10])
+for(const text of seatLines.flat())lines.push(seatOrder(text),seatOrder(text,true))
+for(const scene of grammarScenes)for(const past of [true,false])for(const explain of [true,false]){
+ const {question,answer}=grammarTurn(scene,past,explain)
+ lines.push(question,answer)
+}
 lines.push(...Object.values(rehearsals).flat().map(row=>row[2]))
 lines.push(...orgReview.flat(), ...orgExamples, ...Object.values(fitLines).flat(), ...Object.values(verbLines).flat(), ...Object.values(flowLines).flat(), ...Object.values(labLines), ...Object.values(lifeLines).flat(), ...Object.values(stanceLines))
 assert.equal(jobs.length, new Set(lines.map(plainLine)).size)

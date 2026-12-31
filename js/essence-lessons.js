@@ -999,6 +999,11 @@ export const walkDiary = [
  '人目を気にしていたのは、なぜか僕のほうだった。',
  '二周目は、少し遠回りした。'
 ]
+// One audio key per diary. Each sentence points to an existing From Life drawing.
+export const diaries = [{
+ title:'周りが見えない二人', lines:walkDiary,
+ scenes:['lawnLap','lawnLap','lostInKiss','lawnLap','lostInKiss','lostInKiss','secondLap']
+}]
 export const lifeLines = {
  lawnLap:['僕は芝生の【周りを歩いていた】。','芝生の周りを【一周した】。'],
  lostInKiss:['二人には、もう【周りが見えていなかった】。','すっかり【二人の世界に入っていた】。'],
@@ -1328,7 +1333,7 @@ function lessonJobs() {
   lines.push(labForm(word,{want:bits&1,negative:bits&2,past:bits&4,explain:bits&8}).line)
  }
  for(const row of talkScenes) lines.push(...row.slice(3,7),row[10])
- lines.push(walkDiary.join(''))
+ for(const diary of diaries) lines.push(diary.lines.join(''))
  lines.push(...labCases().map(c=>c.line))
  for(const line of seatLines.flat()) lines.push(seatOrder(line),seatOrder(line,true))
  for(const scene of grammarScenes) for(const past of [false,true]) for(const explain of [false,true]) {
