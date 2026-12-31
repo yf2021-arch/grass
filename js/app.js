@@ -483,6 +483,10 @@ function renderToday() {
             <span class="t"><b>散歩モード</b><span>画面を見ずに聞く：単語（例文→表現→例文）・話す・答えた聴解${walk?.active() ? '（再生中）' : ''}</span></span>
             <span class="n"><span id="walk-count"></span> ${ICON.chevron}</span>
           </a>
+          <a class="row-link" href="./theater.html">
+            <span class="t"><b>シアター · 自動再生</b><span>絵と大きな字幕で聞く · 星図、日記、会話など</span></span>
+            <span class="n">${ICON.chevron}</span>
+          </a>
           <a class="row-link" href="#/repro">
             <span class="t"><b>REPRO 01 · The empty subpage</b><span>田中さんと不具合調査 · 英語から日本語へ</span></span>
             <span class="n">${ICON.chevron}</span>

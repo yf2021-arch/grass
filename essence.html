@@ -157,6 +157,7 @@ body:has(#studio[open]){overflow:hidden}
 <dialog id=sky aria-labelledby=skyTitle>
 <div class="bar top"><span id=skyTitle></span><button id=returnBase onclick="goHome()"></button><button aria-label="Close" onclick="document.getElementById('sky').close()">✕</button></div>
 <nav><button id=allTab onclick="skyMode('all')"></button><button id=nearTab onclick="skyMode('near')"></button><button id=recallStart>Recall</button></nav>
+<a class="skyMission" href="./theater.html#stars"><b>▶ THEATER</b><span>星図を自動再生</span>→</a>
 <a class="skyMission" href="./life.html#review"><b>RECALL</b><span>今日の復習 · カードの点検</span>→</a>
 <a class="skyMission" id="lifeMission" href="./life.html"><b>✦ FROM LIFE</b><span id="lifeLabel">絵を見て自分の言葉で</span>→</a>
 <a class="skyMission" id="flowMission" href="./flow.html"><b>✦ FLOW</b><span id="flowLabel">流れと詰まりの実験</span>→</a>
@@ -239,4 +240,4 @@ body:has(#studio[open]){overflow:hidden}
 </dialog>
 </div>
 <section id=finish hidden></section></main>
-<script type="module" src="./js/essence.js?v=1.55.0"></script></html>
+<script type="module" src="./js/essence.js?v=1.58.0"></script></html>

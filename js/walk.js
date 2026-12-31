@@ -268,6 +268,7 @@ export function createWalk({ app, esc, nav, store, todayStr, ICON, cards, isDue,
     else if (s.card && !c.card) hints.push(s.scope === 'due' ? '単語：今日の復習で音声のあるカードがありません。「学習中ぜんぶ」にすると増えます' : '単語：音声のあるカードがありません');
     if (s.quiz && !c.quiz) hints.push('聴解：BJT 対策の「練習」で一度答えた問題だけが入ります（まだ解いていない問題は、初回の結果を守るため入れません）');
     return `
+      <a class="row-link" href="./theater.html"><span class="t"><b>▶ シアター</b><span>画面を見ながら聞く · 絵と大きな字幕</span></span></a>
       <section class="card-box" aria-label="流すもの">
         <p class="label">流すもの</p>
         <p class="small"><a href="#/bjt/learn">BJT 学習のながら読み上げへ</a>（端末の日本語音声・画面オン）</p>

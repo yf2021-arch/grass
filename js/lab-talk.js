@@ -2,7 +2,7 @@ import {talkScenes,LESSON_ID} from './essence-lessons.js?v=1.56.0'
 import {createLessonVoice} from './essence-audio.js'
 import {createCardAudio} from './cardaudio.js'
 import * as store from './store.js'
-import {face,prop} from './lab-art.js'
+import {face,talkArt as art} from './lab-art.js'
 
 const $=id=>document.getElementById(id)
 const nav=document.querySelector('nav'), stage=$('stage'), listen=$('listen')
@@ -13,8 +13,6 @@ const voice=createLessonVoice(async text=>{
  return cache.url(LESSON_ID,text).catch(()=>null)
 },listen,$('status'))
 const topics=['けど','受け身','使役']
-const pictures=['🎫','🍻','☕','🗓️','🍜','☔','💻','🚃','👏','🍳','🎹','🕚','📖','📎','📝']
-const art=i=>[3,6,8,9,11,12,14,15,16].includes(i)?prop(({3:'clock',6:'paper',8:'star',9:'pan',11:'clock',12:'book',14:'paper',15:'clock',16:'paper'})[i]):'<svg aria-hidden="true" viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="#eaf2e9"/><text x="30" y="41" font-size="30" text-anchor="middle">'+pictures[i===17?10:i]+'</text></svg>'
 let topic=topics[0],row,group,ears=false,role=0,revealed=false,options=false,order=[],queue=0
 function stop(){
  queue++

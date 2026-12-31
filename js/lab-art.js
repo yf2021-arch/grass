@@ -31,3 +31,6 @@ const props={
  star:()=>path('M60 6L75 42 114 43 83 69 94 109 60 86 26 109 37 69 6 43 45 42Z',gold)+path('M44 61Q60 84 76 61','none',ink,4)
 }
 export function prop(id){return svg('120 120',props[id]())}
+
+const pictures=['🎫','🍻','☕','🗓️','🍜','☔','💻','🚃','👏','🍳','🎹','🕚','📖','📎','📝']
+export const talkArt=i=>[3,6,8,9,11,12,14,15,16].includes(i)?prop(({3:'clock',6:'paper',8:'star',9:'pan',11:'clock',12:'book',14:'paper',15:'clock',16:'paper'})[i]):'<svg aria-hidden="true" viewBox="0 0 60 60"><circle cx="30" cy="30" r="30" fill="#eaf2e9"/><text x="30" y="41" font-size="30" text-anchor="middle">'+(pictures[i===17?10:i]??'💬')+'</text></svg>'

@@ -84,7 +84,7 @@ function play(){
 }
 function diaryView(open=false){
  return `<details ${open?'open':''}><summary>${open?'':'<span lang="ja">二周目の散歩</span> · '}整篇朗读</summary>
- <div class="row"><span class="tag" lang="ja">周りが見えない二人</span><button class="quiet" data-diary>▶ Listen</button></div>
+ <div class="row"><span class="tag" lang="ja">周りが見えない二人</span><a href="./theater.html#diary" style="color:inherit">▶ シアター</a><button class="quiet" data-diary>▶ Listen</button></div>
  <div id="diaryStatus" role="status" class="muted"></div>
  <div lang="ja" class="jp">${walkDiary.map(s=>'<p>'+s+'</p>').join('')}</div></details>`
 }
