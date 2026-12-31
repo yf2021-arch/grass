@@ -5,6 +5,7 @@ import { createLessonVoice } from '../js/essence-audio.js'
 import { diaries,talkScenes,seatLines,seatOrder,grammarScenes,grammarTurn,stanceLines, lifeLines, flowLines, labLines, verbLines, fitLines, orgReview, orgExamples, rehearsals, imagination, additions, cards, map, prompts, LESSON_ID, plainLine, lessonJobs } from '../js/essence-lessons.js'
 
 import {forms,deck} from '../js/lab-model.js'
+import {scenes,spoken as duoText} from '../js/duo/dialogues.js'
 const jobs = lessonJobs()
 const exporter = fileURLToPath(new URL('../tools/export_pack_drill.mjs', import.meta.url))
 const pack = JSON.parse(execFileSync(process.execPath, [exporter], { input: '[]' }))
@@ -14,6 +15,7 @@ const lines = [...cards.map(r=>r[2]), ...map.map(r=>r[4]), ...prompts.map(r=>r[2
 assert.equal(lines.length, cards.length+map.length+prompts.length+additions.filter(s=>s.other).length)
 lines.push(...Object.values(imagination).flatMap(star=>star.scenes.map(s=>s[3])))
 lines.push(...[...forms,...deck].map(x=>x.line),...diaries.map(x=>x.lines.join('')))
+lines.push(...scenes.flatMap(s=>s.lines.map(duoText)))
 for(const row of talkScenes)lines.push(...row.slice(3,7),row[10])
 for(const text of seatLines.flat())lines.push(seatOrder(text),seatOrder(text,true))
 for(const scene of grammarScenes)for(const past of [true,false])for(const explain of [true,false]){

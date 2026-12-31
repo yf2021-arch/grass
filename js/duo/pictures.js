@@ -1,7 +1,8 @@
+import {second} from './second.js'
 import {drawings,gradients} from '../life-scenes.js'
 import {bridge} from '../last-seat-art.js'
-import {starArt} from '../essence-stars.js'
-import {rehearsalArt} from '../essence-rehearse.js'
+import {starArt} from '../essence-stars.js?v=1.52.0'
+import {rehearsalArt} from '../essence-rehearse.js?v=1.41.0'
 const frame=(w,h,body)=>'<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>'
 const clamp=n=>Math.max(0,Math.min(1,n))
 const river=bridge().split('<path d="M310 88')[0]+'</svg>'
@@ -13,6 +14,7 @@ function crossing(t){
 }
 const parked=drawings.parking(1).split('<g transform="translate(0 0)"')[0]
 export function picture(key,t){
+ if(Object.hasOwn(second,key))return frame(480,300,second[key](t))
  if(key==='cross')return crossing(t)
  if(key==='correct'){
   const inwards=clamp((t-.22)/.73)

@@ -617,3 +617,12 @@ if (/^audioUpload/.test(action)) return audioUploadApi_(action, payload);
 日記は js/essence-lessons.js の diaries に title、lines、scenes を登録します。各文に対応する From Life の絵の ID を指定してください。音声キーは全文を連結したものです。新しい種類の番組は js/theater-deck.js の programs に追加します。新規ファイルは sw.js の SHELL にも追加してください。
 
 公開前に node tests/theater.test.mjs と node tests/essence-audio.test.mjs を実行します。対象数・作画・字幕・音声キー・オフライン依存関係を確認できます。
+
+## ふたりの会話と音声の更新
+
+- シアターの「ふたりの会話」から新着・全話・日常・仕事を選択。返事を練習するときは「返事の前に 4 秒待つ」をオンにします。
+- PC で AivisSpeech を起動し、Grass Audio R2 1.57 の `tools/Talk-Voice.bat` で B（ソウタ）を選択します。A（ユイ）は通常の音声です。文法の会話と同じ設定です。
+- `tools/Check-Lessons.bat` で `Lessons: GitHub main` を確認。R2 設定済みの PC で `tools/音声を更新.bat` を実行します。`Publish-R2.bat` は既存パックの送信専用です。
+- スマホの設定で「Cloudflare R2 · カードの音声」から「今すぐ同期」。会話を開き直すと「同期音声」に登録済みの台詞数が表示されます。読み込んだ HTML の音声を優先し、未収録の台詞には同期済み音声、端末の日本語音声、字幕の順で対応します。
+
+追加時は `js/duo/dialogues.js` の末尾に 4 行の会話を追加します。既存の順番を保ち、`set` は life / work、`batch` は公開回、B から始める場合は `first:1`。最大の batch が新着になります。絵を登録し、`node tools/duo-audio.mjs` で音声リストを更新して `node tests/duo.test.mjs` で配役とキャッシュを確認してください。音声ファイルや個人設定は不要です。
