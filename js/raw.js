@@ -137,7 +137,16 @@ export function createRaw({ app, esc, nav, store, go, startChunks, chunkSay, get
   function playerBox(c, r) {
     if (c.embed === 'youtube' && c.videoId) {
       return `
-        <div class="raw-player" aria-label="動画"><div id="raw-yt"></div></div>
+        <div class="raw-stage">
+          <div class="raw-player" aria-label="動画"><div id="raw-yt"></div></div>
+          ${c.cues?.length ? `
+            <button class="outline raw-expand" data-act="raw-expand" data-id="${esc(c.id)}">⛶ 字幕で全画面</button>
+            <div class="raw-lyrics"></div>
+            <div class="raw-footer">
+              <button data-act="raw-collapse">全画面を終了</button>
+              <button data-act="raw-collect" aria-label="今の字幕を拾う" disabled>＋ 拾う</button>
+            </div>` : ''}
+        </div>
         <div class="grid2">
           <button class="primary" data-act="raw-yt" data-id="${esc(c.id)}">${r.resume?.seconds > c.startSec && r.resume.seconds < c.endSec ? `▶ 続きから再生（${mmss(Math.floor(r.resume.seconds))}）` : `▶ 場面を再生（${c.endSec - c.startSec}秒）`}</button>
           <button class="outline" data-act="raw-open" data-id="${esc(c.id)}">YouTube で開く</button>
@@ -527,7 +536,66 @@ export function createRaw({ app, esc, nav, store, go, startChunks, chunkSay, get
     }, 5000);
   }
 
+  let karaoke = null;
+  function collapse() {
+    if (!karaoke) return;
+    const { stage } = karaoke;
+    karaoke = null;
+    stage.classList.remove('expanded');
+    if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
+    stage.querySelector('.raw-expand').focus({ preventScroll: true });
+    clearInterval(follow.timer);
+    if (R.yt) follow.timer = setInterval(tickFollow, 250);
+  }
+  window.addEventListener('fullscreenchange', () => {
+    if (karaoke && !document.fullscreenElement) collapse();
+  });
+  window.addEventListener('keydown', e => {
+    if (karaoke && e.key === 'Escape') collapse();
+  });
+
+  function paintLyrics(t) {
+    const k = karaoke;
+    const { cues, endSec } = k.clip;
+    let lo = 0, hi = cues.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cues[mid].s <= t) lo = mid + 1;
+      else hi = mid;
+    }
+    const q = cues[lo - 1];
+    const end = q && Math.min(q.e > q.s ? q.e : Infinity, cues[lo]?.s ?? endSec, endSec);
+    const index = q && t < end ? lo - 1 : -1;
+    if (index !== k.index) {
+      k.index = index;
+      k.line.replaceChildren();
+      const saved = index >= 0 && pickedOf(k.clip).has(q.s);
+      k.collect.disabled = index < 0 || saved;
+      k.collect.textContent = saved ? '✓ 拾った' : '＋ 拾う';
+      if (index < 0) return;
+      const chars = Array.from(q.t);
+      k.done = 0;
+      k.nodes = chars.map(ch => {
+        const node = document.createElement('span');
+        node.textContent = ch;
+        k.line.append(node);
+        return node;
+      });
+      k.line.scrollTop = 0;
+    }
+    if (index < 0) return;
+    // 字幕パックは行単位。文字の位置は再生時刻から推定する。
+    const count = Math.min(k.nodes.length, 1 + Math.floor(k.nodes.length * (t - q.s) / (end - q.s)));
+    if (count === k.done) return;
+    while (k.done < count) k.nodes[k.done++].classList.add('lit');
+    while (k.done > count) k.nodes[--k.done].classList.remove('lit');
+    const active = k.nodes[count - 1];
+    if (k.line.scrollHeight > k.line.clientHeight)
+      k.line.scrollTop = active.offsetTop - (k.line.clientHeight - active.offsetHeight) / 2;
+  }
+
   function stopYt() {
+    collapse();
     clearInterval(follow.timer); follow.timer = null;
     follow.io?.disconnect(); follow.io = null;
     follow.now = null;
@@ -548,12 +616,14 @@ export function createRaw({ app, esc, nav, store, go, startChunks, chunkSay, get
   function tickFollow() {
     if (Date.now() - (R.rememberedAt || 0) > 3000) { R.rememberedAt = Date.now(); rememberPlace(); }
     if (!R.yt?.getCurrentTime) return;
-    const els = app.querySelectorAll('.raw-cue');
-    if (!els.length) return;
+
     let t;
     let playing = false;
     try { t = R.yt.getCurrentTime(); playing = R.yt.getPlayerState?.() === 1; } catch (e) { return; }
     if (!Number.isFinite(t)) return;
+    if (karaoke) return paintLyrics(t);
+    const els = app.querySelectorAll('.raw-cue');
+    if (!els.length) return;
     let lo = 0;
     let hi = els.length - 1;
     let idx = -1;
@@ -644,6 +714,27 @@ export function createRaw({ app, esc, nav, store, go, startChunks, chunkSay, get
       const url = c.embed === 'youtube' && c.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.videoId)}${c.startSec > 0 ? `&t=${c.startSec}s` : ''}` : c.url;
       window.open(url, '_blank', 'noopener');
       again();
+    },
+    'raw-expand': el => {
+      const stage = el.closest('.raw-stage');
+      if (!R.yt || karaoke) return;
+      karaoke = { stage, clip: clip(el.dataset.id), line: stage.querySelector('.raw-lyrics'),
+        collect: stage.querySelector('[data-act="raw-collect"]'), index: null };
+      stage.classList.add('expanded');
+      stage.requestFullscreen?.().catch(() => {}); // 全画面非対応でも画面いっぱいに表示
+      stage.querySelector('[data-act="raw-collapse"]').focus({ preventScroll: true });
+      clearInterval(follow.timer);
+      follow.timer = setInterval(tickFollow, 80);
+      tickFollow();
+    },
+    'raw-collapse': collapse,
+    'raw-collect': el => {
+      if (!karaoke || el.disabled) return;
+      const row = app.querySelectorAll('.raw-pick')[karaoke.index];
+      if (!row) return;
+      el.disabled = true;
+      el.textContent = '✓ 拾った';
+      return actions['raw-pick'](row);
     },
     'raw-yt': async el => {
       if (el.dataset.id === 'add') { readAddInputs(); const c = addClip(); if (c) playYt(c, R.add.start || 0); return; }

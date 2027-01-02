@@ -89,3 +89,45 @@ mode = 'malformed'; await raw.actions['raw-pick-sync']();
 assert.equal(raw._state.picks[0].status, 'queued', 'bad API response must not mark pending work done');
 assert.match(app.html, /待ち行列の応答を読めません/);
 console.log('PASS: compact titles/citations, pick API failure/retry, transcript return and reload persistence');
+
+// Karaoke uses the player clock even when paused or seeking backwards.
+api = false;
+location.hash = '#/raw/C-song';
+await raw.importData({ rawCands: [{ id: 'C-song', videoId: 'abcdefghi12', title: 'test', start: 0, end: 20,
+  cues: [{ s: 0, e: 4, t: 'あいうえ' }, { s: 6, e: 8, t: '日本語' }] }] });
+raw.render('C-song');
+assert.match(app.html, /raw-expand/);
+let clock = 1, tick;
+const chars = [];
+const line = { replaceChildren() { chars.length = 0; }, append(node) { chars.push(node); } };
+const collect = {};
+const stage = { classList: new Set(), querySelector: s => s === '.raw-lyrics' ? line : s.includes('collect') ? collect : { focus() {} } };
+stage.classList.remove = stage.classList.delete;
+document.createElement = () => ({ classList: { add() { this.lit = true; }, remove() { this.lit = false; } } });
+document.getElementById = id => id === 'raw-yt' ? { isConnected: true } : null;
+window.YT = { Player: class { getCurrentTime() { return clock; } getPlayerState() { return 2; } } };
+const rows = [0, 1].map(i => ({ dataset: { id: 'C-song', i }, setAttribute() {} }));
+app.querySelectorAll = s => s === '.raw-pick' ? rows : [];
+const timers = { setInterval, setTimeout };
+try {
+  globalThis.setInterval = fn => { tick = fn; };
+  globalThis.setTimeout = () => {};
+  const trigger = { dataset: { id: 'C-song' }, closest: () => stage };
+  await raw.actions['raw-yt'](trigger);
+  await Promise.resolve();
+  raw.actions['raw-expand'](trigger);
+  for (const [time, count] of [[1, 2], [3, 4], [0, 1], [5, 0], [6, 1]]) {
+    clock = time;
+    tick();
+    assert.equal(chars.filter(n => n.classList.lit).length, count);
+    assert.equal(collect.disabled, time === 5);
+  }
+  await raw.actions['raw-collect'](collect);
+  assert.equal(rows[1].textContent, '✓');
+  assert.equal(data.get('rawPicks').at(-1).text, '日本語');
+  raw.actions['raw-collapse']();
+  assert.ok(!stage.classList.has('expanded'));
+} finally {
+  Object.assign(globalThis, timers);
+}
+console.log('PASS: karaoke clock, seek, gaps, current cue pick and exit');
