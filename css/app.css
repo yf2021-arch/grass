@@ -926,3 +926,28 @@ button.row-link { width: 100%; border: 0; text-align: left; font: inherit; color
 @media(prefers-color-scheme:dark){
  .rp { --rp:#b4efc7; --rp-paper:#102522; --rp-ink:#f3f3df; --rp-line:#36534d; --rp-muted:#afc7be; --rp-white:#193530; }
 }
+
+/* YouTube 字幕全画面 */
+.raw-stage:not(.expanded) :is(.raw-lyrics,.raw-footer),
+.raw-stage:not(:has(iframe)) .raw-expand, .raw-stage.expanded .raw-expand { display:none; }
+.raw-expand { width:100%; margin-top:6px; }
+.raw-stage.expanded {
+  position:fixed; inset:0; z-index:1000; background:#081317; color:#fff;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display:grid; grid-template-rows:minmax(0, 1fr) auto auto; grid-template-columns:100%;
+  overscroll-behavior:contain;
+}
+.expanded .raw-player { height:100%; aspect-ratio:auto; border-radius:0; background:black; }
+.expanded .raw-player.pin iframe { position:static; transform:none; width:100%; height:100%; }
+.raw-lyrics {
+  position:relative; text-align:center; font-size:clamp(22px,4vmin,36px); line-height:1.45;
+  font-weight:600; color:#d0d9de; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain;
+  height:4.35em; margin:12px 5%;
+}
+.raw-lyrics .lit { color:#61edbe; }
+.raw-footer { display:flex; justify-content:space-between; padding:0 12px 4px; }
+.raw-footer button { background:#203438; color:white; border:0; border-radius:24px; padding:0 16px; min-height:44px; }
+.raw-footer button:disabled { color:#abcbc6; }
+@media (max-height:540px) {
+  .raw-lyrics { height:2.9em; margin:4px 4%; font-size:clamp(18px,5vh,24px); }
+}
